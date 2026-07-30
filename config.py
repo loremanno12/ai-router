@@ -74,7 +74,7 @@ class Config:
     OLLAMA_TOP_P: float = _parse_float(os.getenv("OLLAMA_TOP_P"), 0.9)
     OLLAMA_NUM_PREDICT: int = _parse_int(os.getenv("OLLAMA_NUM_PREDICT"), 450)
 
-    SERVER_HOST: str = os.getenv("SERVER_HOST", "0.0.0.0")
+    SERVER_HOST: str = os.getenv("SERVER_HOST", "127.0.0.1")
     SERVER_PORT: int = _parse_int(os.getenv("SERVER_PORT"), 7860)
 
     # Numero di thread PyTorch/numpy: applicato esplicitamente al bootstrap

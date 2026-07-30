@@ -1,15 +1,11 @@
 """
-NiceGUI orchestrator che serve la UI buildata in `frontend` e fa da bridge
-tra l'iframe (frontend) e i moduli Python (`predictor`, `ollama_service`).
+NiceGUI orchestrator: serve la SPA frontend e fa da bridge HTTP tra il
+frontend e i moduli Python (predictor, ollama_service).
 
-Design (corretto):
-- monta i file statici in `/frontend` (serve `index.html` generato da Vite)
-- la pagina principale `/` è una **pagina NiceGUI** con un iframe full-screen
-  e un timer che esegue il polling delle richieste dall'iframe
-- l'iframe comunica con il genitore via `postMessage` (no allow-same-origin)
-- il backend risponde chiamando `window.__ai_router_dispatch__` passando
-  la risposta come argomento a `ui.run_javascript` (anti‑injection)
-- endpoint `/api/health` per verifica stato Ollama/modello (con CORS)
+- monta i file statici in `/frontend` (build Vite)
+- la pagina principale `/` reindirizza alla SPA
+- endpoint `/api/health` per verifica stato Ollama/modello
+- endpoint `/api/actions` per optimize/route (con verifica token)
 """
 import sys
 import asyncio
@@ -21,7 +17,7 @@ import json
 import logging
 import os
 import hmac
-from typing import Any
+from typing import Any, Optional
 
 from nicegui import ui, app
 from fastapi import Request
@@ -29,7 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 from config import Config
 
-# Lazy‑loaded heavy components (inizializzati in `run()`)
+# Lazy-loaded heavy components (inizializzati in `run()`)
 ModelCache = None
 predict_model = None
 predict_with_pipeline = None
@@ -39,6 +35,11 @@ MetricsCollector = None
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
+
+# Origine consentita per CORS. Default same-origin; configurabile via env.
+_ALLOWED_ORIGIN = os.getenv('AI_ROUTER_ORIGIN', 'http://localhost:7860')
+# Token di autenticazione per /api/actions. Se vuoto, auth disattivata.
+_API_TOKEN: Optional[str] = os.getenv('AI_ROUTER_TOKEN') or None
 
 
 def _handle_backend_request(action: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -109,7 +110,7 @@ def _handle_backend_request(action: str, payload: dict[str, Any]) -> dict[str, A
             response_payload = {'success': False, 'error': f'unknown action {action}'}
     except Exception as e:
         logger.exception('Errore elaborando richiesta %s', action)
-        response_payload = {'success': False, 'error': str(e)}
+        response_payload = {'success': False, 'error': 'Errore interno del server'}
 
     return response_payload
 
@@ -140,15 +141,14 @@ static_root = _static_dir_path()
 def _setup_static_and_health() -> None:
      # Monta i file statici e registra l'endpoint /api/health (non la root).
     
-    # --- Definizione classe custom per bypassare il blocco CORS di Vite ---
+    # --- Definizione classe custom per header CORS su file statici ---
     try:
         from starlette.staticfiles import StaticFiles
         
         class CORSStaticFiles(StaticFiles):
             async def get_response(self, path: str, scope):
                 response = await super().get_response(path, scope)
-                # Forza l'header CORS su ogni file per l'iframe origin="null"
-                response.headers['Access-Control-Allow-Origin'] = '*'
+                response.headers['Access-Control-Allow-Origin'] = _ALLOWED_ORIGIN
                 return response
     except Exception:
         logger.exception("Impossibile importare StaticFiles")
@@ -171,7 +171,7 @@ def _setup_static_and_health() -> None:
             if os.path.isfile(manifest_path):
                 from starlette.responses import FileResponse
                 def _manifest():
-                    return FileResponse(manifest_path, headers={'Access-Control-Allow-Origin': '*'})
+                    return FileResponse(manifest_path, headers={'Access-Control-Allow-Origin': _ALLOWED_ORIGIN})
                 app.add_api_route('/manifest.json', _manifest, methods=['GET'])
                 logger.info('Registered /manifest.json -> %s', manifest_path)
         except Exception:
@@ -179,7 +179,7 @@ def _setup_static_and_health() -> None:
     else:
         logger.warning('Nessuna cartella frontend trovata in %s — assicurati di aver eseguito il build', static_root)
 
-    # --- Health endpoint (CORS aperto per l'iframe sandboxed) ---
+    # --- Health endpoint ---
     try:
         from starlette.responses import JSONResponse
         def _health():
@@ -192,7 +192,7 @@ def _setup_static_and_health() -> None:
             model_loaded = (config is not None and predict_model is not None)
             return JSONResponse(
                 {'ollama': ollama_ok, 'model_loaded': model_loaded},
-                headers={'Access-Control-Allow-Origin': '*'}
+                headers={'Access-Control-Allow-Origin': _ALLOWED_ORIGIN}
             )
         app.add_api_route('/api/health', _health, methods=['GET'])
         logger.info('Registered /api/health endpoint')
@@ -211,8 +211,23 @@ def _setup_static_and_health() -> None:
 # =============================================================================
 
 
+def _verify_token(request: Request) -> bool:
+    """Verifica il token di autenticazione se configurato."""
+    if not _API_TOKEN:
+        return True
+    token = request.headers.get('X-AI-Router-Token', '')
+    return bool(token) and _consteq(token, _API_TOKEN)
+
+
 async def _handle_frontend_action(request: Request) -> JSONResponse:
-    """Endpoint HTTP usato dal frontend nella root / per optimize e route."""
+    """Endpoint HTTP usato dal frontend per optimize e route."""
+    if not _verify_token(request):
+        return JSONResponse(
+            {'success': False, 'error': 'unauthorized'},
+            status_code=401,
+            headers={'Access-Control-Allow-Origin': _ALLOWED_ORIGIN},
+        )
+
     try:
         body = await request.json()
     except Exception:
@@ -221,53 +236,7 @@ async def _handle_frontend_action(request: Request) -> JSONResponse:
     action = body.get('action')
     payload = body.get('payload') or {}
     response_payload = _handle_backend_request(action, payload)
-    return JSONResponse(response_payload, headers={'Access-Control-Allow-Origin': '*'})
-
-
-# =============================================================================
-#  Poller (invocato dal timer dentro la pagina NiceGUI)
-# =============================================================================
-async def _poll_requests() -> None:
-    """Legge la richiesta dall'iframe e risponde via postMessage."""
-    try:
-        req = await ui.run_javascript('return window.__ai_router_request__ || null')
-    except Exception:
-        return
-
-    if not req:
-        return
-
-    # Verifica token (se configurato)
-    expected_token = os.getenv('AI_ROUTER_TOKEN', '')
-    if expected_token:
-        req_token = req.get('token') if isinstance(req, dict) else None
-        if not req_token or not _consteq(str(req_token), expected_token):
-            logger.warning('Richiesta non autorizzata (token mancante/non valido)')
-            await ui.run_javascript('window.__ai_router_request__ = null')
-            return
-
-    # Consuma la richiesta
-    await ui.run_javascript('window.__ai_router_request__ = null')
-
-    try:
-        req_id = req.get('id')
-        action = req.get('action')
-        payload: dict[str, Any] = req.get('payload') or {}
-    except Exception as e:
-        logger.exception('Request malformed: %s', e)
-        return
-
-    logger.info('Ricevuta richiesta dal frontend: %s', action)
-    response_payload = _handle_backend_request(action, payload)
-
-    response = {'type': 'ai_router_response', 'id': req_id, 'payload': response_payload}
-
-    # Invio risposta: window.__ai_router_dispatch__ riceve l'oggetto come argomento
-    try:
-        await ui.run_javascript('window.__ai_router_dispatch__(arguments[0])', response)
-        logger.info('Risposta inviata al frontend (id=%s)', req_id)
-    except Exception:
-        logger.exception('Impossibile inviare risposta al frontend')
+    return JSONResponse(response_payload, headers={'Access-Control-Allow-Origin': _ALLOWED_ORIGIN})
 
 
 # =============================================================================
@@ -323,13 +292,15 @@ def run(port: int = 7860) -> None:
             init_sem_routing = getattr(_predictor_mod, 'initialize_semantic_routing', None)
             if metrics_collector and hasattr(_predictor_mod, 'metrics_collector'):
                 _predictor_mod.metrics_collector = metrics_collector
+            if model_cache is not None and hasattr(_predictor_mod, 'model_cache'):
+                _predictor_mod.model_cache = model_cache
 
             already_initialized = (
                 getattr(_predictor_mod, '_embedder', None) is not None
                 and getattr(_predictor_mod, '_rules_engine', None) is not None
             )
             if init_sem_routing and config and not already_initialized:
-                init_sem_routing(config)
+                init_sem_routing(config, model_cache)
                 logger.info("✓ Semantic routing initialized")
             elif already_initialized:
                 logger.info("✓ Semantic routing already initialized — skip")
@@ -344,21 +315,22 @@ def run(port: int = 7860) -> None:
         except Exception:
             logger.debug('ollama_service not available', exc_info=True)
 
-    # --- AGGIUNTA MIDDLEWARE CORS GLOBALE ---
+    # --- MIDDLEWARE CORS GLOBALE (origine ristretta) ---
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=[_ALLOWED_ORIGIN],
         allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=['POST', 'GET', 'OPTIONS'],
+        allow_headers=['Content-Type', 'X-AI-Router-Token'],
     )
 
     # Monta file statici e health endpoint (senza toccare la root NiceGUI)
     _setup_static_and_health()
 
     # Avvia il server (la pagina main_page è già registrata via @ui.page)
+    host = os.getenv('SERVER_HOST', '127.0.0.1')
     try:
-        ui.run(port=port, reload=False)
+        ui.run(host=host, port=port, reload=False)
     except TypeError:
         ui.run(port=port)
 

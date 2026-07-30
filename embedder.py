@@ -19,98 +19,80 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# Default embedding model (multilingue per italiano, CPU-optimized)
 DEFAULT_EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 
 class EmbedderCache:
-    """
-    Cache su disco per gli embedding dei modelli.
+    """Cache su disco per gli embedding dei modelli in formato numpy binario.
 
     Si aggiorna SOLO se:
     1. Il file non esiste
-    2. models.json è stato modificato (hash diverso)
+    2. models.json e' stato modificato (hash diverso)
+    3. Il modello di embedding e' diverso
 
-    Formato file:
-    {
-        "models_hash": "...",
-        "embedding_model": "...",
-        "embeddings": {
-            "model_id": [0.1, 0.2, ...],
-            ...
-        }
-    }
+    Usa formato .npz (numpy) invece di JSON testuale: lettura/scrittura
+    piu' veloce e nessuna conversione array<->lista al caricamento.
     """
 
     def __init__(self, cache_dir: Path = Path("models")):
         self.cache_dir = cache_dir
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self.cache_file = self.cache_dir / "model_embeddings.json"
+        self.cache_file = self.cache_dir / "model_embeddings.npz"
         self._lock = Lock()
 
     def _get_models_hash(self, models_path: Path) -> str:
-        # Calcola hash SHA256 di models.json.
         if not models_path.exists():
             return ""
         content = models_path.read_bytes()
         return hashlib.sha256(content).hexdigest()
 
-    def load(self, models_path: Path, embedding_model_name: str) -> Optional[Dict[str, List[float]]]:
-        """
-        Carica embeddings dalla cache se valido.
-
-        Returns None se:
-        - Cache non esiste
-        - models.json cambiato
-        - embedding model diverso
-        """
+    def load(self, models_path: Path, embedding_model_name: str) -> Optional[Dict[str, np.ndarray]]:
         with self._lock:
             if not self.cache_file.exists():
                 logger.debug("Cache embedding non trovata")
                 return None
 
             try:
-                with open(self.cache_file, 'r') as f:
-                    cached = json.load(f)
+                with np.load(self.cache_file, allow_pickle=False) as data:
+                    current_hash = self._get_models_hash(models_path)
+                    cached_hash = str(data.get("models_hash", ""))
+                    cached_model = str(data.get("embedding_model", ""))
 
-                current_hash = self._get_models_hash(models_path)
-                cached_hash = cached.get("models_hash", "")
-                cached_model = cached.get("embedding_model", "")
+                    if current_hash != cached_hash:
+                        logger.info("models.json modificato, cache embedding invalidata")
+                        return None
 
-                if current_hash != cached_hash:
-                    logger.info("models.json modificato, cache embedding invalidata")
-                    return None
+                    if cached_model != embedding_model_name:
+                        logger.info(f"Modello embedding cambiato: {cached_model} -> {embedding_model_name}")
+                        return None
 
-                if cached_model != embedding_model_name:
-                    logger.info(f"Modello embedding cambiato: {cached_model} -> {embedding_model_name}")
-                    return None
+                    embeddings = {}
+                    model_ids = list(data["model_ids"])
+                    emb_matrix = data["embeddings"]
+                    for i, mid in enumerate(model_ids):
+                        embeddings[str(mid)] = emb_matrix[i].astype(np.float32)
 
-                logger.info("Cache embedding valida, caricamento da disco")
-                return cached.get("embeddings", {})
+                    logger.info("Cache embedding valida, caricamento da disco")
+                    return embeddings
 
             except Exception as e:
                 logger.warning(f"Errore caricamento cache embedding: {e}")
                 return None
 
     def save(self, models_path: Path, embedding_model_name: str, embeddings: Dict[str, np.ndarray]) -> None:
-        # Salva embeddings su disco.
         with self._lock:
             try:
-                # Converti numpy array in liste per JSON
-                embeddings_serializable = {
-                    model_id: emb.tolist() for model_id, emb in embeddings.items()
-                }
+                model_ids = list(embeddings.keys())
+                emb_matrix = np.array([embeddings[mid] for mid in model_ids], dtype=np.float32)
 
-                data = {
-                    "models_hash": self._get_models_hash(models_path),
-                    "embedding_model": embedding_model_name,
-                    "embeddings": embeddings_serializable
-                }
-
-                # Scrittura atomica: scrivi su file temp e poi sostituisci
-                tmp_file = self.cache_file.with_suffix('.json.tmp')
-                with open(tmp_file, 'w') as f:
-                    json.dump(data, f, indent=2)
+                tmp_file = self.cache_file.with_suffix('.npz.tmp')
+                np.savez(
+                    tmp_file,
+                    models_hash=self._get_models_hash(models_path),
+                    embedding_model=embedding_model_name,
+                    model_ids=np.array(model_ids, dtype=object),
+                    embeddings=emb_matrix,
+                )
                 os.replace(tmp_file, self.cache_file)
 
                 logger.info(f"Cache embedding salvata: {len(embeddings)} modelli")
@@ -120,27 +102,27 @@ class EmbedderCache:
 
 
 class Embedder:
-    """
-    Gestisce embedding di prompt e modelli con cache.
+    """Gestisce embedding di prompt e modelli con cache.
 
-    Integrato con ModelCache esistente (riutilizza sentence-transformers).
+    Puo' condividere un'istanza SentenceTransformer gia' caricata da ModelCache
+    per evitare di tenere due copie dello stesso modello in RAM.
     """
 
     def __init__(
         self,
         model_name: str = DEFAULT_EMBEDDING_MODEL,
         device: str = "cpu",
-        cache_dir: Path = Path("models")
+        cache_dir: Path = Path("models"),
+        shared_model: Optional[SentenceTransformer] = None,
     ):
         self.model_name = model_name
         self.device = device
-        self._model: Optional[SentenceTransformer] = None
+        self._model: Optional[SentenceTransformer] = shared_model
         self._cache = EmbedderCache(cache_dir)
         self._model_embeddings: Optional[Dict[str, np.ndarray]] = None
         self._lock = Lock()
 
     def _load_model(self) -> SentenceTransformer:
-        # Carica sentence-transformer se non già caricato.
         with self._lock:
             if self._model is None:
                 logger.info(f"Caricamento modello embedding: {self.model_name} (device={self.device})")
@@ -200,11 +182,7 @@ class Embedder:
         # Prova a caricare da cache
         cached = self._cache.load(models_path, self.model_name)
         if cached is not None:
-            # Converti liste in numpy arrays
-            self._model_embeddings = {
-                model_id: np.array(emb, dtype=np.float32)
-                for model_id, emb in cached.items()
-            }
+            self._model_embeddings = cached
             return self._model_embeddings
 
         # Carica models.json e calcola embeddings
