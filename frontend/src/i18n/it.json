@@ -1,0 +1,82 @@
+{
+  "appName": "AI Router",
+  "statusReady": "Sistema Pronto",
+  "statusOffline": "Ollama Offline",
+  "mode": "Modalità",
+  "modeOff": "Off",
+  "modeLight": "Light",
+  "modeFull": "Full",
+  "improver": "Improver",
+  "improverTooltip": "Migliora grammatica e punteggiatura prima del routing",
+  "settings": "Impostazioni",
+  "settingsTitle": "Impostazioni Prompt",
+  "yourPrompt": "Il tuo Prompt",
+  "optimizedPrompt": "Prompt Ottimizzato",
+  "promptPlaceholder": "Incolla o digita il tuo prompt. Ottimizzalo prima per un routing migliore.",
+  "optimizedEmpty": "Opzionale. Clicca Ottimizza Prompt per raffinare il testo prima del routing.",
+  "optimizePrompt": "Ottimizza Prompt",
+  "optimizing": "Ottimizzazione...",
+  "sendToAi": "Invia all'AI",
+  "routing": "Routing...",
+  "copy": "Copia",
+  "copied": "Copiato",
+  "useInPrompt": "Usa nel prompt",
+  "examples": "Esempi",
+  "examplesCategories": {
+    "code": "Codice",
+    "concepts": "Concetti",
+    "debugging": "Debug",
+    "optimization": "Ottimizzazione",
+    "creative": "Creativo"
+  },
+  "examplesPrompts": {
+    "code": "Scrivi una funzione Python per calcolare i numeri di Fibonacci",
+    "concepts": "Spiega il quantum computing in termini semplici",
+    "debugging": "Esegui il debug di questo codice: print('Hello World')",
+    "optimization": "Come ottimizzo le prestazioni del mio database?",
+    "creative": "Crea un piano marketing per un nuovo prodotto tech"
+  },
+  "routingResult": "Risultato Routing",
+  "noResult": "Nessun risultato. Inserisci un prompt e clicca Invia all'AI.",
+  "routingFailed": "Routing fallito",
+  "selectedModel": "Modello selezionato",
+  "confidence": "confidenza",
+  "lowConfidence": "Confidenza sotto il 50%. Considera di ottimizzare il prompt per un routing migliore.",
+  "topCandidates": "Migliori candidati",
+  "ollamaOfflineTooltip": "Ollama offline - avvia Ollama",
+  "optimizeRequiresOllama": "Richiede Ollama - avvia Ollama per ottimizzare",
+  "model": "Modello Ollama",
+  "task": "Tipo di task",
+  "tone": "Tono",
+  "length": "Lunghezza",
+  "targetLang": "Lingua Output",
+  "temperature": "Temperatura",
+  "topP": "Top-p",
+  "uiLang": "Lingua Interfaccia",
+  "close": "Chiudi",
+  "taskOptions": {
+    "generic": "Generico",
+    "coding": "Coding",
+    "creative": "Creativo",
+    "technical": "Tecnico",
+    "rewrite": "Riscrittura"
+  },
+  "toneOptions": {
+    "neutro": "Neutro",
+    "formale": "Formale",
+    "informale": "Informale"
+  },
+  "lengthOptions": {
+    "breve": "Breve",
+    "medio": "Medio",
+    "dettagliato": "Dettagliato"
+  },
+  "langOptions": {
+    "auto": "Auto",
+    "it": "Italiano",
+    "en": "Inglese"
+  },
+  "notFoundTitle": "Pagina non trovata",
+  "notFoundDesc": "La pagina che stai cercando non esiste o è stata spostata.",
+  "goHome": "Torna alla home"
+}

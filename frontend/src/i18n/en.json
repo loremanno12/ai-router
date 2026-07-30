@@ -1,0 +1,82 @@
+{
+  "appName": "AI Router",
+  "statusReady": "System Ready",
+  "statusOffline": "Ollama Offline",
+  "mode": "Mode",
+  "modeOff": "Off",
+  "modeLight": "Light",
+  "modeFull": "Full",
+  "improver": "Improver",
+  "improverTooltip": "Improves grammar and punctuation before routing",
+  "settings": "Settings",
+  "settingsTitle": "Prompt Settings",
+  "yourPrompt": "Your Prompt",
+  "optimizedPrompt": "Optimized Prompt",
+  "promptPlaceholder": "Paste or type your prompt. Optimize it first for better routing.",
+  "optimizedEmpty": "Optional. Click Optimize Prompt to refine your text before routing.",
+  "optimizePrompt": "Optimize Prompt",
+  "optimizing": "Optimizing...",
+  "sendToAi": "Send to AI",
+  "routing": "Routing...",
+  "copy": "Copy",
+  "copied": "Copied",
+  "useInPrompt": "Use in prompt",
+  "examples": "Examples",
+  "examplesCategories": {
+    "code": "Code",
+    "concepts": "Concepts",
+    "debugging": "Debugging",
+    "optimization": "Optimization",
+    "creative": "Creative"
+  },
+  "examplesPrompts": {
+    "code": "Write a Python function to compute Fibonacci numbers",
+    "concepts": "Explain quantum computing in simple terms",
+    "debugging": "Debug this code: print('Hello World')",
+    "optimization": "How do I optimize my database performance?",
+    "creative": "Create a marketing plan for a new tech product"
+  },
+  "routingResult": "Routing Result",
+  "noResult": "No result yet. Enter a prompt and click Send to AI.",
+  "routingFailed": "Routing failed",
+  "selectedModel": "Selected Model",
+  "confidence": "confidence",
+  "lowConfidence": "Confidence below 50%. Consider optimizing the prompt for better routing.",
+  "topCandidates": "Top Candidates",
+  "ollamaOfflineTooltip": "Ollama offline - start Ollama",
+  "optimizeRequiresOllama": "Requires Ollama - start Ollama to optimize",
+  "model": "Ollama Model",
+  "task": "Task Type",
+  "tone": "Tone",
+  "length": "Length",
+  "targetLang": "Output Language",
+  "temperature": "Temperature",
+  "topP": "Top-p",
+  "uiLang": "Interface Language",
+  "close": "Close",
+  "taskOptions": {
+    "generic": "General",
+    "coding": "Coding",
+    "creative": "Creative",
+    "technical": "Technical",
+    "rewrite": "Rewrite"
+  },
+  "toneOptions": {
+    "neutro": "Neutral",
+    "formale": "Formal",
+    "informale": "Informal"
+  },
+  "lengthOptions": {
+    "breve": "Short",
+    "medio": "Medium",
+    "dettagliato": "Detailed"
+  },
+  "langOptions": {
+    "auto": "Auto",
+    "it": "Italian",
+    "en": "English"
+  },
+  "notFoundTitle": "Page not found",
+  "notFoundDesc": "The page you're looking for doesn't exist or has been moved.",
+  "goHome": "Go Home"
+}
