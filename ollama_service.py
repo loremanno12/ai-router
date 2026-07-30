@@ -6,12 +6,10 @@ from typing import Any, Dict, Optional
 
 import requests
 
-# Assumiamo che Config sia importato correttamente dal tuo progetto
 from config import Config
 
 logger = logging.getLogger(__name__)
 
-# Pattern per rimuovere prefissi chiacchieroni che i modelli LLM spesso aggiungono
 PREFIX_PATTERNS = (
     r"^\s*ecco il prompt migliorato:\s*",
     r"^\s*prompt migliorato:\s*",
@@ -21,23 +19,28 @@ PREFIX_PATTERNS = (
     r"^\s*sicuramente! ecco una versione migliorata:\s*",
 )
 
+MAX_PROMPT_LENGTH = 5000
+HEALTH_CHECK_TIMEOUT = 5
+HEALTH_FALLBACK_ENDPOINTS = (
+    "http://127.0.0.1:8000/api/health",
+    "http://localhost:8000/api/health",
+)
+HEALTH_OK_STATUSES = {"ok", "online", "running", "ready"}
+
+
 def validate_prompt(prompt: str) -> tuple[bool, str]:
-    # Valida l'input dell'utente prima dell'invio.
     if not prompt:
         return False, "Il prompt non può essere vuoto"
     if not isinstance(prompt, str):
         return False, "Il prompt deve essere una stringa"
-    
     prompt = prompt.strip()
     if not prompt:
         return False, "Il prompt non può contenere solo spazi"
-    if len(prompt) > 5000:
-        return False, "Il prompt è troppo lungo (max 5000 caratteri)"
-    
+    if len(prompt) > MAX_PROMPT_LENGTH:
+        return False, f"Il prompt è troppo lungo (max {MAX_PROMPT_LENGTH} caratteri)"
     return True, ""
 
 def _detect_prompt_profile(prompt: str) -> str:
-    # Rileva il tipo di prompt per personalizzare le istruzioni di sistema.
     prompt_lower = prompt.lower()
     if any(token in prompt_lower for token in ("python", "javascript", "sql", "bug", "debug", "api", "codice", "script")):
         return "technical"
@@ -48,7 +51,6 @@ def _detect_prompt_profile(prompt: str) -> str:
     return "general"
 
 def _build_system_instruction(prompt: str, target_model: Optional[str]) -> str:
-    # Costruisce il system prompt per il 'Prompt Engineer'.
     profile = _detect_prompt_profile(prompt)
     profile_rules = {
         "technical": "Privilegia vincoli chiari, input/output attesi, linguaggio o stack e criteri di qualità verificabili.",
@@ -73,7 +75,6 @@ def _build_system_instruction(prompt: str, target_model: Optional[str]) -> str:
     )
 
 def _get_task_label(task_key: str, ui_lang: str = "it") -> str:
-    # Restituisce l'etichetta per il tipo di task.
     labels_it = {
         "generic": "assistente generico",
         "coding": "coding e debug",
@@ -91,7 +92,6 @@ def _get_task_label(task_key: str, ui_lang: str = "it") -> str:
     return labels_en.get(task_key, task_key) if ui_lang == "en" else labels_it.get(task_key, task_key)
 
 def _length_description(length: str, ui_lang: str) -> str:
-    # Traduce la lunghezza in una descrizione per il modello.
     if ui_lang == "en":
         return {
             "breve": "very short (1-2 sentences, max 50 words)",
@@ -108,8 +108,6 @@ def _length_description(length: str, ui_lang: str) -> str:
 def _build_system_instruction_with_params(
     task_type: str, tone: str, length: str, target_lang: str, ui_lang: str = "it"
 ) -> str:
-    # Costruisce il system prompt basato sui parametri specifici (logica da engine.py).
-    # Gestione di "auto" per target_lang
     if target_lang == "auto":
         target_lang = "English" if ui_lang == "en" else "italiano"
     
@@ -136,21 +134,13 @@ def _build_system_instruction_with_params(
     )
 
 def _cleanup_improved_prompt(text: str) -> str:
-    # Pulisce l'output del modello rimuovendo fuffa e blocchi di codice.
     cleaned = (text or "").strip()
-    
-    # Rimuove prefissi comuni
     for pattern in PREFIX_PATTERNS:
         cleaned = re.sub(pattern, "", cleaned, flags=re.IGNORECASE)
-    
-    # Rimuove virgolette esterne residue
     cleaned = cleaned.strip().strip('"').strip("'").strip()
-    
-    # Rimuove i blocchi di codice markdown se il modello ha racchiuso tutto lì dentro
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
-        
     return cleaned.strip()
 
 def _request_prompt_optimization_with_params(
@@ -161,7 +151,6 @@ def _request_prompt_optimization_with_params(
     temperature: Optional[float] = None,
     top_p: Optional[float] = None,
 ) -> requests.Response:
-    # Gestisce la chiamata fisica a Ollama con parametri personalizzati.
     model = model_name or config.OLLAMA_MODEL
     temp = temperature if temperature is not None else config.OLLAMA_TEMPERATURE
     top_p_val = top_p if top_p is not None else config.OLLAMA_TOP_P
@@ -192,7 +181,7 @@ def _request_prompt_optimization_with_params(
         try:
             err_msg = response.json().get("error", "").lower()
             if "not found" in err_msg or "model" in err_msg:
-                return response # È il modello, inutile cambiare endpoint
+                return response
         except Exception:
             pass
 
@@ -220,13 +209,12 @@ def check_ollama_health(config: Config) -> bool:
     endpoints = [
         f"{base_url}/api/tags",
         f"{base_url}/api/health",
-        "http://127.0.0.1:8000/api/health",
-        "http://localhost:8000/api/health",
+        *HEALTH_FALLBACK_ENDPOINTS,
     ]
 
     for endpoint in endpoints:
         try:
-            response = requests.get(endpoint, timeout=5)
+            response = requests.get(endpoint, timeout=HEALTH_CHECK_TIMEOUT)
         except Exception:
             continue
 
@@ -255,7 +243,7 @@ def check_ollama_health(config: Config) -> bool:
             if payload.get("ollama") is True:
                 logger.info("Health endpoint online: %s", endpoint)
                 return True
-            if isinstance(payload.get("status"), str) and payload.get("status").lower() in {"ok", "online", "running", "ready"}:
+            if isinstance(payload.get("status"), str) and payload.get("status").lower() in HEALTH_OK_STATUSES:
                 logger.info("Health endpoint online: %s", endpoint)
                 return True
 
@@ -277,43 +265,36 @@ def improve_prompt_with_ollama(
     temperature: Optional[float] = None,
     top_p: Optional[float] = None,
 ) -> Dict[str, Any]:
-     # Punto di ingresso principale per il miglioramento del prompt.
     try:
-        # 1. Validazione
         is_valid, error_msg = validate_prompt(prompt)
         if not is_valid:
             return {"success": False, "error": error_msg, "improved_prompt": None, "original_prompt": prompt, "elapsed_time": 0}
 
-        # 2. Preparazione - usa i nuovi parametri se forniti, altrimenti fallback alla logica esistente
         if task_type or tone or length or target_lang:
             system_instruction = _build_system_instruction_with_params(
                 task_type, tone, length, target_lang, ui_lang
             )
         else:
             system_instruction = _build_system_instruction(prompt, target_model)
-        
+
         start_time = time.time()
-        
-        # 3. Esecuzione richiesta con parametri personalizzati
         response = _request_prompt_optimization_with_params(
             prompt, system_instruction, config, model_name, temperature, top_p
         )
         elapsed_time = time.time() - start_time
 
-        # 4. Gestione Errori HTTP espliciti da Ollama
         if not response.ok:
             error_detail = "Errore API"
             try:
                 error_detail = response.json().get("error", response.text)
             except Exception:
                 error_detail = response.text
-            return {"success": False, "error": f"Ollama Error: {error_detail}", "improved_prompt": None, "original_prompt": prompt, "elapsed_time": elapsed_time}
+            logger.error("Errore Ollama: %s", error_detail)
+            return {"success": False, "error": "Errore durante il miglioramento del prompt", "improved_prompt": None, "original_prompt": prompt, "elapsed_time": elapsed_time}
 
-        # 5. Parsing Risposta (gestisce sia chat che generate)
         result = response.json()
         message = result.get("message")
         raw_text = message.get("content", "") if message else result.get("response", "")
-        
         improved_prompt = _cleanup_improved_prompt(raw_text)
 
         if not improved_prompt:
@@ -332,6 +313,6 @@ def improve_prompt_with_ollama(
         return {"success": False, "error": "Timeout Ollama", "improved_prompt": None, "original_prompt": prompt, "elapsed_time": config.OLLAMA_TIMEOUT}
     except requests.exceptions.ConnectionError:
         return {"success": False, "error": "Connessione Ollama fallita", "improved_prompt": None, "original_prompt": prompt, "elapsed_time": 0}
-    except Exception as e:
+    except Exception:
         logger.exception("Errore imprevisto nel servizio Ollama")
-        return {"success": False, "error": str(e), "improved_prompt": None, "original_prompt": prompt, "elapsed_time": 0}
+        return {"success": False, "error": "Errore interno del server", "improved_prompt": None, "original_prompt": prompt, "elapsed_time": 0}

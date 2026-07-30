@@ -11,7 +11,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class PredictionMetrics:
-    # Metriche aggregate per le predizioni.
 
     total_predictions: int = 0
     cache_hits: int = 0
@@ -23,12 +22,10 @@ class PredictionMetrics:
 
     @property
     def cache_hit_rate(self) -> float:
-        # Percentuale di cache hit.
         total = self.cache_hits + self.cache_misses
         return (self.cache_hits / total * 100) if total > 0 else 0.0
 
     def to_dict(self) -> Dict[str, Any]:
-        # Converte le metriche in dizionario serializzabile.
         return {
             "total_predictions": self.total_predictions,
             "cache_hits": self.cache_hits,
@@ -42,21 +39,13 @@ class PredictionMetrics:
 
 
 class MetricsCollector:
-     # Raccoglie e aggiorna metriche del sistema in modo thread-safe.
+    """Raccoglie e aggiorna metriche del sistema in modo thread-safe."""
 
     def __init__(self) -> None:
         self.predictions = PredictionMetrics()
         self._lock = threading.Lock()
 
     def record_prediction(
-        self,
-        inference_time: float,
-        is_cache_hit: bool = False,
-        had_error: bool = False,
-        confidence: float = 0.0,
-        threshold: float = 0.5,
-    ) -> None:
-        # Registra una predizione.
         with self._lock:
             self.predictions.total_predictions += 1
 
@@ -78,22 +67,19 @@ class MetricsCollector:
                 )
 
     def get_metrics(self) -> Dict[str, Any]:
-        # Ritorna tutte le metriche come dizionario.
         return self.predictions.to_dict()
 
     def log_metrics(self) -> None:
-        # Scrive le metriche nei log.
         metrics = self.get_metrics()
         logger.info("Metriche di sistema: %s", metrics)
 
     def reset(self) -> None:
-        # Resetta tutte le metriche.
         with self._lock:
             self.predictions = PredictionMetrics()
 
 
 class Timer:
-    # Context manager per misurare il tempo di esecuzione.
+    """Context manager per misurare il tempo di esecuzione."""
 
     def __init__(self, name: str = "") -> None:
         self.name = name

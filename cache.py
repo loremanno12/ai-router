@@ -35,14 +35,22 @@ class FileHashCache:
         return digest
 
 
-class PredictionCache:
-    # Cache LRU thread-safe per predizioni con TTL.
+PREDICTION_CACHE_MAX_SIZE = 1000
+PREDICTION_CACHE_TTL_SECONDS = 3600
 
-    def __init__(self, max_size: int = 1000, ttl: int = 3600):
+
+class PredictionCache:
+    """Cache LRU thread-safe per predizioni con TTL."""
+
+    def __init__(
+        self,
+        max_size: int = PREDICTION_CACHE_MAX_SIZE,
+        ttl: int = PREDICTION_CACHE_TTL_SECONDS,
+    ):
         self.max_size = max_size
         self.ttl = ttl
         self.cache: OrderedDict[str, tuple] = OrderedDict()
-        self._lock = Lock()  # FIX: OrderedDict non è thread-safe
+        self._lock = Lock()
 
     def _get_key(self, prompt: str) -> str:
         return hashlib.sha256(prompt.encode()).hexdigest()
@@ -74,14 +82,7 @@ class PredictionCache:
 
 
 class ModelCache:
-    """
-    Cache per i modelli caricati.
-
-    FIX: Il pattern double-checked locking originale non era atomico —
-    tra il primo check e l'acquisizione del lock un altro thread poteva
-    già aver caricato il modello, causando un secondo caricamento in parallelo
-    (pesante in RAM e CPU). Ora il lock protegge l'intera operazione di load.
-    """
+    """Cache per i modelli caricati. Il lock protegge l'intera operazione di load."""
 
     def __init__(self):
         self._embedding_model: Optional[SentenceTransformer] = None

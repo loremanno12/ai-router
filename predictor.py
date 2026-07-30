@@ -14,6 +14,9 @@ from preprocessor import preprocess_prompt
 
 logger = logging.getLogger(__name__)
 
+TOP_K_RANKING = 3
+LOG_PROMPT_PREVIEW_CHARS = 50
+
 _file_hash_cache = FileHashCache()
 
 _embedder: Optional[Embedder] = None
@@ -47,7 +50,7 @@ class RoutingEngine:
 
         ranking = [
             {"model": model, "score": round(score, 3)}
-            for model, score in boosted_ranking[:3]
+            for model, score in boosted_ranking[:TOP_K_RANKING]
         ]
         all_probabilities = {
             model: round(score, 4) for model, score in normalized.items()
@@ -211,7 +214,7 @@ def predict_model(
 
     try:
         with Timer("Predizione semantica") as timer:
-            logger.info("Routing semantico per: %s...", prompt[:50])
+            logger.info("Routing semantico per: %s...", prompt[:LOG_PROMPT_PREVIEW_CHARS])
             result = engine.route(prompt, Path("models.json"))
 
         if metrics_collector:

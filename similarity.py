@@ -12,6 +12,11 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
+SIMILARITY_MIN = 0.0
+SIMILARITY_MAX = 1.0
+NORMALIZE_EPS = 1e-9
+
+
 def compute_similarity_ranking(
     prompt_embedding: np.ndarray,
     model_embeddings: Dict[str, np.ndarray],
@@ -25,7 +30,7 @@ def compute_similarity_ranking(
     matrix = np.array([model_embeddings[mid] for mid in model_ids])
 
     similarities = matrix @ prompt_embedding
-    similarities = np.clip(similarities, 0.0, 1.0)
+    similarities = np.clip(similarities, SIMILARITY_MIN, SIMILARITY_MAX)
 
     ranking = [(model_ids[i], float(similarities[i])) for i in range(len(model_ids))]
     ranking.sort(key=lambda x: x[1], reverse=True)
@@ -50,7 +55,7 @@ def normalize_scores(scores: List[Tuple[str, float]]) -> Dict[str, float]:
     values = np.array([s[1] for s in scores], dtype=np.float32)
     v_min, v_max = float(values.min()), float(values.max())
 
-    if v_max - v_min < 1e-9:
+    if v_max - v_min < NORMALIZE_EPS:
         norm = np.full_like(values, 1.0 / len(values))
     else:
         norm = (values - v_min) / (v_max - v_min)

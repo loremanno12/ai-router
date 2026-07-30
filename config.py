@@ -40,7 +40,6 @@ def _parse_int_tuple(value: str, default: Tuple[int, ...]) -> Tuple[int, ...]:
 
 @dataclass
 class Config:
-    # Configurazione centrale per il sistema AI Router.
 
     MODEL_DIR: Path = field(default_factory=lambda: Path(os.getenv("MODEL_DIR", "models")))
     CLASSIFIER_PATH: Path = None
@@ -84,7 +83,6 @@ class Config:
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
 
     def __post_init__(self):
-        # Crea le directory necessarie e inizializza i percorsi dei modelli.
         if isinstance(self.MODEL_DIR, str):
             self.MODEL_DIR = Path(self.MODEL_DIR)
         self.MODEL_DIR.mkdir(parents=True, exist_ok=True)

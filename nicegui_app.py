@@ -324,7 +324,7 @@ def run(port: int = 7860) -> None:
         allow_headers=['Content-Type', 'X-AI-Router-Token'],
     )
 
-    # Monta file statici e health endpoint (senza toccare la root NiceGUI)
+    # Monta file statici e health endpoint
     _setup_static_and_health()
 
     # Avvia il server (la pagina main_page è già registrata via @ui.page)

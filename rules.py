@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 class RuleBoost:
-    # Rappresenta una singola regola di boost
+    """Rappresenta una singola regola di boost."""
 
     def __init__(
         self,
@@ -35,7 +35,6 @@ class RuleBoost:
         self.reason = reason
 
     def matches(self, prompt: str) -> bool:
-        # Verifica se il prompt matcha almeno un pattern.
         for pattern in self.patterns:
             if pattern.search(prompt):
                 return True
@@ -43,11 +42,7 @@ class RuleBoost:
 
 
 class RulesEngine:
-    """
-    Motore di regole per boosting.
-
-    Carica da rules.json e applica boost ai punteggi.
-    """
+    """Motore di regole per boosting. Carica da rules.json e applica boost ai punteggi."""
 
     def __init__(self, rules_path: Path = Path("rules.json")):
         self.rules_path = rules_path
@@ -55,7 +50,6 @@ class RulesEngine:
         self._load_rules()
 
     def _load_rules(self) -> None:
-        # Carica regole da rules.json
         if not self.rules_path.exists():
             logger.warning(f"File regole non trovato: {self.rules_path}")
             return
@@ -96,28 +90,23 @@ class RulesEngine:
             - boosted_scores: lista con punteggi boostati
             - reasons: lista di motivi per explainability
         """
-        # Converti in dict per manipolazione
         score_dict = {model: score for model, score in scores}
-        reasons = []  # Usa lista per preservare l'ordine
+        reasons = []
 
-        # Applica ogni regola
         for rule in self.rules:
             if rule.matches(prompt):
-                # Aggiungi motivo se non già presente
                 if rule.reason not in reasons:
                     reasons.append(rule.reason)
 
-                # Boost modelli
                 for model_id in rule.models:
                     if model_id in score_dict:
                         old_score = score_dict[model_id]
-                        new_score = min(1.0, old_score + rule.boost_factor)
+                        new_score = min(MAX_BOOST_SCORE, old_score + rule.boost_factor)
                         score_dict[model_id] = new_score
                         logger.debug(
                             f"Boost {rule.name}: {model_id} {old_score:.3f} -> {new_score:.3f}"
                         )
 
-        # Riordina dopo boost
         boosted_scores = sorted(
             score_dict.items(),
             key=lambda x: x[1],
@@ -143,6 +132,8 @@ class RulesEngine:
         return matching
 
 
+MAX_BOOST_SCORE = 1.0
+
+
 def load_rules(rules_path: Path = Path("rules.json")) -> RulesEngine:
-    # Factory per creare RulesEngine.
     return RulesEngine(rules_path)

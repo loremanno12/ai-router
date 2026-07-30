@@ -26,24 +26,15 @@ logger = logging.getLogger(__name__)
 
 
 def preprocess_prompt(text: str, mode: str = "off") -> Tuple[str, str]:
-    """
-    Pre-processa il prompt secondo la modalità scelta.
+    """Pre-processa il prompt secondo la modalita' scelta.
 
-    Args:
-        text: prompt originale
-        mode: "off" | "light" | "full"
-
-    Returns:
-        (cleaned_for_embedding, display_text)
-        - cleaned_for_embedding: testo per routing (LIGHT o FULL se mode="full")
-        - display_text: testo leggibile ( sempre LIGHT)
+    Returns (cleaned_for_embedding, display_text).
     """
     if not text:
         return "", ""
 
     if mode == "off":
         return text, text
-
 
     if FTFY_AVAILABLE:
         try:
@@ -75,10 +66,8 @@ def preprocess_prompt(text: str, mode: str = "off") -> Tuple[str, str]:
     return display_text, display_text
 
 
-# Test rapido se eseguito direttamente
 if __name__ == "__main__":
     test_prompts = [
-        # Prompt con typo, spazi multipli, encoding errato
         "Scrivi  un   codice Python per  l'API!!  Test: â€™encodingâ€™",
         "Analizza  questo...problema    di   matematica???",
         "Ciao!!!   Come va???",
