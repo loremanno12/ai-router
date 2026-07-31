@@ -46,6 +46,13 @@ class MetricsCollector:
         self._lock = threading.Lock()
 
     def record_prediction(
+        self,
+        inference_time: float,
+        is_cache_hit: bool = False,
+        confidence: float = 1.0,
+        threshold: float = 0.5,
+        had_error: bool = False,
+    ) -> None:
         with self._lock:
             self.predictions.total_predictions += 1
 
