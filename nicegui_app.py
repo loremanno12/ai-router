@@ -139,9 +139,6 @@ static_root = _static_dir_path()
 #  Montaggio file statici e endpoint accessori (senza toccare la root)
 # =============================================================================
 def _setup_static_and_health() -> None:
-     # Monta i file statici e registra l'endpoint /api/health (non la root).
-    
-    # --- Definizione classe custom per header CORS su file statici ---
     try:
         from starlette.staticfiles import StaticFiles
         
@@ -154,19 +151,16 @@ def _setup_static_and_health() -> None:
         logger.exception("Impossibile importare StaticFiles")
         return
 
-    # --- Static files ---
     if os.path.isdir(static_root):
         try:
-            # Usiamo CORSStaticFiles invece di StaticFiles
             app.mount('/frontend', CORSStaticFiles(directory=static_root), name='frontend')
             logger.info('Static files mounted at /frontend -> %s', static_root)
 
-            # Mount aggiuntivi per /assets e /manifest.json (se presenti)
             assets_dir = os.path.join(static_root, 'assets')
             if os.path.isdir(assets_dir):
                 app.mount('/assets', CORSStaticFiles(directory=assets_dir), name='assets')
                 logger.info('Mounted assets at /assets -> %s', assets_dir)
-                
+
             manifest_path = os.path.join(static_root, 'manifest.json')
             if os.path.isfile(manifest_path):
                 from starlette.responses import FileResponse
@@ -179,7 +173,6 @@ def _setup_static_and_health() -> None:
     else:
         logger.warning('Nessuna cartella frontend trovata in %s — assicurati di aver eseguito il build', static_root)
 
-    # --- Health endpoint ---
     try:
         from starlette.responses import JSONResponse
         def _health():
@@ -262,7 +255,6 @@ def run(port: int = 7860) -> None:
     global config, model_cache, metrics_collector
     global predict_model, predict_with_pipeline, improve_prompt_with_ollama, check_ollama_health
 
-    # Inizializzazioni lazy (con guardia anti‑doppia)
     if config is None:
         try:
             config = Config()
@@ -315,7 +307,6 @@ def run(port: int = 7860) -> None:
         except Exception:
             logger.debug('ollama_service not available', exc_info=True)
 
-    # --- MIDDLEWARE CORS GLOBALE (origine ristretta) ---
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[_ALLOWED_ORIGIN],
@@ -327,7 +318,6 @@ def run(port: int = 7860) -> None:
     # Monta file statici e health endpoint
     _setup_static_and_health()
 
-    # Avvia il server (la pagina main_page è già registrata via @ui.page)
     host = os.getenv('SERVER_HOST', '127.0.0.1')
     try:
         ui.run(host=host, port=port, reload=False)

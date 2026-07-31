@@ -5,6 +5,6 @@ ftfy
 nicegui
 numpy
 python-dotenv
-Requests
-scikit_learn
-sentence_transformers
+requests
+scikit-learn
+sentence-transformers

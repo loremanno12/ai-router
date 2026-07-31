@@ -7,11 +7,15 @@ import { useState, useCallback, useEffect } from "react";
 // Security: Validates message origin to prevent XSS attacks.
 let requestIdCounter = 0;
 
+const API_TOKEN = import.meta.env.VITE_AI_ROUTER_TOKEN || "";
+
 const sendRequest = async (action, payload) => {
   const requestId = ++requestIdCounter;
+  const headers = { 'Content-Type': 'application/json' };
+  if (API_TOKEN) headers['X-AI-Router-Token'] = API_TOKEN;
   const response = await fetch('/api/actions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify({ action, payload }),
   });
 

@@ -37,7 +37,6 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def _apply_thread_limits(cpu_threads: int) -> None:
-     # Applica i limiti a PyTorch dopo l'import.
     try:
         import torch
         try:
@@ -59,14 +58,7 @@ def main() -> None:
 
     config = Config()
 
-    # Applica i limiti PRIMA di qualsiasi import che carichi il modello
     _apply_thread_limits(config.CPU_THREADS)
-
-    # FIX (doppia inizializzazione): l'inizializzazione di Config, ModelCache
-    # e routing semantico avviene ora in un solo posto (nicegui_app.run),
-    # che controlla internamente lo stato prima di caricare i modelli.
-    # Qui creiamo solo il Config per applicare i limiti thread e loggare
-    # lo stato di Ollama prima di avviare l'orchestratore.
 
     if check_ollama_health(config):
         logger.info("✓ Ollama disponibile")
@@ -76,9 +68,6 @@ def main() -> None:
     logger.info("Avvio NiceGUI orchestrator sulla porta 7860")
     logger.info("=" * 60)
 
-    """ Start the NiceGUI-based frontend (serves static build at /frontend)
-        nicegui_app.run() si occupa di inizializzare Config, ModelCache e
-        routing semantico una sola volta.  """
     nicegui_app.run(7860)
 
 

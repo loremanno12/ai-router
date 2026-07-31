@@ -52,23 +52,24 @@ class PredictionCache:
         self.cache: OrderedDict[str, tuple] = OrderedDict()
         self._lock = Lock()
 
-    def _get_key(self, prompt: str) -> str:
-        return hashlib.sha256(prompt.encode()).hexdigest()
+    @staticmethod
+    def _hash_key(cache_key: str) -> str:
+        return hashlib.sha256(cache_key.encode()).hexdigest()
 
-    def get(self, prompt: str) -> Optional[dict]:
-        key = self._get_key(prompt)
+    def get(self, cache_key: str) -> Optional[dict]:
+        key = self._hash_key(cache_key)
         with self._lock:
             if key in self.cache:
                 result, timestamp = self.cache[key]
                 if time.time() - timestamp < self.ttl:
                     self.cache.move_to_end(key)
-                    logger.debug("Cache hit per prompt")
+                    logger.debug("Cache hit per cache_key")
                     return result
                 del self.cache[key]
         return None
 
-    def set(self, prompt: str, result: dict) -> None:
-        key = self._get_key(prompt)
+    def set(self, cache_key: str, result: dict) -> None:
+        key = self._hash_key(cache_key)
         with self._lock:
             if key in self.cache:
                 self.cache.move_to_end(key)
