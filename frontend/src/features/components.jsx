@@ -190,7 +190,7 @@ export function PipelineControls({
           type="button"
           onClick={() => setShowSettings(true)}
           className={cn(
-            "inline-flex h-9 items-center gap-2 rounded-pill px-4",
+            "inline-flex h-9 items-center justify-center gap-2 rounded-pill px-3",
             "border border-border bg-surface text-xs font-medium",
             "text-secondary-text hover:text-primary-text hover:bg-surface-hover",
             "transition-all duration-ui ease-ui",
@@ -198,7 +198,7 @@ export function PipelineControls({
           )}
         >
           <Settings className="h-3.5 w-3.5" />
-          <span>{t("settings")}</span>
+          <span className="hidden sm:inline">{t("settings")}</span>
         </button>
       </div>
 
@@ -334,7 +334,7 @@ export function ActionBar({
           onClick={onOptimize}
           disabled={!canOptimize}
           isLoading={isOptimizing}
-          className="w-full"
+          className="w-full sm:flex-1"
           title={isOffline ? t("optimizeRequiresOllama") : undefined}
         >
           {!isOptimizing && <Sparkles className="h-4 w-4" />}
@@ -361,7 +361,7 @@ export function ActionBar({
         onClick={onRoute}
         disabled={!canRoute}
         isLoading={isRouting}
-        className="flex-1"
+        className="flex-1 sm:flex-[2]"
       >
         {!isRouting && <Zap className="h-4 w-4" />}
         <span>{isRouting ? t("routing") : t("sendToAi")}</span>
@@ -543,7 +543,22 @@ export const RoutingResult = React.memo(function RoutingResult({ routingResult }
     );
   }
 
-  const confidence = routingResult.confidence || 0;
+  // Use the first model's probability as confidence if available, otherwise use explicit confidence field
+  let confidence = routingResult.confidence;
+  
+  // If no explicit confidence, try to derive it from ranking or all_probabilities
+  if (confidence === undefined || confidence === null) {
+    if (routingResult.ranking && routingResult.ranking.length > 0) {
+      // Use the score of the first (recommended) model from ranking
+      confidence = routingResult.ranking[0].score;
+    } else if (routingResult.all_probabilities && routingResult.recommended_model) {
+      // Use the probability of the recommended model
+      confidence = routingResult.all_probabilities[routingResult.recommended_model] || 0;
+    } else {
+      confidence = 0;
+    }
+  }
+  
   const confidencePercent = Math.round(confidence * 100);
   const isLowConfidence = confidence < 0.5;
   const rankingItems = routingResult.ranking
