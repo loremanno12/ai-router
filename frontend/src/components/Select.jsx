@@ -11,6 +11,7 @@ const Select = forwardRef(({ className, children, ...props }, ref) => (
         "transition-all duration-ui ease-ui",
         "focus:outline-none focus:border-primary focus:shadow-focus-glow",
         "disabled:cursor-not-allowed disabled:opacity-50",
+        "[&>option]:rounded-lg [&>option]:bg-surface [&>option]:text-primary-text",
         className
       )}
       {...props}

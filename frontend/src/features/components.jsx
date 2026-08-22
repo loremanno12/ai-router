@@ -327,14 +327,14 @@ export function ActionBar({
     Boolean((optimizedPrompt || prompt).trim()) && !isRouting && !isOptimizing;
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row">
-      <div className="relative flex-1 group">
+    <div className="flex w-full flex-col gap-3 sm:flex-row">
+      <div className="relative flex group sm:flex-1">
         <Button
           variant="secondary"
           onClick={onOptimize}
           disabled={!canOptimize}
           isLoading={isOptimizing}
-          className="w-full sm:flex-1"
+          className="w-full"
           title={isOffline ? t("optimizeRequiresOllama") : undefined}
         >
           {!isOptimizing && <Sparkles className="h-4 w-4" />}
@@ -361,7 +361,7 @@ export function ActionBar({
         onClick={onRoute}
         disabled={!canRoute}
         isLoading={isRouting}
-        className="flex-1 sm:flex-[2]"
+        className="w-full sm:flex-1"
       >
         {!isRouting && <Zap className="h-4 w-4" />}
         <span>{isRouting ? t("routing") : t("sendToAi")}</span>
