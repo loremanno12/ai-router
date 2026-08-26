@@ -46,7 +46,10 @@ class RoutingEngine:
         normalized = normalize_scores(boosted_ranking)
 
         top_model = boosted_ranking[0][0]
-        confidence = normalized.get(top_model, 0.0)
+        # Usa lo score grezzo (similarità coseno) del miglior modello, non quello normalizzato
+        # Questo evita il falso 100% quando il best candidate ha solo 43% di similarità relativa
+        top_raw_score = next((score for model, score in boosted_ranking if model == top_model), 0.0)
+        confidence = top_raw_score
 
         ranking = [
             {"model": model, "score": round(score, 3)}

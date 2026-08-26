@@ -334,10 +334,10 @@ export function ActionBar({
           onClick={onOptimize}
           disabled={!canOptimize}
           isLoading={isOptimizing}
-          className="w-full"
+          className="w-full h-[44px]"
           title={isOffline ? t("optimizeRequiresOllama") : undefined}
         >
-          {!isOptimizing && <Sparkles className="h-4 w-4" />}
+          {!isOptimizing && <Sparkles className="h-4 w-4 shrink-0" style={{ lineHeight: 1 }} />}
           <span>{isOptimizing ? t("optimizing") : t("optimizePrompt")}</span>
         </Button>
         {isOffline && (
@@ -361,9 +361,9 @@ export function ActionBar({
         onClick={onRoute}
         disabled={!canRoute}
         isLoading={isRouting}
-        className="w-full sm:flex-1"
+        className="w-full sm:flex-1 h-[44px]"
       >
-        {!isRouting && <Zap className="h-4 w-4" />}
+        {!isRouting && <Zap className="h-4 w-4 shrink-0" style={{ lineHeight: 1 }} />}
         <span>{isRouting ? t("routing") : t("sendToAi")}</span>
       </Button>
     </div>

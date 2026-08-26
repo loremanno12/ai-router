@@ -1,3 +1,4 @@
+import React from "react";
 import { cn } from "@/utils.js";
 import { Loader as Loader2 } from "lucide-react";
 
@@ -13,7 +14,7 @@ const variants = {
 };
 
 const sizes = {
-  default: "h-10 px-4 text-sm",
+  default: "h-11 px-4 text-sm",
   sm: "h-9 px-3 text-sm",
   lg: "h-11 px-6 text-sm",
 };
