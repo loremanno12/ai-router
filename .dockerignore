@@ -1,13 +1,12 @@
 **
 !Dockerfile
-!requirements.txt
+!requirements.lock
 !LICENSE
 !ai_router/
 !ai_router/**/
 !ai_router/**/*.py
 !ai_router/**/*.html
-!ai_router/*.json
-!ai_router/model/**
+!ai_router/resources/**
 !frontend/
 !frontend/package*.json
 !frontend/index.html

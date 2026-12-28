@@ -1,0 +1,422 @@
+{
+ "typos": [
+  {
+   "written": "scrivi una mial al mio capo per chiedere le ferie",
+   "meant": "scrivi una mail al mio capo per chiedere le ferie"
+  },
+  {
+   "written": "scirvi un articolo sull'inteligenza artificiale",
+   "meant": "scrivi un articolo sull'intelligenza artificiale"
+  },
+  {
+   "written": "spiegami la fotosintesi clorofilliana in modo semplicie",
+   "meant": "spiegami la fotosintesi clorofilliana in modo semplice"
+  },
+  {
+   "written": "vorrei un piano di allenamendo per la palestra",
+   "meant": "vorrei un piano di allenamento per la palestra"
+  },
+  {
+   "written": "dammi delle idee per il compleano di mia madre",
+   "meant": "dammi delle idee per il compleanno di mia madre"
+  },
+  {
+   "written": "scrivi un codice pyton che ordina una lista",
+   "meant": "scrivi un codice python che ordina una lista"
+  },
+  {
+   "written": "crea un sito web per il mio ristorrante",
+   "meant": "crea un sito web per il mio ristorante"
+  },
+  {
+   "written": "traduci in ingelse: buongiorno a tutti",
+   "meant": "traduci in inglese: buongiorno a tutti"
+  },
+  {
+   "written": "aiutami a corregere questa email",
+   "meant": "aiutami a correggere questa email"
+  },
+  {
+   "written": "qual'è la capitale dell'australia",
+   "meant": "qual è la capitale dell'australia"
+  },
+  {
+   "written": "fammi un riasunto del libro i promessi sposi",
+   "meant": "fammi un riassunto del libro i promessi sposi"
+  },
+  {
+   "written": "scrivi una letera di dimisioni cordiale",
+   "meant": "scrivi una lettera di dimissioni cordiale"
+  },
+  {
+   "written": "come faccio a dimagrire velocemete senza palestra",
+   "meant": "come faccio a dimagrire velocemente senza palestra"
+  },
+  {
+   "written": "mi serve una ricieta per la carbonara per 4 persone",
+   "meant": "mi serve una ricetta per la carbonara per 4 persone"
+  },
+  {
+   "written": "consigliami un film da vedere stasera con la mia ragaza",
+   "meant": "consigliami un film da vedere stasera con la mia ragazza"
+  },
+  {
+   "written": "come posso migliorare la mia produtività al lavoro",
+   "meant": "come posso migliorare la mia produttività al lavoro"
+  },
+  {
+   "written": "spiegami la diferenza tra mutuo a tasso fisso e variabile",
+   "meant": "spiegami la differenza tra mutuo a tasso fisso e variabile"
+  },
+  {
+   "written": "scrivi un messagio di auguri per la laurea di mio fratello",
+   "meant": "scrivi un messaggio di auguri per la laurea di mio fratello"
+  },
+  {
+   "written": "crea una tabela con i pro e i contro delle auto elettriche",
+   "meant": "crea una tabella con i pro e i contro delle auto elettriche"
+  },
+  {
+   "written": "vorrei imparare a suonare la chitara da zero",
+   "meant": "vorrei imparare a suonare la chitarra da zero"
+  },
+  {
+   "written": "scrivi un post instagram per la mia piceria",
+   "meant": "scrivi un post instagram per la mia pizzeria"
+  },
+  {
+   "written": "organiza un viagio di 5 giorni a barcellona",
+   "meant": "organizza un viaggio di 5 giorni a barcellona"
+  },
+  {
+   "written": "elenca i benefici della meditazzione",
+   "meant": "elenca i benefici della meditazione"
+  },
+  {
+   "written": "scrivi una recenzione positiva per un hotel",
+   "meant": "scrivi una recensione positiva per un hotel"
+  },
+  {
+   "written": "perche il mio gato miagola di note",
+   "meant": "perché il mio gatto miagola di notte"
+  },
+  {
+   "written": "quanta aqua bisogna bere al giorno",
+   "meant": "quanta acqua bisogna bere al giorno"
+  },
+  {
+   "written": "consigli per il coloquio di lavoro",
+   "meant": "consigli per il colloquio di lavoro"
+  },
+  {
+   "written": "mi puoi aiutare a preparae l'esame di storia",
+   "meant": "mi puoi aiutare a preparare l'esame di storia"
+  },
+  {
+   "written": "ho bisogno di un idea per un regalo",
+   "meant": "ho bisogno di un'idea per un regalo"
+  },
+  {
+   "written": "cerca di spiegarmi perchè il cielo e blu",
+   "meant": "cerca di spiegarmi perché il cielo è blu"
+  },
+  {
+   "written": "dimmi se e meglio comprare o affittare casa",
+   "meant": "dimmi se è meglio comprare o affittare casa"
+  },
+  {
+   "written": "i miei amici anno organizzato una festa cosa porto",
+   "meant": "i miei amici hanno organizzato una festa cosa porto"
+  },
+  {
+   "written": "scrivi un po di frasi motivazionali",
+   "meant": "scrivi un po' di frasi motivazionali"
+  },
+  {
+   "written": "ha senso fare un master nel 2027 ho e meglio lavorare",
+   "meant": "ha senso fare un master nel 2027 o è meglio lavorare"
+  },
+  {
+   "written": "sto scrivendo un libbro giallo ambientato a napoli dammi delle idee",
+   "meant": "sto scrivendo un libro giallo ambientato a napoli dammi delle idee"
+  },
+  {
+   "written": "crea un sitoweb moderno per uno studio dentistico",
+   "meant": "crea un sito web moderno per uno studio dentistico"
+  },
+  {
+   "written": "mi serve aiuto con la tesi di laurea sulla blokchain",
+   "meant": "mi serve aiuto con la tesi di laurea sulla blockchain"
+  },
+  {
+   "written": "scrivi una e-mail formale al proffessore per chiedere un apuntamento",
+   "meant": "scrivi una e-mail formale al professore per chiedere un appuntamento"
+  },
+  {
+   "written": "fai una lista della spessa per una settimana di dieta mediteranea",
+   "meant": "fai una lista della spesa per una settimana di dieta mediterranea"
+  },
+  {
+   "written": "spiega come funzziona un motore eletrico a un bambino di 8 anni",
+   "meant": "spiega come funziona un motore elettrico a un bambino di 8 anni"
+  },
+  {
+   "written": "quali sono i sintomi dell'influensa e quando chiamare il medico",
+   "meant": "quali sono i sintomi dell'influenza e quando chiamare il medico"
+  },
+  {
+   "written": "il mio computer e lento cosa posso fare per velocizarlo",
+   "meant": "il mio computer è lento cosa posso fare per velocizzarlo"
+  },
+  {
+   "written": "prepara una presentazione sul riscaldamento globbale con 10 slide",
+   "meant": "prepara una presentazione sul riscaldamento globale con 10 slide"
+  },
+  {
+   "written": "ciao mi puoi aiutre a scrivere un curriclum vitae per un lavoro da comesso in un negozzio di abigliamento",
+   "meant": "ciao mi puoi aiutare a scrivere un curriculum vitae per un lavoro da commesso in un negozio di abbigliamento"
+  },
+  {
+   "written": "sto creando un aplicazione per gestire le spesse di casa, sugeriscimi le funzionalita piu importanti",
+   "meant": "sto creando un'applicazione per gestire le spese di casa, suggeriscimi le funzionalità più importanti"
+  },
+  {
+   "written": "ho un problema con la lavatrice, non centrifiga e fa un rumore stranno, cosa puo essere?",
+   "meant": "ho un problema con la lavatrice, non centrifuga e fa un rumore strano, cosa può essere?"
+  },
+  {
+   "written": "vorei aprire una partita iva come fotografo freelance, quali pasi devo fare e quanto mi costa ogni ano?",
+   "meant": "vorrei aprire una partita iva come fotografo freelance, quali passi devo fare e quanto mi costa ogni anno?"
+  },
+  {
+   "written": "write a reserch report about climate change",
+   "meant": "write a research report about climate change"
+  },
+  {
+   "written": "explane how photosyntesis works to a kid",
+   "meant": "explain how photosynthesis works to a kid"
+  },
+  {
+   "written": "give me some ideas for a birtday party for my dauther",
+   "meant": "give me some ideas for a birthday party for my daughter"
+  },
+  {
+   "written": "whats the diference between a virus and a bacteria",
+   "meant": "what's the difference between a virus and a bacteria"
+  },
+  {
+   "written": "can you help me to improve my resume for a markting job",
+   "meant": "can you help me to improve my resume for a marketing job"
+  },
+  {
+   "written": "vorrei publicare il mio progetto su github",
+   "meant": "vorrei pubblicare il mio progetto su github"
+  },
+  {
+   "written": "che approcio consigli per imparare a programmare",
+   "meant": "che approccio consigli per imparare a programmare"
+  },
+  {
+   "written": "crea il desing di una locandina per un concerto",
+   "meant": "crea il design di una locandina per un concerto"
+  },
+  {
+   "written": "applica il nuovo frotnend al programma",
+   "meant": "applica il nuovo frontend al programma"
+  },
+  {
+   "written": "scrivi un testo per quanto rigurada la sicurezza sul lavoro",
+   "meant": "scrivi un testo per quanto riguarda la sicurezza sul lavoro"
+  },
+  {
+   "written": "il server non deve più apririsi da solo",
+   "meant": "il server non deve più aprirsi da solo"
+  },
+  {
+   "written": "spiegami come funziona la fotosinstesi",
+   "meant": "spiegami come funziona la fotosintesi"
+  },
+  {
+   "written": "prepara una presentazzione sul cambiamento climatico",
+   "meant": "prepara una presentazione sul cambiamento climatico"
+  },
+  {
+   "written": "quali sono i migliori ristornati di bologna",
+   "meant": "quali sono i migliori ristoranti di bologna"
+  },
+  {
+   "written": "mi aiuti a scrivere la letera di dimissioni",
+   "meant": "mi aiuti a scrivere la lettera di dimissioni"
+  },
+  {
+   "written": "qual e la capitale dell'australia",
+   "meant": "qual è la capitale dell'australia"
+  },
+  {
+   "written": "il mio cane a la febbre cosa devo fare",
+   "meant": "il mio cane ha la febbre cosa devo fare"
+  },
+  {
+   "written": "ce un modo per recuperare le foto cancellate",
+   "meant": "c'è un modo per recuperare le foto cancellate"
+  },
+  {
+   "written": "o bisogno di un piano di allenamento per la maratona",
+   "meant": "ho bisogno di un piano di allenamento per la maratona"
+  },
+  {
+   "written": "scrivi una storia dell orrore breve",
+   "meant": "scrivi una storia dell'orrore breve"
+  },
+  {
+   "written": "consigliami un libro giallo da leggiere in spiaggia",
+   "meant": "consigliami un libro giallo da leggere in spiaggia"
+  },
+  {
+   "written": "come si coltivano i pomodori sul balcone di cassa",
+   "meant": "come si coltivano i pomodori sul balcone di casa"
+  },
+  {
+   "written": "scrivi il codice per una calcolatrize in python",
+   "meant": "scrivi il codice per una calcolatrice in python"
+  },
+  {
+   "written": "dammi qualche consilio per dormire meglio",
+   "meant": "dammi qualche consiglio per dormire meglio"
+  },
+  {
+   "written": "traduci questa frase in inglesse: oggi piove",
+   "meant": "traduci questa frase in inglese: oggi piove"
+  },
+  {
+   "written": "quanto costa ristruturare un bagno",
+   "meant": "quanto costa ristrutturare un bagno"
+  },
+  {
+   "written": "fammi un riasunto della divina commedia",
+   "meant": "fammi un riassunto della divina commedia"
+  },
+  {
+   "written": "scrivi un discorso per il matrimonio di mio fratelo",
+   "meant": "scrivi un discorso per il matrimonio di mio fratello"
+  },
+  {
+   "written": "cosa posso cucinare con le zuchine",
+   "meant": "cosa posso cucinare con le zucchine"
+  },
+  {
+   "written": "come faccio a smettere di fumarre",
+   "meant": "come faccio a smettere di fumare"
+  },
+  {
+   "written": "qual è la diferenza tra virus e batteri",
+   "meant": "qual è la differenza tra virus e batteri"
+  },
+  {
+   "written": "mio figlio non vuole mangare le verdure",
+   "meant": "mio figlio non vuole mangiare le verdure"
+  },
+  {
+   "written": "la mia stampante non funzona più",
+   "meant": "la mia stampante non funziona più"
+  },
+  {
+   "written": "crea un volantino per la festa della scuolla",
+   "meant": "crea un volantino per la festa della scuola"
+  },
+  {
+   "written": "scrivi un annunccio per vendere la mia bicicleta",
+   "meant": "scrivi un annuncio per vendere la mia bicicletta"
+  },
+  {
+   "written": "how do i fix a leaking fauset",
+   "meant": "how do i fix a leaking faucet"
+  },
+  {
+   "written": "write a profesional email to my landlord",
+   "meant": "write a professional email to my landlord"
+  },
+  {
+   "written": "what is the diference between a crocodile and an aligator",
+   "meant": "what is the difference between a crocodile and an alligator"
+  },
+  {
+   "written": "give me a recipie for apple pie",
+   "meant": "give me a recipe for apple pie"
+  },
+  {
+   "written": "sugest a name for my new cafe",
+   "meant": "suggest a name for my new cafe"
+  },
+  {
+   "written": "can you explain quantom physics in simple terms",
+   "meant": "can you explain quantum physics in simple terms"
+  },
+  {
+   "written": "vorrei sapere se e possibile lavorare da casa",
+   "meant": "vorrei sapere se è possibile lavorare da casa"
+  },
+  {
+   "written": "la pizza e il piatto italiano più famoso",
+   "meant": "la pizza è il piatto italiano più famoso"
+  },
+  {
+   "written": "non o capito come si calcola l'iva",
+   "meant": "non ho capito come si calcola l'iva"
+  },
+  {
+   "written": "i miei figli anno paura del buio",
+   "meant": "i miei figli hanno paura del buio"
+  }
+ ],
+ "correct": [
+  "come si calcola l'area di un triangolo rettangolo",
+  "Crea un report di ricerca sull'energia solare in Italia",
+  "Scrivi una poesia sul mare d'inverno",
+  "Confronta Vercel e Netlify per un progetto Next.js",
+  "Spiegami la differenza tra TCP e UDP",
+  "Correggi l'errore nel mio codice JavaScript",
+  "Riassumi questo articolo: https://www.example.com/ricerca-2026",
+  "Scrivi una mail a Giorgio Brambillasca di Trezzano sul Naviglio",
+  "Come si usa numpy.einsum con due matrici?",
+  "Mi suggerisci un'app per imparare lo spagnolo?",
+  "Traduci 'I have been working here since 2019' in italiano",
+  "Dammi 5 nomi per un bar a tema anni Ottanta",
+  "Scrivi una query SQL che trova i clienti senza ordini nel 2025",
+  "Voglio installare Home Assistant su un Raspberry Pi 5",
+  "Cos'è il teorema di Bayes e come si applica alla diagnosi medica?",
+  "Write a cover letter for a junior data analyst position",
+  "Suggest three healthy lunches I can prepare in advance",
+  "Ho una gatta di nome Briciola che non mangia da due giorni",
+  "Il gatto e il cane dormono insieme sul divano",
+  "Scrivi un dialogo tra Luca e Marta al mercato",
+  "Preparami una tabella con pro e contro del lavoro da remoto",
+  "Qual è il senso della vita secondo Seneca?",
+  "Vorrei un itinerario a Lisbona e Porto per aprile",
+  "Scrivi una poesia d'amore in rima baciata",
+  "Elenca cinque startup italiane nel settore fintech",
+  "Come configuro nginx come reverse proxy su Ubuntu?",
+  "Spiega il teorema di Bayes a uno studente delle superiori",
+  "Ogni anno organizzo una cena a casa mia",
+  "Crea una playlist trap per la palestra",
+  "Suggerisci tre nomi per un'osteria romana",
+  "Quanto zucchero serve per la marmellata di albicocche?",
+  "Scrivi una scheda tecnica per un trapano Bosch",
+  "Crea uno script bash che rinomina i file",
+  "A che ora conviene partire per evitare il traffico?",
+  "Devo scegliere tra un mutuo a tasso fisso o variabile",
+  "Write a haiku about autumn leaves",
+  "Compare Kubernetes and Docker Swarm for a small team",
+  "Explain the offside rule to a beginner",
+  "Dammi una ricetta vegana con ceci e spinaci",
+  "Riscrivi la frase in modo più formale: ci vediamo dopo",
+  "Quali sono i sintomi della celiachia?",
+  "Scrivi una trama noir ambientata a Napoli negli anni '50",
+  "Progetta una dashboard per monitorare i consumi elettrici",
+  "Mi serve una checklist per il trasloco",
+  "Che differenza c'è tra pesto e pistou?",
+  "Genera un'immagine di un faro al tramonto",
+  "Ho un colloquio domani: fammi le domande più comuni",
+  "Le note di Natale: scrivi un canto per bambini"
+ ]
+}

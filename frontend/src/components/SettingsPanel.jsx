@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { useTexts } from "../texts.jsx";
 import { Choice } from "./Choice.jsx";
 import { CatalogCredit } from "./Source.jsx";
+import { WriterInfo } from "./Writer.jsx";
 
 const LANGUAGES = [
   { value: "it", label: "Italiano" },
@@ -55,6 +56,7 @@ export function SettingsPanel({ advisor, onClose }) {
             <p className="mt-1 text-[12px] text-muted">{t("source")} <CatalogCredit /></p>
           )}
         </div>
+        <WriterInfo writer={advisor.status?.writer} />
         <section>
           <h3 className="mb-2.5 text-[13px] font-medium text-strong">{t("language")}</h3>
           <Choice

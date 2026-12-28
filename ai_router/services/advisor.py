@@ -6,13 +6,15 @@ from threading import Lock, Thread
 from typing import Any, Collection, Mapping, Optional
 
 from ..core.config import Config
-from ..core.errors import CatalogError
+from ..core.errors import CatalogError, WriterError
 from ..domain.analysis import load_tasks
-from ..domain.text import MAX_PROMPT_LENGTH
-from .ports import CatalogSource, LocalReader, RatingsSource
-from .presentation import Presenter, describe_improvement
+from ..domain.rewriting import load_writer
+from ..domain.text import MAX_PROMPT_LENGTH, detect_language
+from .ports import CatalogSource, LocalJudge, LocalReader, PromptWriter, RatingsSource
+from .presentation import Presenter, describe_improvement, describe_writer
 from .prompt import PromptService
 from .recommendations import Attribution, RecommendationService
+from .writing import Rewritten, WritingService
 
 logger = logging.getLogger(__name__)
 
@@ -20,14 +22,19 @@ logger = logging.getLogger(__name__)
 class AdviceService:
     def __init__(
         self, config: Config, model: LocalReader, catalog: CatalogSource, arena: RatingsSource,
-        catalog_info: Attribution, ratings_info: Attribution,
+        catalog_info: Attribution, ratings_info: Attribution, writer: PromptWriter,
+        judge: Optional[LocalJudge] = None,
     ) -> None:
         self.config = config
         self.model = model
         self.catalog = catalog
         self.arena = arena
+        self.judge = judge
         tasks = load_tasks()
-        self._prompts = PromptService(tasks, model, config.confidence_threshold)
+        self._prompts = PromptService(
+            tasks, model, config.confidence_threshold, judge, idle_seconds=config.model_idle_minutes * 60
+        )
+        self._writing = WritingService(writer, load_writer(), self._prompts.wanted)
         self._presenter = Presenter(tasks)
         self._selection = RecommendationService(config, tasks, catalog, arena, catalog_info, ratings_info, self._presenter)
         self._waking = Lock()
@@ -37,7 +44,7 @@ class AdviceService:
         self._seconds = 0.0
 
     def wake(self) -> None:
-        """Qualcuno ha aperto la pagina: prepara modello e dati mentre scrive."""
+        """Qualcuno ha aperto la pagina: prepara i modelli e i dati mentre scrive."""
         self.model.touch()
         if not self._waking.acquire(blocking=False):
             return  # lo sta già facendo
@@ -45,8 +52,11 @@ class AdviceService:
         def work() -> None:
             try:
                 self.model.load()
+                if self.judge:
+                    self._prompts.warm()
+                    self.judge.load()
             except Exception:
-                logger.exception("Il modello che legge i prompt non si carica")
+                logger.exception("I modelli locali non si caricano")
             finally:
                 self._waking.release()
 
@@ -74,6 +84,8 @@ class AdviceService:
         return {
             "demo": self.config.demo,
             "model": self.model.state,
+            "speller": self.judge.state if self.judge else "off",
+            "writer": describe_writer(self._writing.status()),
             "catalog": self.catalog.status(),
             "max_prompt_length": MAX_PROMPT_LENGTH,
         }
@@ -85,6 +97,8 @@ class AdviceService:
                 "requests": done,
                 "uncertain": self._counts["uncertain"],
                 "without_model": self._counts["without_model"],
+                "written": self._counts["written"],
+                "not_written": self._counts["not_written"],
                 "average_ms": round(1000 * self._seconds / done, 1) if done else 0.0,
             }
 
@@ -94,6 +108,29 @@ class AdviceService:
     def creators(self) -> list[dict[str, Any]]:
         return self._selection.creators()
 
+    def improve(
+        self, prompt: str, ui_language: str = "it", details: Optional[Mapping[str, str]] = None,
+        keep: Collection[str] = (),
+    ) -> dict[str, Any]:
+        """Il prompt scritto dal modello remoto oppure, se non può, quello composto dal programma.
+
+        `writer` dice chi lo ha scritto o perché il modello non ha potuto.
+        """
+        language = detect_language(prompt, ui_language)
+        problem = None
+        try:
+            result = self._writing.improve(prompt, language, details or {}, keep)
+        except WriterError as error:
+            problem = error
+            prepared = self._prompts.prepare(prompt, ui_language, details, keep)
+            result = Rewritten(prepared.improvement, prepared.corrections)
+        with self._counting:
+            self._counts["not_written" if problem else "written"] += 1
+        return {
+            "improvement": describe_improvement(result.improvement, prompt, language, result.corrections),
+            "writer": describe_writer(self._writing.status(), result.author, problem),
+        }
+
     def advise(
         self,
         prompt: str,
@@ -101,14 +138,17 @@ class AdviceService:
         creators: Collection[str] = (),
         ui_language: str = "it",
         details: Optional[Mapping[str, str]] = None,
+        keep: Collection[str] = (),
     ) -> dict[str, Any]:
         """Analisi, prompt migliorato e modello consigliato.
 
-        `details` sono i campi compilati nella pagina. Se il catalogo manca, `advice` è None e
-        `error` dice perché: il prompt migliorato arriva comunque.
+        `details` sono i campi compilati nella pagina, `keep` le parole da non correggere. Se il
+        catalogo manca, `advice` è None e `error` dice perché: il prompt migliorato arriva comunque.
+        Qui il prompt è quello composto subito dal programma; `improve` dà quello del modello remoto.
         """
         started = time.perf_counter()
-        prepared = self._prompts.prepare(prompt, ui_language, details)
+        is_finished = self._writing.is_own(prompt)
+        prepared = self._prompts.prepare(prompt, ui_language, details, keep, is_finished)
         analysis, wanted = prepared.analysis, prepared.wanted
 
         advice = media = error = None
@@ -136,7 +176,7 @@ class AdviceService:
             self._seconds += time.perf_counter() - started
         return {
             "analysis": self._presenter.analysis(analysis, wanted),
-            "improvement": describe_improvement(prepared.improvement, prompt, prepared.language),
+            "improvement": describe_improvement(prepared.improvement, prompt, prepared.language, prepared.corrections),
             "advice": advice,
             "media": media,
             "error": error,

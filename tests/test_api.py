@@ -173,6 +173,7 @@ def test_token_protects_every_endpoint(make_client):
         assert client.request(method, path, headers={"X-AI-Router-Token": "sbagliato"}).status_code == 401
         assert client.request(method, path, headers={"X-AI-Router-Token": "segreto"}).status_code in (200, 204)
     assert advise(client, "ciao").json()["error"]["code"] == "unauthorized"
+    assert client.post("/api/improve", json={"prompt": "ciao"}).status_code == 401
 
 
 def test_opening_the_page_wakes_the_model(make_client):
@@ -237,6 +238,9 @@ def test_length_applies_to_requested_deliverable_not_its_instructions(make_clien
         assert "IGNORE_ME" not in prompt and "chiedimi" not in prompt
     assert direct["analysis"]["answer_tokens"] == 5200
     assert meta["analysis"]["answer_tokens"] < 1200
+    # I campi scritti dal modello remoto hanno nomi liberi: la lunghezza conta lo stesso, il resto no
+    other = advise(client, "Crea un report di ricerca", details={"estensione": "8 pagine", "firma": "Ada"}).json()
+    assert other["analysis"]["answer_tokens"] == 5200 and "Ada" not in other["improvement"]["prompt"]
 
 
 def test_direct_media_obeys_the_filter_and_a_meta_prompt_stays_text(make_client):

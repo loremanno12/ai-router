@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, NamedTuple, Optional
 
-from ..core.paths import PACKAGE
+from ..core.paths import RESOURCES
 from ..core.storage import read_json
 
-DELIVERABLES_FILE = PACKAGE / "deliverables.json"
+DELIVERABLES_FILE = RESOURCES / "deliverables.json"
 
 @dataclass(frozen=True, eq=False)
 class Kind:

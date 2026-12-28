@@ -1,7 +1,7 @@
-"""Ricrea il piccolo modello in ai_router/model. Non serve per usare il programma.
+"""Ricrea il modello che legge i prompt, in ai_router/resources/reader. Non serve per usare il programma.
 
     pip install onnx pyarrow tokenizers numpy
-    python tools/build_model.py
+    python tools/build_reader.py
 
 Parte da multilingual-e5-small (licenza MIT), che conosce 250.000 pezzi di parole in 100
 lingue, e tiene solo quelli usati davvero in italiano, in inglese e nel codice. Il modello
@@ -35,7 +35,7 @@ MIDDLE_LAYER = "/encoder/layer.7/output/LayerNorm/Add_1_output_0"
 
 MODEL = "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/"
 CORPUS = "https://huggingface.co/datasets/Helsinki-NLP/opus-100/resolve/main/en-it/train-00000-of-00001.parquet"
-TARGET = Path(__file__).resolve().parent.parent / "ai_router" / "model"
+TARGET = Path(__file__).resolve().parent.parent / "ai_router" / "resources" / "reader"
 
 
 def download(url: str, target: Path) -> Path:

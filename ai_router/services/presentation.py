@@ -1,10 +1,13 @@
 """Proiezione dei risultati di dominio nel formato pubblico della SPA e dell'API."""
+from datetime import datetime, timezone
 from typing import Any, Mapping, Optional
 
+from ..core.errors import WriterError
 from ..domain.deliverables import Wanted
 from ..domain.improver import Improvement
 from ..domain.request import TaskAnalysis
 from ..domain.routing_policy import Candidate, Recommendation
+from ..domain.spelling import Correction
 
 WORTH_SAYING = 0.08  # la prudenza in più si spiega solo se si nota
 SHOWN_SKILLS = 3
@@ -44,14 +47,37 @@ class Presenter:
     def _skill_label(self, name: str) -> dict[str, str]:
         return dict(self._tasks["skills"][name]["label"])
 
-def describe_improvement(improvement: Improvement, prompt: str, language: str) -> dict[str, Any]:
+def describe_improvement(
+    improvement: Improvement, prompt: str, language: str, corrections: tuple[Correction, ...] = ()
+) -> dict[str, Any]:
     return {
         "prompt": improvement.prompt,
         "added": improvement.added,
-        "changed": improvement.prompt.casefold() != prompt.strip().casefold(),
+        "changed": not _is_same_text(improvement.prompt, prompt),
         "incomplete": improvement.is_incomplete,
         "fields": [item.to_dict(language) for item in improvement.fields],
         "language": language,
+        "corrections": [item.to_dict() for item in dict.fromkeys(corrections)],
+    }
+
+
+def _is_same_text(one: str, other: str) -> bool:
+    """La sola maiuscola iniziale non è un miglioramento; quelle dei nomi sì."""
+    one, other = one.strip(), other.strip()
+    return one[:1].casefold() == other[:1].casefold() and one[1:] == other[1:]
+
+
+def describe_writer(
+    status: Mapping[str, Any], author: Optional[str] = None, problem: Optional[WriterError] = None
+) -> dict[str, Any]:
+    """Chi può scrivere i prompt. Per un prompt appena chiesto, anche chi lo ha scritto o che cosa lo impedisce."""
+    retry_at = problem.retry_at if problem else status["retry_at"]
+    return {
+        "state": problem.code if problem else status["state"],
+        "name": author,
+        "service": status["service"],
+        "models": status["models"],
+        "retry_at": datetime.fromtimestamp(retry_at, timezone.utc).isoformat(timespec="seconds") if retry_at else None,
     }
 
 

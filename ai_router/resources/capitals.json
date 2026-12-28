@@ -1,0 +1,69 @@
+{
+  "both": {
+    "people": [
+      "Alessandro Alessandra Alessia Alessio Alberto Alfredo Alice Amelia Andrea Angela Anna Antonella Antonio Arianna Beatrice Camilla Carla Carlo Carlotta Carmela Caterina Cecilia Claudia Claudio Cristian Cristina Daniela Daniele Dario Davide Debora Diego Domenico Donatella Edoardo Elena Eleonora Elisa Elisabetta Emanuele Emma Enrico Enzo Erica Ettore Eugenio Fabio Fabrizio Federica Federico Filippo Flavio Francesca Francesco Gabriele Gabriella Gennaro Giacomo Gianluca Gianni Giorgia Giorgio Giovanna Giovanni Giulia Giulio Giuseppe Greta Ilaria Irene Ivan Jacopo Laura Leonardo Letizia Lorenzo Luca Lucia Luigi Maddalena Manuela Marco Maria Mario Marta Martina Matilde Matteo Mattia Maurizio Mauro Melissa Michela Michele Mirko Monica Nicola Nicole Nicolò Noemi Paola Paolo Patrizia Pietro Raffaele Renato Riccardo Rita Roberta Roberto Rocco Rossella Samuele Sandro Sergio Silvia Simona Simone Sofia Sonia Stefania Stefano Susanna Teresa Tommaso Umberto Valentina Valeria Valerio Vanessa Veronica Vincenzo Virginia Vittorio Viviana",
+      "John Mary James Robert Michael William David Richard Joseph Thomas Charles Daniel Matthew Anthony Steven Paul Andrew Joshua Kevin Brian George Edward Jennifer Elizabeth Jessica Sarah Karen Nancy Lisa Emily Ashley Olivia Sophia Peter Alex Sam Tom Kate Jane Lucy Oliver Harry",
+      "Dante Alighieri Petrarca Boccaccio Manzoni Pirandello Montale Ungaretti Calvino Shakespeare Dickens Einstein Newton Darwin Freud Galileo Galilei Mozart Beethoven Vivaldi Bach Garibaldi Napoleone Mussolini Hitler Picasso Michelangelo Raffaello Caravaggio Botticelli Monet Kant Hegel Nietzsche Marx Platone Aristotele Socrate Pitagora Fibonacci Cleopatra Archimede Euclide Tolomeo Pasteur Tesla Gandhi Mandela Churchill Lincoln Kennedy Obama Trump Biden Putin Berlusconi Meloni",
+      "Gino Vasco Luciano Fausto Tiziana Tiziano Loredana Raffaella Ornella Mirella Pamela Denise Deborah Katia Samantha Ramona Moreno Walter Omar Karim Ahmed Mohamed Fatima Yasmine Carlos Pablo Juan Pedro Miguel Hans Pierre Jean Marie Ingrid Olga Natalia Svetlana Igor Boris"
+    ],
+    "always": [
+      "Austria Romania Bulgaria Slovenia Serbia Bosnia Albania Montenegro Kosovo Russia Estonia Israele Tunisia Algeria Kenya Tanzania Nigeria Ghana Senegal Madagascar India Pakistan Bangladesh Nepal Tibet Vietnam Laos Indonesia Singapore Taiwan Mongolia Iran Iraq Qatar Dubai Canada Cuba Panama Colombia Venezuela Ecuador Bolivia Argentina Uruguay Paraguay Australia America Asia Africa Oceania",
+      "Madrid Vienna Lugano Bruxelles Amsterdam Oslo Helsinki Budapest Istanbul Kiev Marrakech Tokyo Kyoto Osaka Shanghai Bangkok Bali Sydney Melbourne Boston Chicago Miami Washington Toronto Vancouver Montreal Santiago Barcellona Barcelona California Texas Hollywood Manhattan Brooklyn Bergamo Bologna Verona Trieste Palermo Catania Sorrento Positano Capri Pompei Ibiza Maiorca Tenerife Santorini Hawaii",
+      "JavaScript TypeScript Python Java MySQL PostgreSQL SQLite MongoDB Docker Kubernetes Linux Ubuntu Debian macOS iOS Android iPhone iPad MacBook GitHub GitLab WordPress WooCommerce PrestaShop Shopify Joomla Drupal Wix Figma Photoshop InDesign Lightroom AutoCAD SolidWorks Arduino Django Laravel Tailwind jQuery PowerPoint PowerShell OneDrive OneNote SharePoint LibreOffice Google Gmail Chrome Firefox YouTube Instagram Facebook WhatsApp Telegram TikTok Twitter LinkedIn Pinterest Snapchat Reddit Twitch Spotify Netflix Airbnb TripAdvisor Uber PayPal eBay Zalando Vinted Etsy Amazon Microsoft OpenAI ChatGPT Midjourney Copilot Siri Alexa Wikipedia Trello Jira Salesforce HubSpot Kotlin Godot Minecraft Fortnite Roblox Unity Unreal",
+      "Ferrari Lamborghini Maserati Audi Volkswagen Toyota Honda Yamaha Ducati Porsche Mercedes Renault Peugeot BMW Nike Adidas Gucci Prada Armani Versace Zara IKEA Samsung Huawei Xiaomi Sony Nintendo PlayStation Xbox Bluetooth",
+      "PDF HTML CSS PHP SQL JSON XML CSV URL HTTP HTTPS FTP SSH DNS VPN USB HDMI GPS CPU GPU SSD DVD UX UI SEO CRM ERP CEO CTO CFO KPI ROI FAQ CV TV PC NASA FIFA UEFA UNESCO NBA DNA RNA HIV ADHD LLM GPT PNG JPG JPEG GIF SVG PLC CNC BIM IoT SaaS Covid Halloween"
+    ],
+    "unsure": [
+      "Angelo Aurora Barbara Benedetta Bianca Bruno Chiara Cristiano Franco Gaia Giada Gioia Guido Marina Margherita Pia Rosa Salvatore Sara Serena Stella Vera Viola Vittoria Rossi Leopardi Verdi Linda",
+      "Mark Jack Grace Rose Frank",
+      "Meta Visa Rust Swift Ruby Edge Safari Drive Zoom Spring Blender Lego Vespa Gemini Claude Mistral Llama Perplexity Office Discord Raspberry"
+    ]
+  },
+  "it": {
+    "always": [
+      "Italia Francia Spagna Germania Portogallo Grecia Svizzera Belgio Olanda Danimarca Svezia Norvegia Finlandia Islanda Irlanda Inghilterra Scozia Galles Polonia Ungheria Croazia Slovacchia Ucraina Bielorussia Moldavia Lettonia Lituania Turchia Palestina Egitto Marocco Libia Etiopia Sudafrica Cina Giappone Corea Thailandia Cambogia Malesia Filippine Siria Libano Giordania Messico Giamaica Perù Cile Brasile Cipro Europa Antartide Alpi Appennini Dolomiti Gibilterra",
+      "Abruzzo Basilicata Calabria Campania Emilia Lazio Liguria Lombardia Molise Piemonte Puglia Romagna Sardegna Sicilia Toscana Umbria Friuli Salento Maremma",
+      "Roma Milano Napoli Torino Genova Firenze Bari Venezia Messina Padova Brescia Parma Modena Perugia Ravenna Livorno Cagliari Foggia Rimini Salerno Ferrara Sassari Monza Siracusa Pescara Forlì Trento Vicenza Terni Bolzano Novara Piacenza Ancona Andria Arezzo Udine Cesena Lecce Pesaro Barletta Alessandria Pistoia Pisa Lucca Treviso Catanzaro Varese Grosseto Asti Ragusa Cremona Cosenza Trapani Matera Viterbo Caserta Avellino Benevento Crotone Siena Rovigo Savona Pavia Sondrio Biella Verbania Aosta Belluno Pordenone Gorizia Mantova Carrara Macerata Teramo Chieti Campobasso Isernia Frosinone Rieti Nuoro Oristano Olbia Agrigento Caltanissetta Taranto Sanremo Amalfi Ischia Assisi Courmayeur Taormina Garda Riccione Jesolo Gallipoli Otranto Cefalù Lampedusa",
+      "Parigi Londra Lisbona Siviglia Valencia Berlino Francoforte Amburgo Zurigo Ginevra Copenaghen Stoccolma Dublino Edimburgo Praga Varsavia Cracovia Bucarest Atene Gerusalemme Cairo Pechino Seul Bogotà Avana",
+      "Windows Word Excel Teams Apple React Slack Notion Stripe Fiat Pinocchio Outlook Angular",
+      "Pasqua Pasquetta Capodanno Ferragosto Epifania",
+      "IA IVA IMU IRPEF INPS INAIL ISEE TFR SPID PEC ONU UE OMS RAM SRL"
+    ],
+    "unsure": [
+      "Marche Prato Latina Como Potenza Lodi Lecco Massa Brindisi Cuneo Imperia Enna Cortina Fermo Monaco Mosca Lima Malta Macedonia Nizza Marsiglia Creta Veneto Trentino Carnevale Natale Dio Booking Maps Access"
+    ]
+  },
+  "en": {
+    "always": [
+      "Italy France Spain Germany Portugal Greece Switzerland Belgium Netherlands Denmark Sweden Norway Finland Iceland Ireland England Scotland Wales Poland Hungary Croatia Slovakia Ukraine Belarus Latvia Lithuania Israel Egypt Morocco Libya Ethiopia Japan Korea Thailand Cambodia Malaysia Philippines Syria Lebanon Mexico Jamaica Peru Chile Brazil Cyprus Malta Europe China",
+      "Rome Milan Naples Turin Florence Venice Genoa Sicily Sardinia Tuscany Lombardy Paris London Manchester Liverpool Lisbon Seville Berlin Munich Frankfurt Hamburg Zurich Geneva Brussels Copenhagen Stockholm Dublin Edinburgh Prague Warsaw Krakow Bucharest Athens Moscow Jerusalem Cairo Beijing Seoul Havana Seattle Denver Dallas Houston Philadelphia Atlanta",
+      "Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February April June July August September October November December Christmas Easter Thanksgiving",
+      "English Italian French German Spanish Portuguese Chinese Japanese Korean Arabic Russian Dutch Greek Turkish Swedish Norwegian Danish Finnish Hungarian Romanian Ukrainian American British European Asian African Indian Mexican Brazilian Canadian Australian Irish Scottish Swiss Austrian Latin",
+      "AI API"
+    ],
+    "unsure": [
+      "Turkey Jordan Windows Word Excel Teams Apple React Slack Notion Stripe May March Polish Phoenix Orlando Austin God Outlook Angular Smith Brown Taylor"
+    ]
+  },
+  "phrases": [
+    "Stati Uniti", "Regno Unito", "Gran Bretagna", "Paesi Bassi", "Repubblica Ceca", "Arabia Saudita", "Emirati Arabi", "Nuova Zelanda",
+    "Unione Europea", "Costa Rica", "Sri Lanka", "Hong Kong", "United States", "United Kingdom", "United Nations", "European Union",
+    "New Zealand", "South Africa", "South Korea", "Saudi Arabia", "Middle East", "Silicon Valley", "New York", "Los Angeles",
+    "San Francisco", "San Diego", "Las Vegas", "New Orleans", "Buenos Aires", "Rio de Janeiro", "San Paolo", "San Marino",
+    "San Pietroburgo", "Tel Aviv", "Cape Town", "Alto Adige", "Valle d'Aosta", "Friuli Venezia Giulia", "Reggio Emilia", "Reggio Calabria",
+    "La Spezia", "Ascoli Piceno", "Vibo Valentia", "Cinque Terre", "Costa Smeralda", "Porto Cervo", "San Valentino", "San Silvestro",
+    "New Year's Eve", "Valentine's Day", "Divina Commedia", "Promessi Sposi", "Leonardo da Vinci", "Van Gogh", "Giulio Cesare", "Harry Potter",
+    "Babbo Natale", "Santa Claus", "Star Wars", "Google Maps", "Google Drive", "Google Docs", "Google Ads", "Google Sheets",
+    "Google Calendar", "Google Analytics", "Visual Studio Code", "Visual Studio", "Power BI", "Raspberry Pi", "Stable Diffusion", "Microsoft Word",
+    "Microsoft Office", "Adobe Illustrator", "Apple Watch", "Apple Music", "Amazon Prime", "Alfa Romeo", "Land Rover", "Coca Cola",
+    "Champions League", "negli USA", "gli USA", "dagli USA", "agli USA", "degli USA", "sugli USA", "the USA",
+    "chiave API", "chiavi API", "API REST", "REST API", "API key", "agente AI", "agenti AI", "modello AI",
+    "modelli AI", "strumenti AI", "lago di Como", "monte Bianco", "mar Mediterraneo", "nel Mediterraneo", "del Mediterraneo", "sul Mediterraneo",
+    "oceano Atlantico", "nell'Atlantico", "dell'Atlantico", "oceano Pacifico", "del Pacifico", "nel Pacifico", "Mediterranean Sea", "Atlantic Ocean",
+    "Pacific Ocean"
+  ],
+  "newer": "Canva DeepSeek Elementor FastAPI Mailchimp Satispay Webflow Zapier",
+  "commands": "npm npx pip git docker sudo curl wget ssh cd ls mkdir yarn apt brew node php mysql ffmpeg",
+  "abbreviations": "es ecc etc sig dott prof avv ing geom rag arch art nr pag vs mr mrs ms dr st ca tel cfr cit approx incl",
+  "before_names": "signor signora signorina sig dottor dottoressa dott prof professor professoressa avv avvocato ing chiamo chiama mr mrs ms miss sir"
+}

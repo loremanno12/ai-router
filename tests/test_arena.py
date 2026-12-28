@@ -4,7 +4,7 @@ import json
 import pytest
 import requests
 
-from ai_router.domain.ratings import Rating, best_per_maker, maker_name, win_chance
+from ai_router.domain.ratings import Rating, best_per_maker, maker_name
 from ai_router.providers.arena import BOARDS, PAGE_ROWS, SNAPSHOT_FILE, Arena, Boards
 
 SNAPSHOT = json.loads(SNAPSHOT_FILE.read_text(encoding="utf-8"))
@@ -161,8 +161,3 @@ def test_the_favourite_of_each_maker_with_its_place():
     assert [name for name, _, _ in best_per_maker(ratings, ["Google"])] == ["B1"]
     assert not best_per_maker(ratings, ["Nessuno"])
     assert maker_name("bfl") == "Black Forest Labs" and maker_name("meta") == "Meta"
-
-
-def test_win_chance_follows_the_scores():
-    assert win_chance(1500, 1500) == pytest.approx(0.5)
-    assert win_chance(1400, 1500) < 0.5 < win_chance(1600, 1500)

@@ -9,7 +9,11 @@ services:
       SERVER_PORT: "7860"
       DATA_DIR: /app/data
       ARTIFICIAL_ANALYSIS_API_KEY: "${ARTIFICIAL_ANALYSIS_API_KEY:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
       AI_ROUTER_TOKEN: "${AI_ROUTER_TOKEN:-}"
+      GROQ_MODELS: "${GROQ_MODELS:-qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b}"
+      GROQ_BASE_URL: "${GROQ_BASE_URL:-https://api.groq.com/openai/v1}"
+      GROQ_TIMEOUT: "${GROQ_TIMEOUT:-10}"
       ARTIFICIAL_ANALYSIS_BASE_URL: "${ARTIFICIAL_ANALYSIS_BASE_URL:-https://artificialanalysis.ai/api/v2}"
       ARTIFICIAL_ANALYSIS_CACHE_HOURS: "${ARTIFICIAL_ANALYSIS_CACHE_HOURS:-24}"
       ARTIFICIAL_ANALYSIS_TIMEOUT: "${ARTIFICIAL_ANALYSIS_TIMEOUT:-20}"
@@ -21,7 +25,7 @@ services:
       TOP_N_PREDICTIONS: "${TOP_N_PREDICTIONS:-5}"
       LOG_LEVEL: "${LOG_LEVEL:-INFO}"
     ports:
-      - "127.0.0.1:${SERVER_PORT:-7860}:7860"
+      - "${BIND_ADDRESS:-127.0.0.1}:${SERVER_PORT:-7860}:7860"
     volumes:
       - ai-router-data:/app/data
     read_only: true
@@ -29,8 +33,8 @@ services:
       - /tmp
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    cpus: 2.0
-    mem_limit: 768m
+    cpus: ${CPU_THREADS:-2}
+    mem_limit: 512m
     healthcheck:
       test:
         - CMD

@@ -1,124 +1,124 @@
 # AI Router
 
-Scrivi che cosa vuoi ottenere: AI Router prepara un **prompt da copiare** e consiglia **il modello per quel compito**. Per i modelli di testo stima:
+Scrivi che cosa vuoi ottenere: AI Router corregge refusi e maiuscole, scrive un **prompt da copiare** e consiglia **il modello per quel compito**. Per i modelli di testo stima:
 
 - **abilità** nel tipo di lavoro richiesto
 - **token** che genererà, ragionamento compreso
 - **costo** e **tempo** della richiesta
 
-L'analisi avviene sul tuo computer. Il programma **non esegue il prompt e non lo invia ai modelli**. Scarica solo i dati sui quali fonda i consigli: indici, prezzi e velocità da [Artificial Analysis](https://artificialanalysis.ai/), classifiche per compito da [Arena](https://arena.ai/leaderboard) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+Il programma **non esegue il prompt**. Il consiglio si calcola sul tuo computer, con i dati di [Artificial Analysis](https://artificialanalysis.ai/) (indici, prezzi, velocità) e le classifiche di [Arena](https://arena.ai/leaderboard) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Il prompt migliorato lo scrive un modello linguistico su [Groq](https://groq.com/): serve una chiave gratuita e **il testo della richiesta viene inviato a Groq**. Senza chiave lo compone il programma da solo, con testi già pronti, e nulla esce dal computer.
 
-## Deploy manuale con Docker Compose
+## Avvio con Docker Compose
 
-Serve Docker con motore Linux in esecuzione e il comando `docker compose`. Sul computer host **non** servono Python, Node, ONNX o una GPU. Dalla radice del repository:
+Serve solo Docker 23 o successivo, con il comando `docker compose`. Dalla radice del repository:
 
 ```sh
-docker compose config --quiet
 docker compose up --build -d
 docker compose ps
 ```
 
-Apri tu **http://localhost:7860** quando il servizio è `healthy`. La verifica di salute controlla che l'API risponda, non che il catalogo esterno sia disponibile. **Nessun avvio automatico del browser o del servizio al riavvio dell'host.** Per leggere i log usa `docker compose logs --tail 100 ai-router`; per fermare e rimuovere il container usa `docker compose down`. Non aggiungere `-v` se vuoi conservare la cache.
+Quando il servizio è `healthy` apri **http://localhost:7860**. Lo stesso comando aggiorna il programma dopo una modifica. Per i log usa `docker compose logs --tail 100 ai-router`, per fermarlo `docker compose down` (senza `-v`, che cancellerebbe la cache).
 
-- La prima build scarica immagini base, dipendenze Python e pacchetti npm. Le build successive riutilizzano la cache. Gli asset React sono compilati con Node 22 e copiati nell'immagine Python 3.12; Node non è installato a runtime.
-- Il servizio è pubblicato **solo su loopback**. `SERVER_PORT` sceglie la porta sull'host; nel container la porta resta 7860. Il processo non è root e usa un filesystem in sola lettura, salvo la cache su volume e i temporanei. Il limite runtime è di 2 CPU e 768 MiB; non è un limite della build.
-- Compose legge le impostazioni previste da `.env` nella radice; non include il file nel contesto di build. La cache dell'installazione Python resta intatta. Il **volume nominato** `ai-router-data` è separato: al primo avvio normale il catalogo viene scaricato con la tua chiave. Non pubblicare il volume o il suo contenuto.
-- Le scorciatoie Windows `avvia.bat` e `avvia-demo.bat` eseguono **Compose in primo piano**, senza installare pacchetti sull'host. Per lo sviluppo locale restano `python -m ai_router.main` e `python router_main.py` (Python 3.10+, dipendenze in `requirements.txt` e pagina compilata).
+L'avvio è manuale: il container non apre il browser e non riparte da solo dopo un riavvio del computer. Se lo vuoi sempre attivo cambia `restart` in `unless-stopped` nel file `compose.yaml`.
 
-### La chiave
+### Le chiavi
 
-1. Crea un account e genera una chiave API da [artificialanalysis.ai/data-api](https://artificialanalysis.ai/data-api).
-2. Solo se non ne hai già una, crea `.env` partendo da `.env.example`. Imposta `ARTIFICIAL_ANALYSIS_API_KEY` nella tua copia privata.
-3. Esegui `docker compose up -d` per applicare la configurazione. Non sovrascrivere una `.env` già configurata.
+Sono due, gratuite e indipendenti. Se non hai già un file `.env`, crealo copiando `.env.example`; scrivi le chiavi e poi esegui `docker compose up -d`.
 
-Il file `.env` è escluso da git: non pubblicarlo. Il catalogo di Artificial Analysis si aggiorna normalmente ogni 24 ore, non a ogni prompt: così si resta entro le 100 richieste gratuite giornaliere. Anche senza una chiave puoi migliorare il prompt e ottenere consigli per immagini e video.
+| Nel file `.env` | A che cosa serve | Dove si crea | Senza |
+| --- | --- | --- | --- |
+| `ARTIFICIAL_ANALYSIS_API_KEY` | Prezzi e abilità dei modelli | [artificialanalysis.ai/data-api](https://artificialanalysis.ai/data-api) | Niente consiglio per i testi; restano prompt, immagini e video |
+| `GROQ_API_KEY` | Far scrivere il prompt a un modello linguistico | [console.groq.com/keys](https://console.groq.com/keys) | Il prompt lo compone il programma |
 
-Per Arena non serve una chiave. Sono incluse **28 classifiche**, con date distinte per categoria (la più recente è del 24 dicembre 2026). Per impostazione predefinita, dopo 7 giorni il programma cerca gli aggiornamenti in background nel [dataset ufficiale di Arena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset); nel frattempo usa la copia disponibile. Imposta `ARENA_REFRESH_DAYS=0` per usare solo le classifiche già presenti.
+Il file `.env` è escluso da git e dall'immagine: non pubblicarlo. Il catalogo di Artificial Analysis si aggiorna ogni 24 ore, non a ogni prompt, così si resta entro le 100 richieste gratuite al giorno. Le 28 classifiche di Arena sono incluse e si aggiornano ogni 7 giorni senza chiave.
 
-### Prova senza chiave
+Per provarlo con modelli e prezzi inventati, senza chiave, imposta `AI_ROUTER_DEMO=true`.
 
-Con `AI_ROUTER_DEMO=true` nell’ambiente di Compose, `docker compose up --build -d` usa esclusivamente modelli, prezzi e voti inventati. Su Windows puoi anche usare `avvia-demo.bat`; fuori da Docker, `python -m ai_router.main --demo`. La pagina segnala sempre questa modalità.
+### Su Linux ARM
+
+L'immagine è la stessa per **amd64** e **arm64**: Raspberry Pi 4 e 5 con sistema operativo **a 64 bit**, server Ampere e AWS Graviton, Mac con Apple Silicon. Sul dispositivo si usa lo stesso `docker compose up --build -d`. I sistemi a 32 bit non sono supportati. Su Raspberry Pi OS installa Docker [dal suo repository](https://docs.docker.com/engine/install/debian/): il pacchetto `docker.io` può essere troppo vecchio.
+
+Per non compilare sul dispositivo puoi preparare l'immagine su un PC e copiarla:
+
+```sh
+docker buildx build --platform linux/arm64 -t ai-router:local --load .
+docker save ai-router:local | ssh utente@raspberry docker load
+```
+
+Sul dispositivo bastano allora `compose.yaml`, `.env` e il comando `docker compose up -d --no-build`.
+
+- La pagina risponde solo sul dispositivo stesso. Per aprirla dal tuo PC senza esporla usa `ssh -L 7860:127.0.0.1:7860 utente@raspberry`; per aprirla a tutta la rete di casa imposta in `.env` sia `BIND_ADDRESS=0.0.0.0` sia un `AI_ROUTER_TOKEN`.
+- Con un solo core imposta `CPU_THREADS=1`.
+- Su Raspberry Pi OS Docker può avvisare che i limiti di memoria non sono attivi: il programma funziona lo stesso.
 
 ## Come funziona
 
-La spiegazione completa, con diagrammi, limiti della correzione e checklist per GitHub, è in [Come funziona AI Router](docs/COME_FUNZIONA.md). In breve: **nessun LLM**; un encoder locale e un classificatore lineare analizzano la richiesta, mentre regole e dati pubblici compongono il prompt e scelgono il modello.
+La spiegazione completa, con diagrammi, misure e limiti, è in [Come funziona AI Router](docs/COME_FUNZIONA.md).
 
-Un piccolo encoder di embedding (38 MB) trasforma il prompt in numeri; un classificatore lineare addestrato per AI Router ne stima tipo di lavoro, difficoltà e lunghezza della risposta. Il classificatore ha imparato da oltre 2.000 richieste d'esempio e da migliaia di richieste reali, conservate solo come numeri. Né l'encoder né il classificatore generano testo. Si carica quando apri la pagina e si toglie dalla memoria dopo 5 minuti senza richieste. Occupa poco:
+**Il modello da consigliare non lo sceglie un LLM**, ma una formula: stessi dati e stessa richiesta danno sempre lo stesso risultato. Due piccoli modelli locali leggono il testo: uno riconosce il tipo di lavoro, l'altro sceglie la parola giusta quando trova un refuso. Si caricano quando apri la pagina e si tolgono dalla memoria dopo 5 minuti senza richieste. Il modello su Groq scrive soltanto il prompt e non occupa memoria qui.
 
-| | Memoria |
-| --- | --- |
-| Programma in attesa | circa 65-95 MB |
-| Mentre lo usi | circa 120 MB |
+| Memoria del container (amd64) | |
+| --- | ---: |
+| Appena avviato | circa 50 MB |
+| Mentre lo usi | circa 160 MB |
+| Dopo 5 minuti senza richieste | circa 75 MB |
 
 ### Il prompt migliorato
 
-Non basta riconoscere l'argomento: conta **che cosa deve restituire l'assistente**. Ecco la differenza anche con un refuso:
+Con la chiave di Groq il consiglio appare subito e il prompt poco dopo, appena il modello lo ha scritto. Il modello corregge la richiesta e aggiunge ciò che specificherebbe un esperto di quel lavoro: parti, destinatari, tono, limiti, formato. Non deve rispondere né inventare: per i dati che conosci solo tu lascia uno spazio come `[nome del locale]`, che nella pagina diventa un **campo da compilare**.
 
-| Richiesta | Come cambia il prompt da copiare |
+| Richiesta | Che cosa ottieni |
 | --- | --- |
-| «Crea un **prompt per** un reporti di ricerca» | Corregge «reporti» e chiede di restituire **solo un prompt riutilizzabile**, senza scrivere il report. Prevede campi come `[argomento]` e `[destinatari]`. |
-| «Crea un **report di ricerca**» | Chiede direttamente il report: argomento se manca, domanda di ricerca, metodo, risultati, limiti, conclusioni e fonti verificabili. |
+| «crea un sitoweb per il mio ristorrante a milano» | La richiesta corretta, con pagine, contenuti e formato di consegna, e un campo per il nome del locale |
+| «crea un **report di ricerca**» | Un prompt che chiede il report: argomento, struttura, fonti, lunghezza |
+| «crea un **prompt per** un report di ricerca» | Un prompt che chiede **un altro prompt riutilizzabile**, non il report |
 
-- Riconosce **63 tipi di risultato** in italiano e inglese: dal messaggio alla presentazione, dal sito al logo. Una domanda su un report non equivale a un ordine di scriverlo. Per richieste che non rientrano in questi schemi resta disponibile il classificatore locale.
-- **Personalizza il prompt** mostra i dettagli utili per quel lavoro. Non devi compilarli tutti: gli essenziali diventano domande per l'assistente; per un prompt riutilizzabile restano segnaposto. Mentre scrivi, cambiano sia il testo da copiare sia le stime.
-- L'intervento è conservativo: corregge un elenco chiuso di errori comuni e i refusi nel nome del risultato richiesto, non tutte le parole. Protegge codice e citazioni e aggiunge solo le parti adatte (ruolo, struttura, regole o materiale mancante). Non richiede un modello generativo sempre in memoria. Puoi sempre modificare il testo prima di copiarlo.
+- **Tre modelli, uno dopo l'altro**: Qwen 3.8 27B, GPT-OSS 120B e GPT-OSS 20B. Il piano gratuito di Groq concede a ciascuno [10 richieste al minuto e 100 al giorno](https://console.groq.com/docs/rate-limits); quando uno le finisce tocca al successivo. Poi la pagina avvisa e il prompt lo compone il programma. L'elenco si cambia con `GROQ_MODELS`.
+- **Una richiesta si scrive una volta sola**: compilare un campo, annullare una correzione o cambiare priorità non consuma altre richieste.
+- **Codice e testi lunghi incollati** sotto la richiesta non vengono riscritti: a Groq arriva solo l'inizio (600 caratteri) e l'originale si riattacca identico. Oltre i 2.000 caratteri la richiesta non viene riscritta: riassumerla farebbe perdere dettagli.
+- Se la risposta è in un'altra lingua, parla d'altro o risponde alla domanda invece di scrivere il prompt, il programma la scarta. Se perde numeri, nomi o indirizzi, li rimette.
+
+### Refusi e maiuscole
+
+Le correzioni si vedono nella pagina e si annullano con un clic. Quando il modello su Groq non è disponibile ci pensa il correttore locale: parole che non esistono, accenti, doppie, apostrofi, scambi che si capiscono solo dalla frase, come «il computer **e** lento» → «**è**», e maiuscole di nomi, marchi e sigle. Per le parole ambigue decide la frase: «un vestito rosa per **Rosa**». Non tocca codice, indirizzi, citazioni e il materiale incollato.
 
 ### Il modello consigliato
 
-1. **Identifica il lavoro**: risultato richiesto, argomento, difficoltà, lunghezza e competenze necessarie. Se la richiesta è vaga lo segnala. Le 16 categorie del classificatore restano distinte dai 63 tipi di risultato.
-2. **Valuta ogni modello su 17 competenze**. Riporta gli indici di Artificial Analysis e le classifiche di Arena a una scala comune, poi pesa le competenze in base al lavoro. Per un report, ad esempio, contano l'accuratezza dei fatti, i testi lunghi e la scrittura; per il *prompt* contano di più le istruzioni. Il punteggio è **relativo al catalogo per quel compito**: 100 è il modello migliore, non una percentuale di risposte corrette.
-3. **Stima token, costo e attesa** per il prompt che copieresti davvero. Separa la risposta attesa dal ragionamento tipico del singolo modello. Il costo tiene conto anche dei token di ingresso.
-4. **Sceglie senza rotazione casuale**. Difficoltà e priorità determinano una soglia di abilità e quanto vale la pena spendere o aspettare. Premia con un piccolo correttivo chi eccelle proprio nelle competenze richieste. Quando è raggiungibile nel gruppo ammesso dalla priorità, la soglia è vincolante; il consiglio non può essere battuto simultaneamente per abilità, prezzo e tempo. Tra le alternative propone una sola configurazione per famiglia.
+1. **Identifica il lavoro**: risultato, argomento, difficoltà, lunghezza e competenze necessarie. Se la richiesta è vaga lo segnala.
+2. **Valuta ogni modello su 17 competenze**, unendo gli indici di Artificial Analysis e le classifiche di Arena, e le pesa in base al lavoro. Il punteggio è relativo al catalogo: 100 è il modello migliore per quel compito, non una percentuale di risposte corrette.
+3. **Stima token, costo e attesa** per il prompt che copieresti davvero.
+4. **Sceglie senza casualità** in base alla priorità. **Risparmio** non costa più di **Bilanciato**; **Qualità** non è meno capace di Bilanciato; nessun altro modello batte il consiglio su abilità, prezzo e tempo insieme.
 
-A parità di richiesta e fornitori, **Risparmio** non costa più di **Bilanciato**; **Qualità** non propone una scelta con abilità inferiore a Bilanciato. Sono confronti tra stime, non tetti di spesa dell'API. L'ingranaggio permette di filtrare i fornitori.
-
-**Immagini e video seguono un percorso separato**: confronta i generatori nella classifica Arena pertinente (per esempio grafica per un logo), mostra il migliore di ogni fornitore con la posizione nella classifica e non inventa token o prezzi. Se chiedi un *prompt per* produrre un'immagine, il primo consiglio è invece per scrivere il prompt; il generatore è il passo successivo.
-
-Su computer la **mappa dei modelli** li mostra tutti: più in alto sono più capaci, più a sinistra costano meno. La linea unisce quelli che nessun altro batte su entrambe le cose.
-
-### Confronto con la versione precedente
-
-Prova locale del 28 dicembre 2026: **1.309 richieste reali**, stesso catalogo di 109 configurazioni di [Artificial Analysis](https://artificialanalysis.ai/) e nessun filtro sui fornitori. Per rendere il confronto omogeneo la tabella considera solo le **1.283 richieste** per le quali entrambe le versioni consigliano un modello di testo; per le altre 26 la nuova versione consiglia un generatore di immagini o video.
-
-| Priorità | Quota di consigli alle 4 configurazioni più frequenti | Famiglie consigliate | Abilità specifica media (su 100) | Costo medio stimato per 1.000 richieste dello stesso mix |
-| --- | ---: | ---: | ---: | ---: |
-| Risparmio | 96,5% → 64,8% | 9 → 14 | 44 → 47 | 2,55 → 2,63 USD |
-| Bilanciato | 89,0% → 36,2% | 9 → 16 | 50 → 59 | 7,56 → 10,49 USD |
-| Qualità | 86,2% → 63,6% | 7 → 13 | 73 → 80 | 30,52 → 28,05 USD |
-
-In **Bilanciato** la famiglia più frequente passa dal 67% al 26% dei consigli e i fornitori rappresentati da 5 a 9. La varietà non è gratuita: il costo *mediano per singola richiesta* sale da **0,00080 a 0,00561 USD**. Media e mediana sono diverse perché poche richieste lunghe incidono molto sul totale.
-
-Per entrambe le scelte, vecchia e nuova, abbiamo usato la stessa scala di abilità (indici Artificial Analysis e classifiche [Arena](https://arena.ai/leaderboard), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) e le stesse stime di ingresso, difficoltà e lunghezza della risposta visibile; il ragionamento resta specifico di ogni modello. Questi numeri **descrivono il comportamento del router su questo campione**, non una prova indipendente di qualità: le risposte dei modelli non sono state generate né valutate e i costi non sono addebiti reali. Un altro catalogo, filtro o insieme di richieste può dare risultati diversi.
+Per **immagini e video** confronta i generatori nella classifica Arena pertinente e non inventa token o prezzi. Su computer la **mappa dei modelli** li mostra tutti: più in alto sono più capaci, più a sinistra costano meno.
 
 ### Quanto sono affidabili le stime
 
-Questi sono controlli sul **classificatore locale** con richieste escluse dal suo addestramento, non misure della qualità delle risposte dei modelli consigliati:
-
-- Il **tipo di lavoro** è giusto nel 91% di 76 richieste di tutti i giorni e nel 65% di 1.309 richieste vere, molto più disordinate: lì spesso le categorie possibili sono più di una, e tra le prime due c'è quella giusta l'81% delle volte. Conosce solo italiano e inglese.
-- La **difficoltà** è a non più di un gradino, su cinque, dal voto dato a mano nell'87% dei casi.
-- La **lunghezza della risposta** è tra la metà e il doppio di quella vera nel 70% dei casi. Dipende molto dal modello: anche due IA diverse, sulla stessa richiesta, danno risposte così vicine solo nel 57% dei casi.
-- **Token di ragionamento, costi e tempi sono ordini di grandezza**, non preventivi: il ragionamento è stimato dalle misure dei tempi, non contato sulla risposta futura.
-- **La copertura di Arena varia.** Per esempio, i voti sulla scrittura creativa integrano l'indice generale. Con pochi voti la categoria pesa meno; se è stato valutato solo un altro livello di ragionamento della stessa famiglia, il suo voto è adattato. Un punteggio stimato non è una misura diretta di quel modello.
+- **Correttore locale, refusi**: 88 frasi corrette su 92 con uno o più errori, nessuna rovinata su 48 giuste. Su 2.644 richieste senza errori ne cambia 2. Di 720 refusi casuali ne ripara 685 e ne scambia 22 per un'altra parola.
+- **Correttore locale, maiuscole**: 63 frasi giuste su 66 scritte apposta con nomi ambigui, nessuna rovinata su 21 già giuste. Su 1.703 richieste, per lo più scritte da persone, ne ha messa fuori posto una.
+- **Tipo di lavoro**: giusto nel 91% di 76 richieste di tutti i giorni e nel 65% di 1.309 richieste vere, molto più disordinate; tra le prime due ipotesi c'è quella giusta l'81% delle volte. Conosce solo italiano e inglese.
+- **Difficoltà**: a non più di un gradino, su cinque, dal voto dato a mano nell'87% dei casi.
+- **Lunghezza della risposta**: tra la metà e il doppio di quella vera nel 70% dei casi.
+- **Token di ragionamento, costi e tempi sono ordini di grandezza**, non preventivi.
 
 ## Personalizzazione
 
-| File | Cosa puoi cambiare |
+| File | Che cosa puoi cambiare |
 | --- | --- |
-| `.env` | Chiave, porta, minuti prima di liberare la memoria e intervalli di aggiornamento delle due fonti: vedi `.env.example` |
-| `ai_router/tasks.json` | Competenze e loro fonti, pesi per tipo di lavoro, soglie, spesa e attesa per ogni priorità |
-| `ai_router/deliverables.json` | Tipi di risultato in italiano e inglese: parole, ruolo, struttura, regole, competenze e campi da personalizzare |
-| `tools/examples.json` | Richieste d'esempio per ogni tipo di lavoro e per ogni grado di difficoltà. Per migliorare il riconoscimento aggiungine altre ed esegui `python tools/train_tasks.py` (tre minuti) |
-| `ai_router/improvements.json` | Requisiti per le richieste generiche e materiale da chiedere all'utente |
-| `frontend/src/index.css` | Colori e arrotondamenti. Dopo la modifica ripeti `npm run build` in `frontend` |
+| `.env` | Chiavi, modelli di Groq, porta, accesso dalla rete, minuti prima di liberare la memoria, intervalli di aggiornamento: vedi `.env.example` |
+| `ai_router/resources/writer.json` | Istruzioni ed esempi per il modello che scrive il prompt: è il file che conta di più per la qualità |
+| `ai_router/resources/capitals.json` | Nomi, marchi e sigle con le loro maiuscole |
+| `ai_router/resources/tasks.json` | Competenze e loro fonti, pesi per tipo di lavoro, soglie, spesa e attesa per ogni priorità |
+| `ai_router/resources/deliverables.json` | I 63 tipi di risultato riconosciuti, in italiano e inglese, e i testi del prompt composto senza Groq |
+| `ai_router/resources/improvements.json` | Lo stesso per le richieste generiche |
+| `tools/examples.json` | Richieste d'esempio per ogni tipo di lavoro e difficoltà. Dopo averle cambiate esegui `python tools/train_tasks.py` |
+| `frontend/src/index.css` | Colori e arrotondamenti |
 
 ## Il codice e i test
-
-Vedi [Architettura e migrazione](docs/ARCHITETTURA.md) per l'albero, i contratti, i passaggi e i rischi. Il dominio non importa FastAPI, ONNX o client HTTP. Gli adapter di catalogo acquisiscono solo dati sui modelli. Il frontend gestisce impaginazione, stato della scheda e trasporto; non calcola la scelta del modello.
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-python -m ruff check ai_router tests tools router_main.py
+python -m ruff check ai_router tests tools
 cd frontend
 npm ci
 npm test
@@ -126,28 +126,19 @@ npm run lint
 npm run build
 ```
 
-I test Python usano dati inventati, fake locali o lo snapshot Arena incluso. I test JavaScript usano il test runner di Node senza nuove librerie. Non richiedono chiavi né completamenti AI. Per controllare la configurazione Compose senza esporre le variabili usa `docker compose --env-file .env.example config --quiet` su una copia priva di credenziali.
+I test usano dati inventati e non richiedono chiavi né rete; per provare la pagina con un finto Groq c'è `python tests/mock_groq.py`. Per avviare il programma senza Docker servono Python 3.10 o successivo, le dipendenze di `requirements.txt` e la pagina compilata: poi `python -m ai_router.main`, con `--demo` per la prova. Le versioni esatte usate nel container sono in `requirements.lock`.
 
-## Dati di Artificial Analysis
+## Dati e licenze
 
-- La pagina cita sempre la fonte: è una condizione d'uso, non rimuoverla.
-- La copia locale in `data/` è esclusa da git perché i dati grezzi non si possono ridistribuire.
-- La chiave gratuita è per uso personale o interno. Per offrire AI Router ad altre persone, per esempio come sito pubblico, i [termini](https://artificialanalysiscdn.com/legal/ProDataPlatformTerms.pdf) richiedono il consenso scritto di Artificial Analysis (punto 2.5).
+Il programma è distribuito con **licenza MIT** (file [LICENSE](LICENSE)). Usa materiale di altri:
 
-AI Router non è affiliato ad Artificial Analysis.
-
-## Dati di Arena
-
-Le [classifiche](https://arena.ai/leaderboard) sono di **Arena**. Il [dataset di origine](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) è distribuito con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La copia inclusa seleziona 28 classifiche e per ognuna conserva data, modello, organizzazione, punteggio arrotondato e numero dei voti quando disponibile. Abilità combinate, stime e raccomandazioni sono elaborazioni di **AI Router**, non risultati pubblicati da Arena o Artificial Analysis. Mantieni i crediti e i link alle fonti.
+- **Artificial Analysis**: la pagina cita sempre la fonte, è una condizione d'uso e non va tolta. I dati grezzi non si possono ridistribuire: per questo `data/` e il volume `ai-router-data` non vanno pubblicati. La chiave gratuita è per uso personale o interno; per offrire AI Router ad altri, per esempio come sito pubblico, i [termini](https://artificialanalysiscdn.com/legal/ProDataPlatformTerms.pdf) richiedono il consenso scritto (punto 2.5). AI Router non è affiliato ad Artificial Analysis.
+- **Groq**: la chiave gratuita vale per il tuo account, con il [contratto di Groq](https://console.groq.com/docs/legal/services-agreement). Groq dichiara di [non conservare i testi](https://console.groq.com/docs/your-data) salvo guasti o abusi, al massimo per 30 giorni e negli Stati Uniti, e di non usarli per l'addestramento; la conservazione si può disattivare del tutto dalle impostazioni dell'account. AI Router non è affiliato a Groq.
+- **Arena**: le [classifiche](https://arena.ai/leaderboard) vengono dal [dataset ufficiale](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset), licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Abilità combinate, stime e consigli sono elaborazioni di AI Router.
+- **Il modello che legge i prompt** deriva da multilingual-e5-small di Microsoft, licenza MIT: [dettagli](ai_router/resources/reader/README.md).
+- **Il modello dei refusi** deriva da mmBERT-small della Johns Hopkins University; il **vocabolario** da elenchi di parole ricavati da OpenSubtitles, Wikipedia e cspell. Gli autori li distribuiscono con licenza MIT: [dettagli](ai_router/resources/speller/README.md).
+- **L'addestramento** ha usato le richieste di [arena-human-preference-140k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k), licenza CC BY 4.0. Nel progetto ci sono solo i numeri ricavati, non i testi.
 
 ## Sicurezza
 
-Il deploy predefinito è privato sul computer locale. Puoi impostare **`AI_ROUTER_TOKEN`**, distinto dalla chiave di Artificial Analysis. I client API lo inviano in `X-AI-Router-Token`; se il server è protetto la pagina lo chiede e lo mantiene solo in memoria fino alla ricarica. Non è più necessario, né supportato, compilare un token con `VITE_AI_ROUTER_TOKEN`. Non pubblicare la configurazione risolta di Compose: può contenere i valori di runtime.
-
-Per esporre intenzionalmente il servizio a una rete servono un proxy HTTPS, autenticazione e limiti di traffico adatti; il token condiviso non è un sistema multiutente. Prima di qualunque esposizione pubblica controlla anche i termini dei fornitori di dati. I log applicativi sono JSON e non contengono prompt, token di accesso, chiavi o intestazioni HTTP.
-
-## Licenza
-
-Il programma è distribuito con **licenza MIT** (file [LICENSE](LICENSE)). Il piccolo modello in `ai_router/model` deriva da multilingual-e5-small di Microsoft, anch'esso con licenza MIT: vedi [ai_router/model/README.md](ai_router/model/README.md).
-
-Per l'addestramento sono state usate le richieste di [arena-human-preference-140k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k) di LMArena, distribuite con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nel programma ci sono solo i numeri ricavati (`tools/real_requests.npz`), non i testi.
+Il servizio è raggiungibile solo dal computer su cui gira, non usa l'utente root e ha il disco in sola lettura, tranne la cache. Con **`AI_ROUTER_TOKEN`** la pagina chiede un codice di accesso e lo tiene in memoria solo fino alla ricarica; i client API lo inviano in `X-AI-Router-Token`. È un codice condiviso, non un sistema multiutente: per esporre il servizio a Internet servono anche HTTPS e limiti di traffico. I log non contengono prompt, codici, chiavi o intestazioni. Il testo delle richieste resta in memoria solo per non riscrivere due volte lo stesso prompt. Non pubblicare l'uscita di `docker compose config`: contiene le chiavi.

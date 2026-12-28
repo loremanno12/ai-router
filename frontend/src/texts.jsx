@@ -40,6 +40,7 @@ function makeFormats(lang, t) {
     number,
     /** "scrittura, precisione e codice", from the names in both languages. */
     list: (names) => new Intl.ListFormat(lang).format(names.map((name) => name[lang])),
+    names: (names) => new Intl.ListFormat(lang).format(names),
     cost(value) {
       if (value === 0) return t("free");
       return value < 0.0001 ? `< ${dollars(0.0001)}` : dollars(value);
@@ -52,5 +53,12 @@ function makeFormats(lang, t) {
     /** "≈ 0,008 $", but "< 0,0001 $" and "Gratis" stay as they are. */
     about: (label) => (/^[\d$]/.test(label) ? `≈ ${label}` : label),
     date: (value) => new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value)),
+    /** "15:40", or "martedì 09:12" on another day. Rounded up: at that time it is really over. */
+    moment(value) {
+      const when = new Date(new Date(value).getTime() + 59000);
+      const isToday = when.toDateString() === new Date().toDateString();
+      const day = isToday ? {} : { weekday: "long" };
+      return new Intl.DateTimeFormat(lang, { ...day, hour: "2-digit", minute: "2-digit" }).format(when);
+    },
   };
 }

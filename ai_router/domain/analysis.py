@@ -4,7 +4,7 @@ from typing import Any, Mapping, Optional, Sequence
 
 import numpy as np
 
-from ..core.paths import PACKAGE
+from ..core.paths import RESOURCES
 from ..core.storage import read_json
 from .deliverables import Wanted
 from .encoder import TextEncoder
@@ -24,7 +24,7 @@ from .grammar import PROMPT
 from .request import TaskAnalysis, TaskDefinition, TaskVariant
 from .text import is_shouting
 
-TASKS_FILE = PACKAGE / "tasks.json"
+TASKS_FILE = RESOURCES / "tasks.json"
 
 UNCLEAR = "unclear"  # "fallo meglio", "asdf": non si capisce che cosa serve
 

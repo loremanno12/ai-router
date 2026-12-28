@@ -1,4 +1,4 @@
-"""Aggiorna `ai_router/arena.json`, la copia delle classifiche di Arena distribuita con il programma.
+"""Aggiorna `ai_router/resources/arena.json`, la copia delle classifiche di Arena distribuita con il programma.
 
     python tools/update_arena.py
 

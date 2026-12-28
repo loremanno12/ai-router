@@ -6,6 +6,7 @@ import { ModelCard, SetupCard } from "./ModelCard.jsx";
 import { ModelMap } from "./ModelMap.jsx";
 import { PromptCard } from "./PromptCard.jsx";
 import { Source, VotesSource } from "./Source.jsx";
+import { Writing } from "./Writer.jsx";
 
 /** Old answers stay readable but faded while the new one is on its way. */
 const fade = ({ isOutdated, isWaiting }) =>
@@ -14,22 +15,26 @@ const fade = ({ isOutdated, isWaiting }) =>
 /** Under the box: the improved prompt. */
 export function PromptSide({ advisor, onEdit }) {
   const { lang } = useTexts();
-  const { result } = advisor;
-  if (!result) return <Placeholder className="order-3 xl:flex-1" />;
-  if (!result.improvement) return null;
-  const { kind, label } = result.analysis;
+  const { result, improvement, writer } = advisor;
+  if (!improvement) {
+    if (!advisor.isWriting) return result ? null : <Placeholder className="order-3 xl:flex-1" />;
+    return <div className="order-3 flex min-w-0 flex-col xl:min-h-0 xl:flex-1"><Writing /></div>;
+  }
+  const { kind, label } = result?.analysis ?? {};
   return (
-    <div className={`order-3 flex min-w-0 flex-col xl:min-h-0 xl:flex-1 ${fade({ isOutdated: advisor.promptChanged })}`}>
+    <div className={`order-3 flex min-w-0 flex-col xl:min-h-0 xl:flex-1 ${fade({ isOutdated: advisor.improvementChanged })}`}>
       <PromptCard
-        key={result.prompt}
-        improvement={result.improvement}
-        busy={advisor.isOutdated || advisor.isWaiting}
-        promptChanged={advisor.promptChanged && advisor.remaining >= 0}
+        key={advisor.improvedRequest}
+        improvement={improvement}
+        writer={writer}
+        busy={advisor.improvementIsOutdated || (!writer && advisor.isWaiting)}
+        promptChanged={advisor.improvementChanged && advisor.remaining >= 0}
         remaining={advisor.remaining}
         maxLength={advisor.maxLength}
         label={kind && label[lang]}
         details={advisor.details}
         onDetail={advisor.changeDetail}
+        onUndo={advisor.undoCorrection}
         onEdit={onEdit}
       />
     </div>

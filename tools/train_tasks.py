@@ -3,7 +3,7 @@
     python tools/train_tasks.py
 
 Va rifatto dopo aver cambiato gli esempi in `tools/examples.json` o le varianti in
-`ai_router/tasks.json`. Dura un paio di minuti e riscrive `ai_router/model/tasks.npz`.
+`ai_router/resources/tasks.json`. Dura un paio di minuti e riscrive `ai_router/resources/reader/tasks.npz`.
 
 Impara da due fonti:
 

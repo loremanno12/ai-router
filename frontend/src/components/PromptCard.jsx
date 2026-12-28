@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Copy, PencilLine } from "lucide-react";
+import { Check, ChevronDown, Copy, PencilLine, Undo2 } from "lucide-react";
 import { copyText } from "../clipboard.js";
 import { useTexts } from "../texts.jsx";
+import { Author } from "./Writer.jsx";
 
 const TO_FILL_IN = /(\[[^\]\n]{3,}\])/;
 // 44 px on a phone, as for the main button: easier to hit with a thumb
 const ACTION = "flex h-11 items-center gap-1.5 rounded-control px-2 text-[13px] transition-colors hover:text-strong disabled:cursor-wait disabled:opacity-50 sm:h-9 sm:px-3";
 
-export function PromptCard({ improvement, label, details, onDetail, onEdit, busy, promptChanged, remaining, maxLength }) {
+export function PromptCard({ improvement, writer, label, details, onDetail, onUndo, onEdit, busy, promptChanged, remaining, maxLength }) {
   const { t } = useTexts();
-  const { prompt, added, changed, incomplete, fields } = improvement;
+  const { prompt, added, changed, incomplete, fields, corrections = [] } = improvement;
   const own = prompt.slice(0, prompt.length - added.length);
   const tooLong = remaining < 0;
 
@@ -38,6 +39,8 @@ export function PromptCard({ improvement, label, details, onDetail, onEdit, busy
         )}
       </div>
 
+      {corrections.length > 0 && <Corrections items={corrections} onUndo={onUndo} disabled={busy} />}
+
       <div className="min-h-0 overflow-y-auto rounded-inner" tabIndex={0} role="region" aria-label={t("betterPrompt")}>
         {fields.length > 0 && (
           <details className="group mt-2" open>
@@ -64,16 +67,10 @@ export function PromptCard({ improvement, label, details, onDetail, onEdit, busy
             aria-busy={busy}
             className={`mt-3 whitespace-pre-wrap text-[14px] leading-relaxed text-strong [overflow-wrap:anywhere] xl:text-[15px] xl:leading-[1.65] ${busy ? "opacity-60" : ""}`}
           >
-            {own}
+            {writer?.name ? <WithBlanks text={own} /> : own}
             {added && (
               <span className="text-lavender">
-                {added.split(TO_FILL_IN).map((part, index) =>
-                  index % 2 ? (
-                    <mark key={index} className="rounded-[4px] bg-warning/15 px-0.5 text-warning">{part}</mark>
-                  ) : (
-                    part
-                  )
-                )}
+                <WithBlanks text={added} />
               </span>
             )}
           </div>
@@ -91,7 +88,47 @@ export function PromptCard({ improvement, label, details, onDetail, onEdit, busy
           {tooLong ? t("shorten", { count: -remaining }) : t("fillIn")}
         </p>
       )}
+      <Author writer={writer} />
     </section>
+  );
+}
+
+/** The text with the parts in square brackets, still to be filled in, easy to see. */
+function WithBlanks({ text }) {
+  return text.split(TO_FILL_IN).map((part, index) =>
+    index % 2 ? (
+      <mark key={index} className="rounded-[4px] bg-warning/15 px-0.5 text-warning">{part}</mark>
+    ) : (
+      part
+    )
+  );
+}
+
+/** What was corrected in the request. A click puts the word back, in case it was right. */
+function Corrections({ items, onUndo, disabled }) {
+  const { t } = useTexts();
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-0.5 text-[12px] text-muted">
+      <span className="mr-1">{t("corrected")}</span>
+      {items.map(({ from, to }) => {
+        const label = t("undoCorrection", { from, to });
+        return (
+          <button
+            key={`${from}-${to}`}
+            type="button"
+            disabled={disabled}
+            onClick={() => onUndo(from)}
+            title={label}
+            aria-label={label}
+            className="group flex min-h-9 items-center gap-1 rounded-control px-1.5 transition-colors hover:bg-raised disabled:cursor-wait sm:min-h-6"
+          >
+            <s className="decoration-muted/60">{from}</s>
+            <span className="text-body group-hover:text-strong">{to}</span>
+            <Undo2 aria-hidden="true" className="h-3 w-3 opacity-60 group-hover:text-lavender group-hover:opacity-100" />
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -109,7 +146,7 @@ function Detail({ field, value, onChange }) {
       <Box
         value={value}
         rows={field.long ? (value.includes("\n") || value.length > 60 ? 3 : 1) : undefined}
-        placeholder={t("fieldExample", { hint: field.hint })}
+        placeholder={field.hint ? t("fieldExample", { hint: field.hint }) : t("fieldEmpty")}
         onChange={(event) => onChange(event.target.value)}
         className={`mt-1 block w-full resize-none bg-transparent text-[16px] leading-snug text-strong outline-none placeholder:text-muted focus-visible:ring-0 sm:text-[14px] ${field.long ? "overflow-auto whitespace-pre-wrap" : "truncate"}`}
       />

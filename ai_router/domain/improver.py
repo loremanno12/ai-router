@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
-from ..core.paths import PACKAGE
+from ..core.paths import RESOURCES
 from ..core.storage import read_json
 from .deliverables import Wanted
 from .grammar import PROMPT
@@ -13,7 +13,7 @@ from .prompt_sections import PromptSections
 from .request import TaskAnalysis
 from .text import COMMON_WORDS, PROTECTED
 
-IMPROVEMENTS_FILE = PACKAGE / "improvements.json"
+IMPROVEMENTS_FILE = RESOURCES / "improvements.json"
 
 SEPARATOR = "---"
 

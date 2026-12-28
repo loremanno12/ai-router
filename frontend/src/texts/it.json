@@ -77,7 +77,6 @@
   "model": "Modello",
   "forComparison": "Il più capace, per confronto",
   "source": "Dati:",
-  "sourceDate": "{date}",
   "staleData": "Aggiornamento non riuscito, uso l'ultima copia.",
   "estimates": "Abilità in rapporto al modello migliore (100). Token, costi, tempi e classifica sono stime di AI Router, non di Artificial Analysis.",
   "demoSource": "Modelli, prezzi e voti inventati, solo per provare il programma. Per quelli veri serve la chiave gratuita di Artificial Analysis.",
@@ -165,5 +164,22 @@
     "rejected": "Token non accettato. Riprova.",
     "label": "Token del server",
     "submit": "Accedi"
+  },
+  "corrected": "Corretto:",
+  "undoCorrection": "Annulla: lascia «{from}» invece di «{to}»",
+  "fieldEmpty": "scrivi qui, se vuoi",
+  "writer": {
+    "title": "Chi scrive il prompt",
+    "on": "Scrive {service} con il primo modello libero fra {models}. Quando finiscono le richieste gratuite continua il programma da solo. Il testo che scrivi viene inviato a {service}; del codice e dei testi lunghi incollati sotto la richiesta parte solo l'inizio.",
+    "off": "Per ora il programma da solo, con testi già pronti: niente esce dal computer. Per far scrivere un modello linguistico aggiungi al file .env la riga GROQ_API_KEY= con una chiave gratuita.",
+    "getKey": "Crea la chiave su Groq",
+    "writing": "Scrivo il prompt…",
+    "by": "Scritto da {name} su {service}",
+    "problems": {
+      "rate_limited": "{service} ha finito le richieste gratuite e riprende alle {time}. Intanto il prompt lo compone il programma.",
+      "refused": "{service} non accetta la chiave: controlla GROQ_API_KEY nel file .env e riavvia. Intanto il prompt lo compone il programma.",
+      "unreachable": "{service} non risponde. Intanto il prompt lo compone il programma.",
+      "service_error": "{service} non ha dato una risposta utilizzabile. Intanto il prompt lo compone il programma."
+    }
   }
 }

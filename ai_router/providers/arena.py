@@ -9,7 +9,7 @@ from typing import Any, Callable, Mapping, Optional
 
 import requests
 
-from ..core.paths import PACKAGE
+from ..core.paths import RESOURCES
 from ..core.storage import read_json, write_json
 from ..domain.ratings import Rating, Ratings
 
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 SOURCE_NAME = "Arena"
 SOURCE_URL = "https://arena.ai/leaderboard"
 
-SNAPSHOT_FILE = PACKAGE / "arena.json"
+SNAPSHOT_FILE = RESOURCES / "arena.json"
 ROWS_URL = "https://datasets-server.huggingface.co/filter"
 DATASET = "lmarena-ai/leaderboard-dataset"
 PAGE_ROWS = 100  # il massimo per richiesta

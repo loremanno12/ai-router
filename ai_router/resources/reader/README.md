@@ -13,7 +13,7 @@ Modifiche rispetto all'originale:
 - i pesi, già compressi a 8 bit, sono divisi in due file;
 - il totale passa da 470 a 38 MB.
 
-Si ricrea con `python tools/build_model.py`.
+Si ricrea con `python tools/build_reader.py`.
 
 Il file `tasks.npz` è invece di AI Router (licenza MIT): contiene i pesi che, dai vettori del
 modello, riconoscono il tipo di lavoro e stimano difficoltà e lunghezza della risposta. Si

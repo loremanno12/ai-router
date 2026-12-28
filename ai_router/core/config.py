@@ -31,6 +31,12 @@ def _flag(name: str, default: bool) -> bool:
     return raw in TRUE_VALUES if raw else default
 
 
+def _names(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
+    """Un elenco separato da virgole, nell'ordine in cui è scritto e senza ripetizioni."""
+    found = (item.strip() for item in (os.getenv(name) or "").split(","))
+    return tuple(dict.fromkeys(filter(None, found))) or default
+
+
 def _number(name: str, default: Number, low: Optional[float] = None, high: Optional[float] = None) -> Number:
     """Un numero dello stesso tipo del default, tenuto nei limiti."""
     raw = (os.getenv(name) or "").strip()
@@ -50,6 +56,20 @@ def _number(name: str, default: Number, low: Optional[float] = None, high: Optio
     return type(default)(value)
 
 
+def _check_address(address: str, service: str) -> None:
+    """Una chiave viaggia solo su HTTPS; senza cifratura sono ammessi i programmi su questo computer."""
+    try:
+        parts = urlsplit(address)
+        _ = parts.port  # la lettura valida anche la porta opzionale
+    except ValueError:
+        raise ValueError(f"Indirizzo di {service} non valido") from None
+    if not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+        raise ValueError(f"Indirizzo di {service} non valido")
+    is_local = parts.hostname in {"localhost", "127.0.0.1", "::1"}
+    if parts.scheme != "https" and not (is_local and parts.scheme == "http"):
+        raise ValueError(f"L'indirizzo di {service} richiede HTTPS")
+
+
 @dataclass(frozen=True)
 class Config:
     demo: bool = False
@@ -62,7 +82,14 @@ class Config:
     arena_refresh_days: float = 7.0  # 0 = usa sempre le classifiche distribuite con il programma
     data_dir: Path = BASE_DIR / "data"
 
-    # Il piccolo modello che legge i prompt
+    # Groq scrive il prompt migliorato: i modelli si provano in ordine, il successivo quando uno ha
+    # finito le richieste. Senza chiave il prompt lo compone il programma, e non esce dal computer
+    groq_api_key: str = field(default="", repr=False)
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_models: tuple[str, ...] = ("qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b")
+    groq_timeout: int = 10
+
+    # I due piccoli modelli locali: uno legge i prompt, l'altro ne corregge i refusi
     model_idle_minutes: float = 5.0
     cpu_threads: int = 2
     confidence_threshold: float = 0.3
@@ -71,35 +98,26 @@ class Config:
     # Server
     host: str = "127.0.0.1"
     port: int = 7860
-    open_browser: bool = False  # solo per i vecchi chiamanti; ignorato anche se True
     api_token: str = field(default="", repr=False)
     log_level: str = "INFO"
 
     def __post_init__(self) -> None:
         """Le configurazioni create in codice devono essere utilizzabili anche senza dotenv."""
-        integers = (self.port, self.aa_timeout, self.cpu_threads, self.top_models)
+        integers = (self.port, self.aa_timeout, self.groq_timeout, self.cpu_threads, self.top_models)
         if any(type(value) is not int for value in integers):
             raise ValueError("Porta, timeout e conteggi richiedono valori interi")
         if not self.host.strip() or not 1 <= self.port <= 65535:
             raise ValueError("Indirizzo o porta del server non validi")
         limits = (
             (self.cpu_threads, 1, None), (self.top_models, 1, 10), (self.aa_timeout, 1, None),
-            (self.aa_cache_hours, 1, None), (self.arena_refresh_days, 0, None),
+            (self.groq_timeout, 1, 60), (self.aa_cache_hours, 1, None), (self.arena_refresh_days, 0, None),
             (self.model_idle_minutes, 0.1, None), (self.confidence_threshold, 0, 1),
         )
         for value, low, high in limits:
             if not math.isfinite(value) or value < low or (high is not None and value > high):
                 raise ValueError("Limite numerico di configurazione non valido")
-        try:
-            address = urlsplit(self.aa_base_url)
-            _ = address.port  # la lettura valida anche la porta opzionale
-        except ValueError:
-            raise ValueError("Indirizzo del catalogo non valido") from None
-        local = address.hostname in {"localhost", "127.0.0.1", "::1"}
-        if not address.hostname or address.username or address.password or address.query or address.fragment:
-            raise ValueError("Indirizzo del catalogo non valido")
-        if address.scheme != "https" and not (local and address.scheme == "http"):
-            raise ValueError("Il catalogo remoto richiede HTTPS")
+        _check_address(self.aa_base_url, "Artificial Analysis")
+        _check_address(self.groq_base_url, "Groq")
 
     @classmethod
     def from_env(cls, demo: bool = False, env_file: Path = BASE_DIR / ".env") -> "Config":
@@ -115,6 +133,10 @@ class Config:
             aa_timeout=_number("ARTIFICIAL_ANALYSIS_TIMEOUT", cls.aa_timeout, low=1),
             arena_refresh_days=_number("ARENA_REFRESH_DAYS", cls.arena_refresh_days, low=0.0),
             data_dir=BASE_DIR / _text("DATA_DIR", "data"),
+            groq_api_key=_text("GROQ_API_KEY", ""),
+            groq_base_url=_text("GROQ_BASE_URL", cls.groq_base_url).rstrip("/"),
+            groq_models=_names("GROQ_MODELS", cls.groq_models),
+            groq_timeout=_number("GROQ_TIMEOUT", cls.groq_timeout, low=1, high=60),
             model_idle_minutes=_number("MODEL_IDLE_MINUTES", cls.model_idle_minutes, low=0.1),
             cpu_threads=_number("CPU_THREADS", cls.cpu_threads, low=1),
             confidence_threshold=_number(

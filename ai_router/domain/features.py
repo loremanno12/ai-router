@@ -7,10 +7,10 @@ from typing import Any, Mapping, Optional, Sequence
 
 import numpy as np
 
-from ..core.paths import MODEL_DIR
+from ..core.paths import READER_DIR
 from .text import looks_like_code
 
-LEARNED_FILE = MODEL_DIR / "tasks.npz"
+LEARNED_FILE = READER_DIR / "tasks.npz"
 
 # Il modello legge solo i primi 128 pezzi di parola: i prompt lunghi si dividono in
 # blocchi, dando più peso a inizio e fine, dove di solito sta la richiesta.

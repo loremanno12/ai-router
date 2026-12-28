@@ -31,7 +31,7 @@ function Workspace({ onUnlock, attempted }) {
 
   /** Brings the improved prompt into the box, with the first part to fill in already selected. */
   const editImproved = ({ prompt, added }) => {
-    flushSync(() => advisor.changePrompt(prompt));
+    flushSync(() => advisor.changePrompt(prompt, { isImproved: true }));
     const start = prompt.indexOf("[", prompt.length - added.length);
     const end = prompt.indexOf("]", start) + 1;
     window.scrollTo({ top: 0 });

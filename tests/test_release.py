@@ -32,20 +32,27 @@ def test_saved_advice_contract(case, demo):
 
 
 @pytest.mark.parametrize("address", ["http://example.test", "https://user:pass@example.test", "bad", "https://example.test/?key=x"])
-def test_remote_catalog_needs_https_without_credentials(address):
-    with pytest.raises(ValueError):
-        Config(aa_base_url=address)
+def test_remote_services_need_https_without_credentials(address):
+    for name in ("aa_base_url", "groq_base_url"):
+        with pytest.raises(ValueError):
+            Config(**{name: address})
+
+
+def test_writer_settings_come_from_the_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("GROQ_API_KEY", " chiave-riservata ")
+    monkeypatch.setenv("GROQ_MODELS", "uno/a, due/b ,,uno/a")
+    monkeypatch.setenv("GROQ_BASE_URL", "http://127.0.0.1:8099/openai/v1/")
+    config = Config.from_env(env_file=tmp_path / "absent")
+    assert config.groq_api_key == "chiave-riservata" and "riservata" not in repr(config)
+    assert config.groq_models == ("uno/a", "due/b") and config.groq_base_url == "http://127.0.0.1:8099/openai/v1"
+    monkeypatch.setenv("GROQ_MODELS", " , ")
+    assert Config.from_env(env_file=tmp_path / "absent").groq_models == Config().groq_models
 
 
 @pytest.mark.parametrize("name", ["nan", "inf", "-inf"])
 def test_nonfinite_settings_use_defaults(monkeypatch, tmp_path, name):
     monkeypatch.setenv("MODEL_IDLE_MINUTES", name)
     assert Config.from_env(env_file=tmp_path / "absent").model_idle_minutes == 5
-
-
-def test_obsolete_browser_setting_is_ignored(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPEN_BROWSER", "true")
-    assert not Config.from_env(env_file=tmp_path / "absent").open_browser
 
 
 def test_atomic_cache_preserves_last_good_file_on_failure(tmp_path, monkeypatch):

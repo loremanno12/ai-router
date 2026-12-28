@@ -18,6 +18,7 @@ class Ratings:
     fetched_at: float
     dates: Mapping[str, str] = field(default_factory=dict)
 
+
 # I nomi che la maiuscola iniziale non basta a sistemare
 MAKERS = {
     "openai": "OpenAI", "microsoft-ai": "Microsoft", "bytedance": "ByteDance", "bfl": "Black Forest Labs",
@@ -27,11 +28,6 @@ MAKERS = {
 
 def maker_name(maker: str) -> str:
     return MAKERS.get(maker.lower(), maker.replace("-", " ").title())
-
-
-def win_chance(score: float, other: float) -> float:
-    """Quante volte su cento la gente preferisce il primo al secondo, dati i loro punteggi."""
-    return 1 / (1 + 10 ** ((other - score) / 400))
 
 
 def best_per_maker(

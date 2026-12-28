@@ -77,7 +77,6 @@
   "model": "Model",
   "forComparison": "The most capable, for comparison",
   "source": "Data:",
-  "sourceDate": "{date}",
   "staleData": "Update failed, using the last copy.",
   "estimates": "Ability is relative to the best model (100). Tokens, costs, times and ranking are AI Router estimates, not Artificial Analysis figures.",
   "demoSource": "Made-up models, prices and votes, only to try the program. The real ones need the free Artificial Analysis key.",
@@ -165,5 +164,22 @@
     "rejected": "The token was not accepted. Try again.",
     "label": "Server token",
     "submit": "Sign in"
+  },
+  "corrected": "Corrected:",
+  "undoCorrection": "Undo: keep “{from}” instead of “{to}”",
+  "fieldEmpty": "write here, if you like",
+  "writer": {
+    "title": "Who writes the prompt",
+    "on": "{service} writes it with the first model available among {models}. When the free requests run out, the program carries on alone. The text you write is sent to {service}; of code and long texts pasted under the request only the beginning is sent.",
+    "off": "For now the program alone, with ready-made texts: nothing leaves the computer. To have a language model write it, add the line GROQ_API_KEY= with a free key to the .env file.",
+    "getKey": "Create the key on Groq",
+    "writing": "Writing the prompt…",
+    "by": "Written by {name} on {service}",
+    "problems": {
+      "rate_limited": "{service} has run out of free requests until {time}. Meanwhile the program composes the prompt.",
+      "refused": "{service} does not accept the key: check GROQ_API_KEY in the .env file and restart. Meanwhile the program composes the prompt.",
+      "unreachable": "{service} does not answer. Meanwhile the program composes the prompt.",
+      "service_error": "{service} did not give a usable answer. Meanwhile the program composes the prompt."
+    }
   }
 }

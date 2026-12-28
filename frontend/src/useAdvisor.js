@@ -3,11 +3,13 @@ import { ask } from "./api.js";
 
 import { loadSettings, SETTINGS_KEY } from "./state/settings.js";
 import { useStatus } from "./state/useStatus.js";
+import { useWriter } from "./state/useWriter.js";
 export { PRIORITIES } from "./state/settings.js";
 
 const MAX_PROMPT_LENGTH = 12000;
 const PAUSE_MS = 700; // after this pause in typing the advice follows the new text
 const DETAIL_PAUSE_MS = 350;
+const WRITING_PAUSE_MS = 1600; // the remote model has a daily limit: it waits for a longer pause
 const ENOUGH_WORDS = 3; // but not while the first words are being written
 const SLOW_MS = 250; // below this wait there is no point in showing a placeholder
 
@@ -16,6 +18,9 @@ const isSameRequest = (one, other) => {
   const [next, previous] = [one, other].map((text) => text.trim().toLowerCase());
   return previous !== "" && (next === previous || (previous.split(/\s+/).length >= ENOUGH_WORDS && next.startsWith(previous)));
 };
+
+const fits = (text, details, maxLength) =>
+  text.trim() !== "" && Object.values(details).reduce((total, value) => total + value.length, text.length) <= maxLength;
 
 export function useAdvisor() {
   const { status, wake } = useStatus();
@@ -30,13 +35,18 @@ export function useAdvisor() {
   const remaining = maxLength - prompt.length - detailSize;
   const [creators, setCreators] = useState([]);
   const [overview, setOverview] = useState(null); // every model, for a typical request
+  const writer = useWriter();
+  const { stop: stopWriter, write: startWriter } = writer;
+  // Before the first status it is not known whether there is a writer: the server answers anyway
+  const hasWriter = status?.writer?.state !== "off";
 
+  const asWritten = useRef([]); // words whose correction was undone
   const pending = useRef(null);
   const latestRequest = useRef(0); // answers to older requests are ignored
   const slowTimer = useRef();
   const pauseTimer = useRef();
 
-  const cancel = useCallback(() => {
+  const cancelAdvice = useCallback(() => {
     latestRequest.current += 1;
     pending.current?.abort();
     pending.current = null;
@@ -45,10 +55,21 @@ export function useAdvisor() {
     setIsWaiting(false);
   }, []);
 
+  const cancel = useCallback(() => {
+    cancelAdvice();
+    stopWriter();
+  }, [cancelAdvice, stopWriter]);
+
+  /** The prompt by the remote model: only the text matters, not the priority or the providers. */
+  const write = (text, written, pauseMs = 0) => {
+    if (!hasWriter || !fits(text, written, maxLength)) return;
+    startWriter({ prompt: text, lang: settings.lang, details: written, keep: asWritten.current }, pauseMs);
+  };
+
   const request = useCallback(
     async (text, { priority, creators: allowed, lang }, written) => {
-      cancel();
-      if (!text.trim() || Object.values(written).reduce((n, value) => n + value.length, text.length) > maxLength) return;
+      cancelAdvice();
+      if (!fits(text, written, maxLength)) return;
       const number = latestRequest.current;
       const controller = new AbortController();
       pending.current = controller;
@@ -59,6 +80,7 @@ export function useAdvisor() {
         creators: allowed,
         ui_lang: lang,
         details: written,
+        keep: asWritten.current,
       }, "POST", { signal: controller.signal });
       if (number !== latestRequest.current) return;
       pending.current = null;
@@ -67,7 +89,7 @@ export function useAdvisor() {
       setHasStarted(true);
       const validFields = data?.improvement?.fields;
       let accepted = written;
-      if (Array.isArray(validFields)) {
+      if (Array.isArray(validFields) && !hasWriter) {
         const ids = new Set(validFields.map(({ id }) => id));
         if (Object.keys(written).some((id) => !ids.has(id))) {
           accepted = Object.fromEntries(Object.entries(written).filter(([id]) => ids.has(id)));
@@ -79,21 +101,24 @@ export function useAdvisor() {
         ...data, prompt: text, details: accepted,
       });
     },
-    [cancel, maxLength]
+    [cancelAdvice, hasWriter, maxLength]
   );
 
   const hasAsked = result !== null || isWaiting;
 
   /** The text changed: from the second time on the advice follows by itself. */
-  const changePrompt = (text) => {
+  const changePrompt = (text, { isImproved = false } = {}) => {
     cancel();
     setPrompt(text);
-    const kept = isSameRequest(text, prompt) ? details : {};
+    const isSame = isSameRequest(text, prompt);
+    const kept = isSame ? details : {};
+    if (!isSame && !isImproved) asWritten.current = [];
     setDetails(kept);
     if (!text.trim()) {
       setResult(null);
     } else if (hasAsked && text.trim().split(/\s+/).length >= ENOUGH_WORDS) {
       pauseTimer.current = window.setTimeout(() => request(text, settings, kept), PAUSE_MS);
+      write(text, kept, WRITING_PAUSE_MS);
     }
   };
 
@@ -103,6 +128,18 @@ export function useAdvisor() {
     const next = { ...details, [id]: value };
     setDetails(next);
     pauseTimer.current = window.setTimeout(() => request(prompt, settings, next), DETAIL_PAUSE_MS);
+    write(prompt, next, DETAIL_PAUSE_MS);
+  };
+
+  const submit = () => {
+    request(prompt, settings, details);
+    write(prompt, details);
+  };
+
+  /** A correction was wrong: the word stays as it was written. */
+  const undoCorrection = (word) => {
+    asWritten.current = [...asWritten.current, word];
+    submit();
   };
 
   const changeSettings = (changes) => {
@@ -115,8 +152,10 @@ export function useAdvisor() {
   const askAbout = (text) => {
     setPrompt(text);
     const empty = {};
+    asWritten.current = [];
     setDetails(empty);
     request(text, settings, empty);
+    write(text, empty);
   };
 
   useEffect(() => {
@@ -146,6 +185,13 @@ export function useAdvisor() {
     });
   }, [hasCatalog]);
 
+  // What the remote model wrote for the text in the box or, while that changes, for the answer on the
+  // page. The program's own version takes its place only when the model cannot write
+  const latest = writer.written;
+  const written = latest && [prompt, result?.prompt].includes(latest.prompt) ? latest : null;
+  const improvement = written?.improvement ?? (writer.isWriting ? null : result?.improvement ?? null);
+  const improved = written ?? result; // what the shown prompt is about
+
   return {
     status,
     wake,
@@ -157,14 +203,20 @@ export function useAdvisor() {
     changePrompt,
     maxLength,
     remaining,
-    submit: () => request(prompt, settings, details),
+    submit,
     askAbout,
     details,
     changeDetail,
+    undoCorrection,
     result,
+    improvement,
+    writer: written?.writer ?? null,
+    isWriting: writer.isWriting,
     isWaiting,
     hasStarted,
-    promptChanged: result !== null && result.prompt !== prompt,
     isOutdated: result !== null && (result.prompt !== prompt || result.details !== details),
+    improvedRequest: improved?.prompt,
+    improvementChanged: improved !== null && improved.prompt !== prompt,
+    improvementIsOutdated: writer.isWriting || improved?.prompt !== prompt || improved?.details !== details,
   };
 }
