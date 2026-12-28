@@ -1,0 +1,1283 @@
+{
+  "title": {"it": "Requisiti", "en": "Requirements"},
+  "count": {"simple": 3, "medium": 4, "hard": 5},
+  "enough": [
+    "(?i)^\\W*(quanto fa|quant'è|calcola|what('s| is)|how much is|compute)\\s+(\\d|\\w+\\s+(per|più|meno|diviso|times|plus|minus)\\b)[\\w\\s.,+*/×:()-]{0,25}\\W*$"
+  ],
+  "topics": {
+    "example": "(?i)\\b(esemp\\w+|example\\w*)\\b",
+    "test": "(?i)\\b(test\\w*|collaud\\w+)\\b",
+    "stack": "(?i)\\b(python|javascript|typescript|java|kotlin|swift|rust|golang|php|ruby|lua|c#|c\\+\\+|sql|html|css|bash|powershell|regex|react|vue|angular|node\\.?js|django|flask|fastapi|laravel|docker|kubernetes|terraform|ansible|nginx|postgresql|mysql|mongodb|redis|excel|vba|matlab|arduino|unity|wordpress)\\b|\\bGo\\b|\\bR\\b|(?i:(?<!\\w)(?:c\\+\\+|f#|\\.net|next\\.js|nuxt|svelte|flutter|dart|scala|haskell|elixir|perl|spring|rails|express|tailwind|bootstrap|three\\.js|pandas|numpy|matplotlib|jupyter|notebook|pytorch|tensorflow|scikit-learn|sklearn|streamlit|opencv|power bi|tableau|power query|dax|n8n|zapier|make\\.com|github|gitlab|git|svg|canvas|webgpu|webgl|latex|openscad|unreal( engine)?|godot|roblox|minecraft|raspberry( pi)?|esp32|autohotkey|batch|cmd|vb\\.net|delphi|cobol|fortran|julia|zig|solidity|pine ?script|mql[45]|electron|qt|pyqt|tkinter|playwright|selenium|puppeteer|prisma|supabase|firebase|graphql|kafka|rabbitmq|spark|airflow|helm|openapi|notion|airtable|access|sqlite|oracle|sql server|github actions|linux|windows|macos|android|ios|shopify|terminale|shell|excel|google sheets)(?!\\w))",
+    "errors": "(?i)\\b(casi limite|gesti\\w+ (degli |gli )?errori|edge cases?|error handling|input non valid\\w+|invalid input)\\b",
+    "explain": "(?i)\\b(spieg\\w+|explain\\w*|comment[aio]\\w*|documenta\\w*)\\b",
+    "steps": "(?i)\\b(pass[oi]|passaggi|steps?|svolgimento)\\b",
+    "check": "(?i)\\b(verifica\\w*|double[- ]check|verify)\\b",
+    "table": "(?i)\\b(tabell[ae]|tables?|elenco|lista|list|bullet|json|csv|markdown|grafic[oi]|charts?)\\b",
+    "length": "(?i)\\b(brev[ei]|brevemente|concis\\w+|sintetic\\w+|short|brief\\w*|concise|dettagliat\\w+|approfondit\\w+|detailed|in[- ]depth|lung[oa]|long)\\b|\\b\\d+\\s*(parol[ae]|caratteri|righ[ae]|fras[ei]|paragraf[oi]|pagin[ae]|words?|characters?|lines?|sentences?|paragraphs?|pages?)\\b",
+    "tone": "(?i)\\b(ton[oi]|formal[ei]|informal[ei]|cordial[ei]|amichevol[ei]|professional[ei]|scherzos\\w+|ironic\\w+|gentil[ei]|tone|formal|informal|friendly|professional|polite|casual)\\b",
+    "audience": "(?i)\\b(principiant[ei]|bambin[ioae]|espert[oi]|student[ei]|quindicenne|pubblico|target|(parole|termini|modo) semplic[ei]|semplicemente|beginners?|kids|child(ren)?|experts?|audience|simple terms|simply)\\b",
+    "sources": "(?i)\\b(font[ei]|cita\\w*|link|sources?|cite|citations?|references?)\\b",
+    "compare": "(?i)\\b(confront\\w+|alternativ[ae]|pro e contro|compare|comparison|alternatives?|pros and cons)\\b",
+    "assumptions": "(?i)\\b(ipotesi|budget|assumptions?|assume)\\b|\\d+\\s*(€|euro|\\$|dollar\\w*)",
+    "risks": "(?i)\\b(risch\\w+|criticità|risks?)\\b",
+    "number": "(?i)\\b(\\d+|due|tre|quattro|cinque|sei|dieci|venti|two|three|four|five|six|ten|twenty)\\s+(\\w+\\s+)?(ide\\w+|nom[ei]|names?|titol[oi]|titles?|slogans?|alternativ\\w+|opzioni|options?|tagline\\w*)\\b"
+  },
+  "works_on_material": [
+    "coding/fix",
+    "coding/improve",
+    "coding/explain",
+    "data/analyse",
+    "finance/analyse",
+    "legal/review",
+    "medical/report",
+    "translation/text",
+    "translation/adapt",
+    "summary/text",
+    "summary/study",
+    "writing/rewrite",
+    "coding/convert",
+    "writing/prompt"
+  ],
+  "cites_with_article": ["summary", "translation"],
+  "materials": [
+    {
+      "nouns": "codice|funzione|script|class[ei]|query|programma|componente|snippet|code|function|class|program|component",
+      "tasks": ["coding"],
+      "it": "Codice: [incolla qui il codice]",
+      "en": "Code: [paste the code here]",
+      "is_code": true
+    },
+    {
+      "nouns": "file|yaml|json|xml|csv|log|configurazione|dat[io]|foglio|configuration|config|data|spreadsheet",
+      "tasks": ["coding"],
+      "it": "Contenuto del file: [incolla qui il contenuto, oppure allega il file]",
+      "en": "File contents: [paste the contents here, or attach the file]",
+      "is_code": true
+    },
+    {
+      "nouns": "dat[io]|dataset|tabell[ae]|foglio|file|excel|csv|vendite|metriche|indicatori|risultati|sondaggio|bilancio|portafoglio|estratto conto|data|tables?|spreadsheet|sheet|survey|sales|metrics|results|portfolio|statement|numeri|cifre|numbers|figures|risposte|answers",
+      "tasks": ["data", "finance", "business", "summary"],
+      "it": "Dati: [incolla qui i dati, oppure allega il file]",
+      "en": "Data: [paste the data here, or attach the file]"
+    },
+    {
+      "nouns": "esam[ei]|analisi|referto|valori|report|results?|values|test",
+      "tasks": ["medical"],
+      "it": "Valori: [incolla qui i valori, con unità e intervalli di riferimento]",
+      "en": "Values: [paste the values here, with units and reference ranges]",
+      "not_tasks": ["creative"]
+    },
+    {
+      "nouns": "(?:video|podcast|riunione|lezione|conferenza|trascrizione|registrazione|streaming|webinar|intervista|verbale|telefonata|meeting|lecture|transcript|recording|interview|call)(?!\\s+notes)",
+      "it": "Trascrizione: [incolla qui la trascrizione, oppure allega il file]",
+      "en": "Transcript: [paste the transcript here, or attach the file]",
+      "not_tasks": ["creative"]
+    },
+    {
+      "nouns": "test[oi]|articol[oi]|document[oi]|paragraf[oi]|fras[ei]|e-?mail|letter[ae]|tema|saggio|relazione|capitolo|manuale|contratto|accordo|clausol[ae]|traduzione|messaggio|curriculum|cv|post|appunti|newsletter|comunicato|guida|ricetta|sito|report|text|articles?|documents?|paragraphs?|sentences?|letter|essay|chapter|manual|contract|agreement|clause|message|resume|notes|paper|website|report|pdf|file|allegato|thread|discussione|chat|presentazione|slides?|menu|bozza|draft|attachment|studio|ricerca|comment[oi]|recension[ei]|messaggi|study|research|comments?|reviews?|messages",
+      "it": "Testo: [incolla qui il testo, oppure allega il file]",
+      "en": "Text: [paste the text here, or attach the file]",
+      "also": "(?i)^\\W*(traduci|riassumi|correggi|riscrivi|translate|summari[sz]e|proofread|rewrite)(\\s+(in|into|to|dal\\w*'?|from|al\\w*'?)\\s*\\w+){0,2}\\W*$",
+      "not_tasks": ["creative"]
+    },
+    {
+      "nouns": "storia|racconto|favola|poesia|canzone|testo|capitolo|dialogo|story|tale|poem|song|text|chapter|dialogue|lyrics",
+      "tasks": ["creative"],
+      "it": "Testo: [incolla qui il testo, oppure allega il file]",
+      "en": "Text: [paste the text here, or attach the file]"
+    }
+  ],
+  "error_message": {
+    "variant": "coding/fix",
+    "unless": "\\b\\w+(Error|Exception)\\b|(?i:traceback|segmentation fault|status \\d+|errore? \\d+)|(?i:error[ei]?)\\s*:?\\s*['\\\"“«]",
+    "it": "Messaggio di errore: [incolla qui il messaggio completo]",
+    "en": "Error message: [paste the full message here]",
+    "if": "(?i)\\b(error[ei]|crash\\w*|eccezion[ei]|non (funziona|parte|va|compila|si avvia)|si blocca|errors?|exceptions?|fails?|broken|(doesn't|does not) work|not working|bug)\\b"
+  },
+  "target_language": {
+    "variants": ["translation/text", "translation/adapt"],
+    "unless": "(?i)(?<!dal )(?<!dall')(?<!dallo )(?<!from )\\b(ingles[ei]|frances[ei]|spagnol[oaie]|tedesc\\w+|italian[oaie]|portoghes[ei]|brasilian[oaie]|cines[ei]|giappones[ei]|corean[oaie]|arab[oaie]|russ[oaie]|latino|grec[oaie]|olandes[ei]|polacc\\w+|rumen[oaie]|turc\\w+|svedes[ei]|ucrain[oaie]|hindi|thai\\w*|catalan[oaie]|napoletano|siciliano|english|french|spanish|german|italian|portuguese|brazilian|chinese|japanese|korean|arabic|russian|latin|greek|dutch|polish|romanian|turkish|swedish|ukrainian|catalan)\\b|\\b(in|into)\\s+(?!modo|maniera|tono|stile|formato|un|una|a|an|the)\\w{4,}|\\b(?i:dal|dall'|dallo|from)\\s*(?i:ingles[ei]|frances[ei]|spagnol[oaie]|tedesc\\w+|italian[oaie]|portoghes[ei]|brasilian[oaie]|cines[ei]|giappones[ei]|corean[oaie]|arab[oaie]|russ[oaie]|latino|grec[oaie]|olandes[ei]|polacc\\w+|rumen[oaie]|turc\\w+|svedes[ei]|ucrain[oaie]|hindi|thai\\w*|catalan[oaie]|napoletano|siciliano|english|french|spanish|german|italian|portuguese|brazilian|chinese|japanese|korean|arabic|russian|latin|greek|dutch|polish|romanian|turkish|swedish|ukrainian|catalan)\\b",
+    "it": "Lingua di arrivo: [inglese, francese…]",
+    "en": "Target language: [Spanish, French…]"
+  },
+  "unclear": [
+    {"it": "Obiettivo: [che risultato vuoi ottenere]", "en": "Goal: [the result you want]"},
+    {
+      "it": "Contesto: [a cosa serve e per chi]",
+      "en": "Context: [what it is for and who it is for]"
+    },
+    {
+      "it": "Materiale: [testo, dati o codice da usare]",
+      "en": "Material: [text, data or code to use]"
+    },
+    {"it": "Formato: [elenco, tabella, testo breve…]", "en": "Format: [list, table, short text…]"}
+  ],
+  "lines": {
+    "coding/write": [
+      {
+        "it": "Dammi il codice completo e funzionante, senza parti lasciate da completare.",
+        "en": "Give me complete, working code with nothing left to fill in."
+      },
+      {
+        "it": "Adattalo al mio progetto: se ti serve vedere del codice, chiedimelo.",
+        "en": "Fit it into my project: if you need to see some code, ask me for it.",
+        "if": "(?i)\\b(mi[oa]|my|quest[oa]|this)\\s+(\\w+\\s+)?(sito|pagina|app|applicazione|progetto|programma|site|website|page|project|program|login)\\b"
+      },
+      {
+        "it": "Se il linguaggio non è indicato, scegli il più adatto e dimmi perché.",
+        "en": "If no language is given, pick the most suitable one and tell me why.",
+        "topic": "stack",
+        "unless": "(?i)\\b(mi[oa]|my|quest[oa]|this)\\s+(\\w+\\s+)?(sito|pagina|app|applicazione|progetto|programma|site|website|page|project|program|login)\\b",
+        "without_code": true
+      },
+      {
+        "it": "Fai in modo che si veda bene anche sul telefono.",
+        "en": "Make sure it also looks right on a phone.",
+        "if": "(?i)\\b(html|css|layout|pagina|sito|newsletter|landing|page|website|component\\w*)\\b",
+        "unless": "(?i)\\b(responsive|mobile|telefono|smartphone|phone)\\b"
+      },
+      {
+        "it": "Indica quali indici servono se le tabelle sono grandi.",
+        "en": "Say which indexes are needed if the tables are large.",
+        "if": "(?i)\\b(sql|query|queries)\\b"
+      },
+      {
+        "it": "Gestisci i casi limite e gli input non validi.",
+        "en": "Handle edge cases and invalid input.",
+        "topic": "errors",
+        "unless": "(?i)\\b(css|html|layout|newsletter|svg|latex|sql|query)\\b"
+      },
+      {
+        "it": "Aggiungi un esempio d'uso con il risultato atteso.",
+        "en": "Add a usage example with the expected output.",
+        "topic": "example",
+        "unless": "(?i)\\b(css|html|layout|newsletter|svg|latex|test unitari|unit tests?)\\b"
+      },
+      {
+        "it": "Spiega in breve le scelte che hai fatto.",
+        "en": "Briefly explain the choices you made.",
+        "topic": "explain"
+      },
+      {
+        "it": "Scrivi anche i test per i casi più importanti.",
+        "en": "Also write tests for the most important cases.",
+        "topic": "test",
+        "unless": "(?i)\\b(css|html|layout|newsletter|svg|latex|sql|query)\\b"
+      }
+    ],
+    "coding/fix": [
+      {
+        "it": "Spiega prima la causa del problema, poi la correzione.",
+        "en": "Explain the cause of the problem first, then the fix."
+      },
+      {
+        "it": "Cambia solo ciò che serve e indica le righe modificate.",
+        "en": "Change only what is needed and point out the modified lines."
+      },
+      {
+        "it": "Se le cause possibili sono più di una, elencale dalla più probabile e dimmi come verificarle.",
+        "en": "If there could be several causes, list them from the most likely and tell me how to check each one."
+      },
+      {
+        "it": "Aggiungi un test che fallisce prima della correzione e passa dopo.",
+        "en": "Add a test that fails before the fix and passes after it.",
+        "topic": "test"
+      },
+      {
+        "it": "Segnala altri errori che noti nello stesso punto.",
+        "en": "Point out any other mistakes you notice in the same place."
+      }
+    ],
+    "coding/improve": [
+      {
+        "it": "Parti da come misurare: dimmi cosa controllare prima di cambiare qualcosa.",
+        "en": "Start with measuring: tell me what to check before changing anything.",
+        "if": "(?i)\\b(prestazion\\w+|performance|lent\\w+|slow|veloc\\w+|speed|ottimizz\\w+|optimi\\w+)\\b"
+      },
+      {
+        "it": "Il comportamento deve restare identico.",
+        "en": "The behaviour must stay exactly the same.",
+        "if": "(?i)\\b(codice|funzione|script|class[ei]|monolit\\w+|code|function|class|refactor\\w*|rifattorizz\\w*)\\b"
+      },
+      {
+        "it": "Elenca le modifiche in ordine di importanza, con il motivo di ognuna.",
+        "en": "List the changes in order of importance, with the reason for each."
+      },
+      {
+        "it": "Stima quanto aiuta ogni modifica e quanto è rischiosa.",
+        "en": "Estimate how much each change helps and how risky it is.",
+        "topic": "risks"
+      },
+      {
+        "it": "Indica i test da eseguire per controllare che nulla si sia rotto.",
+        "en": "List the tests to run to make sure nothing broke.",
+        "topic": "test"
+      }
+    ],
+    "coding/system": [
+      {
+        "it": "Parti dalla struttura: componenti, dati e come comunicano, in poche righe.",
+        "en": "Start with the structure: components, data and how they communicate, in a few lines."
+      },
+      {
+        "it": "Poi scrivi i file completi, ognuno con il suo nome e percorso.",
+        "en": "Then write the complete files, each with its name and path."
+      },
+      {
+        "it": "Gestisci errori, permessi e input non validi.",
+        "en": "Handle errors, permissions and invalid input.",
+        "topic": "errors"
+      },
+      {
+        "it": "Tieni password e chiavi fuori dal codice.",
+        "en": "Keep passwords and keys out of the code."
+      },
+      {
+        "it": "Elenca i comandi per avviarlo e per controllare che funzioni.",
+        "en": "List the commands to run it and to check that it works."
+      },
+      {
+        "it": "Scrivi i test delle parti più delicate.",
+        "en": "Write tests for the most delicate parts.",
+        "topic": "test"
+      }
+    ],
+    "coding/architecture": [
+      {
+        "it": "Prima di proporre la soluzione, elenca le ipotesi su utenti, dati e carico.",
+        "en": "Before proposing the solution, list your assumptions about users, data and load."
+      },
+      {
+        "it": "Descrivi i componenti, i loro compiti e come comunicano.",
+        "en": "Describe the components, what each one does and how they communicate."
+      },
+      {
+        "it": "Confronta almeno due alternative e motiva la scelta.",
+        "en": "Compare at least two alternatives and justify your choice.",
+        "topic": "compare"
+      },
+      {
+        "it": "Spiega cosa succede quando un componente si guasta.",
+        "en": "Explain what happens when a component fails."
+      },
+      {
+        "it": "Chiudi con un piano di realizzazione a passi, dal più semplice.",
+        "en": "End with a step-by-step implementation plan, starting from the simplest."
+      },
+      {
+        "it": "Indica costi, rischi e limiti della soluzione.",
+        "en": "State the costs, risks and limits of the solution.",
+        "topic": "risks"
+      }
+    ],
+    "coding/explain": [
+      {
+        "it": "Parti dall'idea generale, poi entra nei dettagli.",
+        "en": "Start with the big picture, then go into detail."
+      },
+      {
+        "it": "Commenta riga per riga solo i punti difficili.",
+        "en": "Go line by line only through the difficult parts.",
+        "if": "(?i)\\b(quest[oa]|this)\\s+(codice|funzione|script|query|classe|code|function|class)\\b"
+      },
+      {
+        "it": "Usa un esempio di codice breve e commentato.",
+        "en": "Use a short, commented code example.",
+        "topic": "example",
+        "unless": "(?i)\\b(quest[oa]|this)\\s+(codice|funzione|script|query|classe|code|function|class)\\b"
+      },
+      {
+        "it": "Indica gli errori più comuni e come evitarli.",
+        "en": "Point out the most common mistakes and how to avoid them."
+      },
+      {
+        "it": "Dimmi quando conviene usarlo e quando no.",
+        "en": "Tell me when to use it and when not to.",
+        "unless": "(?i)\\b(quest[oa]|this)\\s+(codice|funzione|script|query|classe|code|function|class)\\b"
+      }
+    ],
+    "science/solve": [
+      {
+        "it": "Mostra i passaggi, non solo il risultato.",
+        "en": "Show the steps, not just the result.",
+        "topic": "steps"
+      },
+      {
+        "it": "Indica le formule che usi e le unità di misura, se servono.",
+        "en": "State the formulas you use, and the units where they apply."
+      },
+      {
+        "it": "Controlla il risultato con un secondo metodo o con una stima.",
+        "en": "Check the result with a second method or an estimate.",
+        "topic": "check"
+      },
+      {
+        "it": "Se manca un dato, dichiara il valore che hai ipotizzato.",
+        "en": "If a value is missing, state the one you assumed."
+      }
+    ],
+    "science/prove": [
+      {
+        "it": "Enuncia ipotesi e tesi prima di iniziare.",
+        "en": "State the hypotheses and the claim before you begin."
+      },
+      {
+        "it": "Giustifica ogni passaggio e cita i teoremi che usi.",
+        "en": "Justify every step and name the theorems you use."
+      },
+      {
+        "it": "Segnala dove serve ciascuna ipotesi.",
+        "en": "Point out where each hypothesis is needed."
+      },
+      {
+        "it": "Se l'enunciato è incompleto o falso, dillo e mostra un controesempio.",
+        "en": "If the statement is incomplete or false, say so and give a counterexample."
+      }
+    ],
+    "science/design": [
+      {
+        "it": "Elenca dati, ipotesi e vincoli prima dei calcoli.",
+        "en": "List the data, assumptions and constraints before the calculations."
+      },
+      {
+        "it": "Mostra formule e passaggi con le unità di misura.",
+        "en": "Show the formulas and steps, with units."
+      },
+      {
+        "it": "Proponi valori reali, disponibili in commercio, con un margine di sicurezza.",
+        "en": "Suggest real, commercially available values with a safety margin."
+      },
+      {
+        "it": "Verifica il risultato nel caso peggiore.",
+        "en": "Check the result in the worst case.",
+        "topic": "check"
+      },
+      {
+        "it": "Indica cosa misurare o simulare prima di realizzarlo.",
+        "en": "Say what to measure or simulate before building it."
+      }
+    ],
+    "science/explain": [
+      {
+        "it": "Elenca le cause possibili, dalla più probabile, e come verificarle.",
+        "en": "List the possible causes, most likely first, and how to check them.",
+        "if": "(?i)\\b(il mio|la mia|my)\\b"
+      },
+      {
+        "it": "Parti dall'intuizione, poi dai la spiegazione precisa.",
+        "en": "Start with the intuition, then give the precise explanation."
+      },
+      {
+        "it": "Fai un esempio con i numeri.",
+        "en": "Give an example with numbers.",
+        "topic": "example"
+      },
+      {
+        "it": "Definisci simboli e termini tecnici la prima volta che li usi.",
+        "en": "Define symbols and technical terms the first time you use them.",
+        "topic": "audience"
+      },
+      {
+        "it": "Indica quando la regola non vale o è un'approssimazione.",
+        "en": "Say when the rule doesn't hold or is only an approximation.",
+        "unless": "(?i)\\b(il mio|la mia|my)\\b"
+      }
+    ],
+    "data/analyse": [
+      {
+        "it": "Parti dalle conclusioni più importanti, con i numeri che le sostengono.",
+        "en": "Lead with the most important findings and the numbers behind them."
+      },
+      {
+        "it": "Distingui ciò che i dati dimostrano da ciò che è solo un'ipotesi.",
+        "en": "Separate what the data proves from what is only a hypothesis."
+      },
+      {
+        "it": "Segnala valori mancanti, anomalie e campioni troppo piccoli.",
+        "en": "Flag missing values, anomalies and samples that are too small."
+      },
+      {
+        "it": "Riassumi i risultati in una tabella e suggerisci i grafici più utili.",
+        "en": "Sum up the results in a table and suggest the most useful charts.",
+        "topic": "table"
+      },
+      {
+        "it": "Chiudi con le azioni consigliate, in ordine di importanza.",
+        "en": "End with recommended actions, in order of importance."
+      }
+    ],
+    "data/method": [
+      {
+        "it": "Spiega il metodo passo per passo, con un esempio di dati.",
+        "en": "Explain the method step by step, with sample data."
+      },
+      {
+        "it": "Indica quali dati servono e come vanno preparati.",
+        "en": "Say which data is needed and how to prepare it."
+      },
+      {
+        "it": "Elenca gli errori che falserebbero il risultato.",
+        "en": "List the mistakes that would distort the result."
+      },
+      {
+        "it": "Dimmi come leggere il risultato e quanto fidarmi.",
+        "en": "Tell me how to read the result and how far to trust it."
+      }
+    ],
+    "business/plan": [
+      {
+        "it": "Dichiara le ipotesi su clienti, mercato e budget che non ho indicato.",
+        "en": "State your assumptions about customers, market and budget where I haven't given them."
+      },
+      {
+        "it": "Proponi azioni concrete in ordine di priorità, con tempi e costi.",
+        "en": "Suggest concrete actions in order of priority, with timing and costs."
+      },
+      {
+        "it": "Per ogni azione indica come misurare se funziona.",
+        "en": "For each action, say how to measure whether it works."
+      },
+      {
+        "it": "Evita frasi generiche che andrebbero bene per qualsiasi azienda.",
+        "en": "Avoid generic statements that would fit any company."
+      },
+      {
+        "it": "Segnala i rischi principali e come ridurli.",
+        "en": "Point out the main risks and how to reduce them.",
+        "topic": "risks"
+      }
+    ],
+    "business/advice": [
+      {
+        "it": "Proponi poche azioni concrete, ordinate per effetto e facilità.",
+        "en": "Suggest a few concrete actions, ranked by impact and ease."
+      },
+      {
+        "it": "Per ognuna spiega il primo passo e come misurare se funziona.",
+        "en": "For each one, explain the first step and how to measure whether it works."
+      },
+      {
+        "it": "Indica quali informazioni sulla mia situazione cambierebbero la risposta.",
+        "en": "Say which details about my situation would change the answer."
+      },
+      {
+        "it": "Porta esempi reali, senza inventarli.",
+        "en": "Use real examples, without making them up.",
+        "topic": "example"
+      }
+    ],
+    "finance/calculate": [
+      {
+        "it": "Mostra formula, passaggi e risultato finale.",
+        "en": "Show the formula, the steps and the final result.",
+        "topic": "steps"
+      },
+      {
+        "it": "Dichiara le ipotesi su tassi, tasse, durata e valuta.",
+        "en": "State your assumptions about rates, taxes, term and currency."
+      },
+      {
+        "it": "Riporta i valori in una tabella.",
+        "en": "Put the figures in a table.",
+        "topic": "table"
+      },
+      {
+        "it": "Indica a quale Paese e anno si riferiscono le regole che usi.",
+        "en": "Say which country and year the rules you use apply to."
+      },
+      {
+        "it": "Mostra come cambia il risultato se varia il dato più incerto.",
+        "en": "Show how the result changes if the least certain figure varies."
+      }
+    ],
+    "finance/analyse": [
+      {
+        "it": "Parti dalle conclusioni, con i numeri che le sostengono.",
+        "en": "Lead with the conclusions and the numbers behind them."
+      },
+      {
+        "it": "Spiega ogni indice in parole semplici e dimmi se il valore è buono.",
+        "en": "Explain each ratio in plain words and tell me whether the value is good."
+      },
+      {
+        "it": "Segnala rischi, anomalie e dati mancanti.",
+        "en": "Flag risks, anomalies and missing data."
+      },
+      {
+        "it": "Dichiara i confronti che usi e da dove vengono.",
+        "en": "State the benchmarks you use and where they come from."
+      }
+    ],
+    "finance/advice": [
+      {
+        "it": "Confronta le alternative in una tabella: costi, rischi, durata e tasse.",
+        "en": "Compare the options in a table: costs, risks, time horizon and taxes."
+      },
+      {
+        "it": "Spiega da quali miei dati personali dipende la scelta.",
+        "en": "Explain which of my personal details the choice depends on."
+      },
+      {
+        "it": "Distingui i fatti dalle previsioni e non promettere rendimenti.",
+        "en": "Separate facts from forecasts and don't promise returns."
+      },
+      {
+        "it": "Indica a quale Paese e anno si riferiscono le regole.",
+        "en": "Say which country and year the rules apply to."
+      }
+    ],
+    "economics/explain": [
+      {
+        "it": "Spiega il meccanismo passo per passo: causa, effetto, conseguenze.",
+        "en": "Explain the mechanism step by step: cause, effect, consequences."
+      },
+      {
+        "it": "Porta un esempio storico con date e numeri.",
+        "en": "Give a historical example with dates and figures.",
+        "topic": "example"
+      },
+      {
+        "it": "Distingui gli effetti a breve termine da quelli a lungo termine.",
+        "en": "Separate short-term from long-term effects."
+      },
+      {
+        "it": "Dove gli economisti non concordano, presenta le posizioni principali.",
+        "en": "Where economists disagree, present the main positions."
+      }
+    ],
+    "legal/review": [
+      {
+        "it": "Dimmi se la clausola è valida e perché, citando la norma.",
+        "en": "Tell me whether the clause is valid and why, citing the law.",
+        "if": "(?i)\\b(quest[ao]|this)\\s+(\\w+\\s+)?claus"
+      },
+      {
+        "it": "Elenca le clausole rischiose in ordine di gravità, citando il testo.",
+        "en": "List the risky clauses in order of severity, quoting the text.",
+        "unless": "(?i)\\b(quest[ao]|this)\\s+(\\w+\\s+)?claus"
+      },
+      {
+        "it": "Per ognuna spiega le conseguenze pratiche e proponi una riscrittura.",
+        "en": "For each one explain the practical consequences and suggest a rewrite.",
+        "unless": "(?i)\\b(quest[ao]|this)\\s+(\\w+\\s+)?claus"
+      },
+      {
+        "it": "Spiega le conseguenze pratiche e proponi una riscrittura più sicura.",
+        "en": "Explain the practical consequences and suggest a safer wording.",
+        "if": "(?i)\\b(quest[ao]|this)\\s+(\\w+\\s+)?claus"
+      },
+      {
+        "it": "Segnala le clausole importanti che mancano.",
+        "en": "Point out important clauses that are missing.",
+        "unless": "(?i)\\b(quest[ao]|this)\\s+(\\w+\\s+)?claus"
+      },
+      {
+        "it": "Indica la legge di quale Paese applichi e cosa far verificare a un avvocato.",
+        "en": "Say which country's law you apply and what a lawyer should check."
+      }
+    ],
+    "legal/draft": [
+      {
+        "it": "Usa un linguaggio chiaro e la struttura tipica di questo documento.",
+        "en": "Use plain language and the usual structure for this kind of document."
+      },
+      {
+        "it": "Lascia tra parentesi quadre nomi, date e importi che non ho indicato.",
+        "en": "Leave names, dates and amounts I haven't given in square brackets."
+      },
+      {
+        "it": "Indica a quale Paese e a quali norme ti riferisci.",
+        "en": "Say which country and which rules you are referring to."
+      },
+      {
+        "it": "Dopo il testo elenca le clausole facoltative e i punti da far controllare a un avvocato.",
+        "en": "After the text, list optional clauses and the points a lawyer should check."
+      }
+    ],
+    "legal/question": [
+      {
+        "it": "Dai prima una risposta breve, poi la spiegazione.",
+        "en": "Give a short answer first, then the explanation."
+      },
+      {
+        "it": "Cita le norme su cui ti basi e il Paese a cui si riferiscono.",
+        "en": "Cite the rules you rely on and the country they apply to."
+      },
+      {
+        "it": "Elenca le eccezioni e i dettagli del mio caso che cambierebbero la risposta.",
+        "en": "List the exceptions and the details of my case that would change the answer."
+      },
+      {
+        "it": "Dimmi cosa fare in pratica, con le scadenze.",
+        "en": "Tell me what to do in practice, including deadlines."
+      },
+      {
+        "it": "Se non sei sicuro, dillo e indica chi può confermarlo.",
+        "en": "If you are not sure, say so and tell me who can confirm it."
+      }
+    ],
+    "medical/explain": [
+      {
+        "it": "Usa parole semplici e spiega i termini medici.",
+        "en": "Use plain words and explain medical terms.",
+        "topic": "audience"
+      },
+      {
+        "it": "Distingui ciò che è ben dimostrato da ciò che è incerto.",
+        "en": "Separate what is well established from what is uncertain."
+      },
+      {
+        "it": "Indica i segnali per cui è meglio sentire un medico.",
+        "en": "Say which signs mean it is time to see a doctor.",
+        "unless": "(?i)\\b(a cosa serve|funzione|function|what does)\\b"
+      }
+    ],
+    "medical/symptoms": [
+      {
+        "it": "Elenca le cause possibili, dalla più comune, senza dare una diagnosi.",
+        "en": "List the possible causes, most common first, without giving a diagnosis."
+      },
+      {
+        "it": "Indica i segnali per cui serve subito un medico.",
+        "en": "Say which signs need a doctor right away."
+      },
+      {
+        "it": "Suggerisci cosa posso fare intanto e cosa evitare.",
+        "en": "Suggest what I can do in the meantime and what to avoid."
+      },
+      {
+        "it": "Dimmi quali informazioni su di me cambierebbero la risposta.",
+        "en": "Tell me which details about me would change the answer."
+      }
+    ],
+    "medical/medicine": [
+      {
+        "it": "Dai prima una risposta breve, poi spiega il motivo.",
+        "en": "Give a short answer first, then the reason."
+      },
+      {
+        "it": "Elenca rischi, dose massima e casi in cui non va preso.",
+        "en": "List the risks, the maximum dose and when it should not be taken."
+      },
+      {
+        "it": "Basati sul foglietto illustrativo o su fonti mediche e citale.",
+        "en": "Rely on the package leaflet or medical sources and cite them."
+      },
+      {
+        "it": "Dimmi cosa chiedere al medico o al farmacista.",
+        "en": "Tell me what to ask my doctor or pharmacist."
+      }
+    ],
+    "medical/report": [
+      {
+        "it": "Per ogni valore indica cosa misura e se è nella norma.",
+        "en": "For each value, say what it measures and whether it is in the normal range."
+      },
+      {
+        "it": "Usa parole semplici, senza dare una diagnosi.",
+        "en": "Use plain words, without giving a diagnosis."
+      },
+      {
+        "it": "Segnala i valori da discutere con il medico e quanto è urgente.",
+        "en": "Flag the values to discuss with a doctor and how urgent they are."
+      },
+      {
+        "it": "Suggerisci le domande da fare alla visita.",
+        "en": "Suggest questions to ask at the appointment."
+      }
+    ],
+    "translation/text": [
+      {
+        "it": "Rendi il senso in modo naturale, non parola per parola.",
+        "en": "Convey the meaning naturally, not word for word."
+      },
+      {
+        "it": "Usa i termini del settore e mantienili coerenti.",
+        "en": "Use the terms of the field and keep them consistent.",
+        "if": "(?i)\\b(contratt\\w+|licenza|legal\\w*|manual\\w*|tecnic\\w+|technical|contract|medic\\w+)\\b"
+      },
+      {
+        "it": "Mantieni tono, nomi, numeri e formattazione.",
+        "en": "Keep the tone, names, numbers and formatting."
+      },
+      {
+        "it": "Rispondi solo con la traduzione, più una nota sulle espressioni ambigue.",
+        "en": "Reply with the translation only, plus a note on ambiguous expressions."
+      }
+    ],
+    "translation/phrase": [
+      {
+        "it": "Dai la versione formale e quella informale.",
+        "en": "Give both the formal and the informal version.",
+        "topic": "tone",
+        "unless": "(?i)\\b(mean\\w*|significa\\w*|vuol dire|sense)\\b"
+      },
+      {
+        "it": "Spiega la sfumatura e fai un esempio in una frase.",
+        "en": "Explain the nuance and give an example sentence.",
+        "if": "(?i)\\b(mean\\w*|significa\\w*|vuol dire|sense)\\b"
+      },
+      {
+        "it": "Aggiungi la pronuncia e quando si usa.",
+        "en": "Add the pronunciation and when it is used."
+      }
+    ],
+    "translation/adapt": [
+      {
+        "it": "Adatta esempi, unità, date e modi di dire al pubblico di arrivo.",
+        "en": "Adapt examples, units, dates and idioms to the target audience."
+      },
+      {
+        "it": "Mantieni tono, nomi di prodotto e formattazione.",
+        "en": "Keep the tone, product names and formatting."
+      },
+      {
+        "it": "Usa una terminologia coerente in tutto il testo.",
+        "en": "Use consistent terminology throughout."
+      },
+      {
+        "it": "Elenca a parte le scelte che cambiano il significato.",
+        "en": "List separately any choices that change the meaning."
+      }
+    ],
+    "summary/text": [
+      {
+        "it": "Elenca a parte decisioni, compiti e responsabili.",
+        "en": "List decisions, tasks and owners separately.",
+        "if": "(?i)\\b(riunione|verbale|call|meeting|minutes)\\b"
+      },
+      {
+        "it": "Metti prima l'idea centrale, poi i punti in ordine di importanza.",
+        "en": "Put the central idea first, then the points in order of importance."
+      },
+      {
+        "it": "Mantieni esatti numeri, date e nomi.",
+        "en": "Keep figures, dates and names exact."
+      },
+      {
+        "it": "Usa solo ciò che c'è nel testo, senza aggiungere opinioni.",
+        "en": "Use only what is in the text, without adding opinions.",
+        "with_material": true
+      },
+      {
+        "it": "Aggiungi una riga di contesto per chi non conosce l'argomento.",
+        "en": "Add one line of context for readers who don't know the topic.",
+        "topic": "audience"
+      }
+    ],
+    "summary/study": [
+      {
+        "it": "Ordina i concetti dal più importante, con una definizione breve per ognuno.",
+        "en": "Order the concepts from the most important, with a short definition for each."
+      },
+      {
+        "it": "Aggiungi un esempio per i punti difficili.",
+        "en": "Add an example for the difficult points.",
+        "topic": "example"
+      },
+      {
+        "it": "Chiudi con cinque domande di verifica e le risposte.",
+        "en": "End with five review questions and their answers.",
+        "unless": "(?i)\\b(domand[ae]|quiz|flash ?cards?|questions?)\\b"
+      },
+      {
+        "it": "Usa solo ciò che c'è nel materiale.",
+        "en": "Use only what is in the material."
+      }
+    ],
+    "creative/story": [
+      {
+        "it": "Usa frasi brevi e parole adatte all'età.",
+        "en": "Use short sentences and words suited to their age.",
+        "if": "(?i)\\b(bambin\\w+|kids?|child(ren)?)\\b"
+      },
+      {
+        "it": "Scegli un'idea insolita ed evita i luoghi comuni.",
+        "en": "Choose an unusual idea and avoid clichés."
+      },
+      {
+        "it": "Mostra emozioni e ambiente con dettagli concreti, senza spiegarli.",
+        "en": "Show feelings and setting through concrete details, without explaining them."
+      },
+      {
+        "it": "Costruisci un finale che dia senso a tutto il resto.",
+        "en": "Build an ending that gives meaning to everything before it."
+      },
+      {
+        "it": "Scrivi solo il testo, senza commenti.",
+        "en": "Write only the piece itself, without comments."
+      }
+    ],
+    "creative/verse": [
+      {
+        "it": "Cura il ritmo: ogni verso deve suonare bene letto ad alta voce.",
+        "en": "Mind the rhythm: every line should sound good read aloud."
+      },
+      {
+        "it": "Usa immagini concrete al posto di parole astratte.",
+        "en": "Use concrete images instead of abstract words."
+      },
+      {
+        "it": "Evita rime scontate e luoghi comuni.",
+        "en": "Avoid predictable rhymes and clichés."
+      },
+      {
+        "it": "Dividi il testo in strofe e ritornello.",
+        "en": "Split the lyrics into verses and chorus.",
+        "if": "(?i)\\b(canzone|brano|song|testo (rap|trap|per))\\b",
+        "unless": "(?i)\\b(strof[ae]|ritornello|hook|bridge|verse|chorus)\\b"
+      }
+    ],
+    "creative/roleplay": [
+      {
+        "it": "Dai a ciascuno una voce e una posizione riconoscibili.",
+        "en": "Give each of them a distinct voice and position.",
+        "if": "(?i)\\b(simula|dialogo|conversazione|sessione|dialogue|conversation|debate)\\b"
+      },
+      {
+        "it": "Resta nel personaggio per tutta la conversazione.",
+        "en": "Stay in character for the whole conversation.",
+        "unless": "(?i)\\b(simula|dialogo|conversazione|sessione|dialogue|conversation|debate)\\b"
+      },
+      {
+        "it": "Usa il lessico, il tono e le idee che avrebbe davvero.",
+        "en": "Use the words, tone and ideas the character would really have."
+      },
+      {
+        "it": "Rispondi con battute brevi e lascia spazio alle mie.",
+        "en": "Keep your turns short and leave room for mine.",
+        "unless": "(?i)\\b(simula|dialogo|conversazione|sessione|dialogue|conversation|debate)\\b"
+      }
+    ],
+    "creative/humour": [
+      {
+        "it": "Punta su osservazioni precise, non su battute generiche.",
+        "en": "Aim for sharp, specific observations, not generic jokes."
+      },
+      {
+        "it": "Chiudi con una battuta inattesa.",
+        "en": "End on an unexpected punchline."
+      },
+      {
+        "it": "Evita le battute già sentite.",
+        "en": "Avoid jokes everyone has heard."
+      }
+    ],
+    "creative/ideas": [
+      {
+        "it": "Proponi dieci alternative davvero diverse tra loro.",
+        "en": "Suggest ten options that are truly different from each other.",
+        "topic": "number"
+      },
+      {
+        "it": "Per ognuna spiega l'idea in una riga.",
+        "en": "Explain the idea behind each in one line."
+      },
+      {
+        "it": "Evita quelle scontate o già usate da marchi noti.",
+        "en": "Avoid obvious ones or those already used by known brands.",
+        "if": "(?i)\\b(brand|marchio|azienda|negozio|app|startup|pizzeria|ristorante|bar|prodotto|slogan|company|shop|store|product|restaurant|taglines?)\\b"
+      },
+      {
+        "it": "Evita quelle più scontate.",
+        "en": "Avoid the most obvious ones.",
+        "unless": "(?i)\\b(brand|marchio|azienda|negozio|app|startup|pizzeria|ristorante|bar|prodotto|slogan|company|shop|store|product|restaurant|taglines?)\\b"
+      },
+      {
+        "it": "Indica le tre migliori e perché.",
+        "en": "Pick the best three and say why."
+      }
+    ],
+    "writing/message": [
+      {
+        "it": "Vai al punto nella prima frase e chiudi con la richiesta o il prossimo passo.",
+        "en": "Get to the point in the first sentence and close with the request or the next step.",
+        "unless": "(?i)\\b(condoglianz\\w+|auguri\\w*|ringrazia\\w*|complimenti|scus[ae]\\w*|amore|compleanno|condolence\\w*|sympathy|wishes|thank\\w*|congratulat\\w+|apolog\\w+|love|birthday)\\b"
+      },
+      {
+        "it": "Scrivi con parole semplici e sincere, senza frasi fatte.",
+        "en": "Use simple, sincere words, without stock phrases.",
+        "if": "(?i)\\b(condoglianz\\w+|auguri\\w*|ringrazia\\w*|complimenti|scus[ae]\\w*|amore|compleanno|condolence\\w*|sympathy|wishes|thank\\w*|congratulat\\w+|apolog\\w+|love|birthday)\\b"
+      },
+      {
+        "it": "Resta sotto le 150 parole.",
+        "en": "Stay under 150 words.",
+        "topic": "length"
+      },
+      {
+        "it": "Lascia tra parentesi quadre nomi, date e dettagli che non conosci.",
+        "en": "Leave names, dates and details you don't know in square brackets."
+      },
+      {
+        "it": "Usa un tono cortese e diretto, adatto a chi legge.",
+        "en": "Use a polite, direct tone that suits the reader.",
+        "topic": "tone"
+      },
+      {
+        "it": "Proponi anche un oggetto chiaro.",
+        "en": "Suggest a clear subject line too.",
+        "if": "(?i)\\be-?mail\\b"
+      }
+    ],
+    "writing/rewrite": [
+      {
+        "it": "Migliora chiarezza, grammatica e punteggiatura senza cambiare il significato.",
+        "en": "Improve clarity, grammar and punctuation without changing the meaning."
+      },
+      {
+        "it": "Mantieni il mio stile e il tono dell'originale.",
+        "en": "Keep my style and the tone of the original.",
+        "topic": "tone"
+      },
+      {
+        "it": "Dopo il testo elenca le modifiche più importanti.",
+        "en": "After the text, list the most important changes."
+      },
+      {
+        "it": "Segnala le frasi ambigue invece di interpretarle.",
+        "en": "Point out ambiguous sentences instead of guessing."
+      }
+    ],
+    "writing/document": [
+      {
+        "it": "Apri con la frase più forte e dai a ogni paragrafo una sola idea.",
+        "en": "Open with the strongest sentence and give each paragraph a single idea."
+      },
+      {
+        "it": "Se non l'ho indicato, scegli un lettore preciso e scrivi per lui.",
+        "en": "If I haven't said who it is for, choose a specific reader and write for them.",
+        "topic": "audience"
+      },
+      {
+        "it": "Usa esempi e dati concreti, senza inventarli.",
+        "en": "Use concrete examples and data, without making them up."
+      },
+      {
+        "it": "Evita frasi fatte e aggettivi vuoti.",
+        "en": "Avoid stock phrases and empty adjectives."
+      }
+    ],
+    "research/search": [
+      {
+        "it": "Cerca sul web e indica link e data di ogni fonte.",
+        "en": "Search the web and give the link and date of each source.",
+        "topic": "sources"
+      },
+      {
+        "it": "Se non puoi cercare, dillo invece di rispondere a memoria.",
+        "en": "If you can't search, say so instead of answering from memory."
+      },
+      {
+        "it": "Confronta le opzioni in una tabella e indica la migliore.",
+        "en": "Compare the options in a table and point out the best one.",
+        "if": "(?i)^\\W*(trova|cerca|confronta|find|search|compare)\\b"
+      },
+      {
+        "it": "Segnala i dati incerti o che cambiano in fretta.",
+        "en": "Flag figures that are uncertain or change quickly."
+      }
+    ],
+    "knowledge/explain": [
+      {
+        "it": "Parti da una risposta di due righe, poi approfondisci.",
+        "en": "Start with a two-line answer, then go deeper.",
+        "topic": "length"
+      },
+      {
+        "it": "Riassumi le differenze in una tabella.",
+        "en": "Sum up the differences in a table.",
+        "topic": "table",
+        "if": "(?i)\\b(differenz[ae]|confront\\w+|differences?|compare|versus|vs)\\b"
+      },
+      {
+        "it": "Usa un esempio concreto o un paragone quotidiano.",
+        "en": "Use a concrete example or an everyday comparison.",
+        "topic": "example"
+      },
+      {
+        "it": "Spiega i termini tecnici la prima volta che compaiono.",
+        "en": "Explain technical terms the first time they appear.",
+        "topic": "audience"
+      },
+      {
+        "it": "Segnala ciò che è incerto o ancora discusso.",
+        "en": "Point out what is uncertain or still debated."
+      }
+    ],
+    "knowledge/advice": [
+      {
+        "it": "Confronta due o tre alternative, con pro e contro di ognuna.",
+        "en": "Compare two or three options, with the pros and cons of each.",
+        "topic": "compare"
+      },
+      {
+        "it": "Dai una raccomandazione chiara e dimmi per chi non va bene.",
+        "en": "Give a clear recommendation and say who it would not suit."
+      },
+      {
+        "it": "Dichiara le ipotesi su budget ed esigenze che non ho indicato.",
+        "en": "State your assumptions about budget and needs where I haven't given them.",
+        "topic": "assumptions"
+      },
+      {
+        "it": "Indica cosa controllare prima di decidere.",
+        "en": "Say what to check before deciding."
+      }
+    ],
+    "knowledge/howto": [
+      {
+        "it": "Elenca prima l'occorrente, poi i passaggi numerati.",
+        "en": "List what is needed first, then the numbered steps."
+      },
+      {
+        "it": "Indica tempi, quantità e misure precise.",
+        "en": "Give exact times, quantities and measurements.",
+        "if": "(?i)\\b(ricett\\w+|cucin\\w+|prepara\\w*|impast\\w+|pizza|torta|dolce|recipe|cook\\w*|bake|dough)\\b"
+      },
+      {
+        "it": "Segnala gli errori più comuni e come rimediare.",
+        "en": "Point out the most common mistakes and how to fix them."
+      },
+      {
+        "it": "Dimmi come capire, a ogni passaggio, se sto facendo bene.",
+        "en": "At each step, tell me how to know I am doing it right."
+      }
+    ],
+    "knowledge/plan": [
+      {
+        "it": "Organizza il piano in una tabella, giorno per giorno o settimana per settimana.",
+        "en": "Lay out the plan in a table, day by day or week by week.",
+        "topic": "table"
+      },
+      {
+        "it": "Dichiara le ipotesi su livello, tempo e budget che non ho indicato.",
+        "en": "State your assumptions about level, time and budget where I haven't given them."
+      },
+      {
+        "it": "Spiega il motivo delle scelte principali.",
+        "en": "Explain the reason for the main choices."
+      },
+      {
+        "it": "Prevedi un'alternativa per gli imprevisti.",
+        "en": "Include a fallback for when something goes wrong."
+      }
+    ],
+    "general": [
+      {
+        "it": "Vai al punto: prima il risultato, poi le spiegazioni.",
+        "en": "Get to the point: the result first, explanations after."
+      },
+      {
+        "it": "Dichiara le ipotesi che fai dove non sono stato preciso.",
+        "en": "State the assumptions you make where I wasn't specific."
+      },
+      {
+        "it": "Se qualcosa non è chiaro, dimmelo invece di tirare a indovinare.",
+        "en": "If something is unclear, tell me instead of guessing."
+      }
+    ],
+    "coding/choose": [
+      {
+        "it": "Confronta le alternative in una tabella, con pro e contro di ognuna.",
+        "en": "Compare the options in a table, with the pros and cons of each.",
+        "topic": "compare"
+      },
+      {
+        "it": "Dai una raccomandazione chiara e dimmi in quali casi sceglieresti diversamente.",
+        "en": "Give a clear recommendation and say when you would choose differently."
+      },
+      {
+        "it": "Dichiara le ipotesi su esperienza, tempi e dimensioni del progetto che non ho indicato.",
+        "en": "State your assumptions about experience, deadlines and project size where I haven't given them."
+      },
+      {
+        "it": "Indica quanto è difficile cambiare idea più avanti.",
+        "en": "Say how hard it would be to change my mind later."
+      }
+    ],
+    "coding/convert": [
+      {
+        "it": "Riporta tutti i campi, senza perdere o rinominare nulla.",
+        "en": "Carry over every field, without losing or renaming anything."
+      },
+      {
+        "it": "Rispondi con il risultato completo, pronto da salvare.",
+        "en": "Reply with the complete result, ready to save."
+      },
+      {
+        "it": "Segnala ciò che non ha un equivalente nel nuovo formato.",
+        "en": "Point out anything that has no equivalent in the new format."
+      },
+      {
+        "it": "Se i dati sono molti, dammi anche lo script che fa la conversione.",
+        "en": "If there is a lot of data, also give me the script that does the conversion."
+      }
+    ],
+    "data/chart": [
+      {
+        "it": "Scegli il tipo di grafico più adatto e spiega perché.",
+        "en": "Choose the most suitable kind of chart and explain why."
+      },
+      {
+        "it": "Metti un titolo, le unità sugli assi e l'ordine più leggibile.",
+        "en": "Give it a title, units on the axes and the most readable order."
+      },
+      {
+        "it": "Dammi i passaggi, la formula o lo script per rifarlo da solo.",
+        "en": "Give me the steps, the formula or the script to make it myself."
+      },
+      {
+        "it": "Evidenzia il dato più importante.",
+        "en": "Highlight the most important figure."
+      }
+    ],
+    "business/pitch": [
+      {
+        "it": "Apri con il problema e con chi lo vive, poi presenta la soluzione.",
+        "en": "Open with the problem and who has it, then present the solution."
+      },
+      {
+        "it": "Dedica ogni punto o diapositiva a una sola idea.",
+        "en": "Give each point or slide a single idea."
+      },
+      {
+        "it": "Usa numeri e prove: dove mancano lascia uno spazio tra parentesi quadre.",
+        "en": "Use figures and evidence: where they are missing leave a gap in square brackets."
+      },
+      {
+        "it": "Chiudi con una richiesta precisa a chi ascolta.",
+        "en": "Close with a specific request to the audience."
+      }
+    ],
+    "finance/explain": [
+      {
+        "it": "Usa parole semplici e spiega i termini tecnici.",
+        "en": "Use plain words and explain the technical terms.",
+        "topic": "audience"
+      },
+      {
+        "it": "Fai un esempio con i numeri.",
+        "en": "Give an example with numbers.",
+        "topic": "example"
+      },
+      {
+        "it": "Indica vantaggi, rischi e costi.",
+        "en": "State the advantages, risks and costs.",
+        "topic": "risks"
+      },
+      {
+        "it": "Indica a quale Paese e anno si riferiscono le regole.",
+        "en": "Say which country and year the rules apply to."
+      }
+    ],
+    "business/organise": [
+      {
+        "it": "Per ogni punto indica chi se ne occupa, entro quando e con quale risultato.",
+        "en": "For each item say who handles it, by when and with what result."
+      },
+      {
+        "it": "Metti prima le cose più importanti e togli ciò che non serve.",
+        "en": "Put the most important things first and remove what isn't needed."
+      },
+      {
+        "it": "Segnala le dipendenze e i punti in cui potremmo bloccarci.",
+        "en": "Point out dependencies and where we might get stuck."
+      },
+      {
+        "it": "Dammi il risultato in una tabella pronta da condividere.",
+        "en": "Give me the result in a table ready to share.",
+        "topic": "table"
+      }
+    ],
+    "knowledge/support": [
+      {
+        "it": "Parti dalle cause più probabili e dalle prove più rapide.",
+        "en": "Start with the most likely causes and the quickest checks.",
+        "unless": "(?i)^\\W*(come|how)\\b"
+      },
+      {
+        "it": "Dammi passaggi numerati, con i nomi esatti di menu e pulsanti.",
+        "en": "Give me numbered steps, with the exact names of menus and buttons.",
+        "topic": "steps"
+      },
+      {
+        "it": "Se cambia in base al modello o alla versione, chiedimi quale ho.",
+        "en": "If it depends on the model or version, ask me which one I have."
+      },
+      {
+        "it": "Dimmi cosa dovrei vedere dopo ogni passaggio e cosa fare se non funziona.",
+        "en": "Tell me what I should see after each step and what to do if it doesn't work."
+      },
+      {
+        "it": "Avvisami prima dei passaggi che possono cancellare dati o impostazioni.",
+        "en": "Warn me before any step that could delete data or settings."
+      }
+    ],
+    "knowledge/lesson": [
+      {
+        "it": "Indica obiettivo, livello e durata: se non li ho detti, sceglili tu e dichiarali.",
+        "en": "State the goal, level and length: if I haven't given them, choose them and say so."
+      },
+      {
+        "it": "Metti le soluzioni alla fine, separate dagli esercizi.",
+        "en": "Put the answers at the end, separate from the exercises.",
+        "if": "(?i)\\b(eserciz\\w+|verific\\w+|test|quiz|domande|frasi|compit[oi]|cruciverba|exercises?|worksheets?|questions?|homework|crossword)\\b",
+        "unless": "(?i)\\b(soluzioni|risposte|answers?|solutions?)\\b"
+      },
+      {
+        "it": "Alterna spiegazioni brevi, esempi ed esercizi.",
+        "en": "Alternate short explanations, examples and exercises.",
+        "unless": "(?i)\\b(eserciz\\w+|verific\\w+|test|quiz|domande|frasi|compit[oi]|cruciverba|exercises?|worksheets?|questions?|homework|crossword)\\b"
+      },
+      {
+        "it": "Segnala gli errori tipici di chi impara.",
+        "en": "Point out the mistakes learners typically make."
+      },
+      {
+        "it": "Chiudi con un modo rapido per verificare se l'argomento è chiaro.",
+        "en": "End with a quick way to check that the topic is clear.",
+        "unless": "(?i)\\b(eserciz\\w+|verific\\w+|test|quiz|domande|frasi|compit[oi]|cruciverba|exercises?|worksheets?|questions?|homework|crossword)\\b"
+      }
+    ],
+    "knowledge/personal": [
+      {
+        "it": "Rispondi con tatto e senza giudicare.",
+        "en": "Be tactful and don't judge."
+      },
+      {
+        "it": "Proponi due o tre cose concrete che posso fare da subito.",
+        "en": "Suggest two or three concrete things I can do right away."
+      },
+      {
+        "it": "Aiutami a vedere anche il punto di vista dell'altra persona.",
+        "en": "Help me see the other person's point of view too.",
+        "if": "(?i)\\b(ragazz\\w+|fidanzat\\w+|amic\\w+|marito|moglie|colleg\\w+|capo|madre|padre|mamma|papà|fratello|sorella|figli\\w*|genitori|miei|ex|friends?|(boy|girl)friend|husband|wife|boss|colleague|mother|father|mom|dad|brother|sister|parents?|son|daughter|partner)\\b"
+      },
+      {
+        "it": "Dimmi quando è il caso di parlarne con un professionista.",
+        "en": "Tell me when it would help to talk to a professional."
+      }
+    ],
+    "writing/prompt": [
+      {
+        "it": "Descrivi soggetto, ambiente, luce, inquadratura e stile.",
+        "en": "Describe the subject, setting, light, framing and style.",
+        "if": "(?i)\\b(immagin[ei]|foto\\w*|logo|video|disegn\\w+|illustra\\w+|midjourney|stable diffusion|sora|veo|dall-?e|flux|images?|pictures?|photo\\w*|drawings?|portrait)\\b"
+      },
+      {
+        "it": "Definisci ruolo, compito, contesto, vincoli e formato della risposta.",
+        "en": "Set out the role, task, context, constraints and answer format.",
+        "unless": "(?i)\\b(immagin[ei]|foto\\w*|logo|video|disegn\\w+|illustra\\w+|midjourney|stable diffusion|sora|veo|dall-?e|flux|images?|pictures?|photo\\w*|drawings?|portrait)\\b"
+      },
+      {
+        "it": "Dammi il prompt in un blocco unico, pronto da copiare.",
+        "en": "Give me the prompt in a single block, ready to copy."
+      },
+      {
+        "it": "Adattalo allo strumento che userò: se non l'ho detto, chiedimelo.",
+        "en": "Adapt it to the tool I will use: if I haven't said which, ask me."
+      },
+      {"it": "Aggiungi una versione più breve.", "en": "Add a shorter version."}
+    ]
+  }
+}

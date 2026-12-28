@@ -1,0 +1,169 @@
+{
+  "title": "Quale modello conviene usare?",
+  "subtitle": "Scrivi che cosa ti serve: miglioro il prompt e scelgo il modello più adatto a quel lavoro, con costo e tempi stimati.",
+  "promptLabel": "Il tuo prompt",
+  "promptPlaceholder": "Scrivi o incolla qui il tuo prompt…",
+  "advise": "Consiglia",
+  "priority": "Cosa conta di più",
+  "priorities": {
+    "economy": "Risparmio",
+    "balanced": "Bilanciato",
+    "quality": "Qualità"
+  },
+  "examples": {
+    "report": {
+      "label": "Report di ricerca",
+      "prompt": "Crea un report di ricerca"
+    },
+    "prompt": {
+      "label": "Prompt per un report",
+      "prompt": "Crea un prompt per un report di ricerca"
+    },
+    "email": {
+      "label": "Email",
+      "prompt": "Scrivi un'email al mio capo per chiedere due giorni di ferie"
+    },
+    "site": {
+      "label": "Sito web",
+      "prompt": "Crea un sito web per la mia pizzeria"
+    },
+    "fix": {
+      "label": "Errore da correggere",
+      "prompt": "Correggi l'errore nel mio codice JavaScript"
+    },
+    "logo": {
+      "label": "Logo",
+      "prompt": "Crea un logo per la mia pizzeria"
+    }
+  },
+  "bestModel": "Modello consigliato",
+  "levels": {
+    "simple": "bassa",
+    "medium": "media",
+    "hard": "alta"
+  },
+  "ability": "Abilità",
+  "tokens": "Token",
+  "tokensDetail": "{reasoning} ragionamento + {answer} risposta",
+  "tokensAnswerOnly": "solo risposta, senza ragionamento",
+  "cost": "Costo",
+  "costDetail": "{cost} ogni 1.000 richieste",
+  "free": "Gratis",
+  "freeDetail": "prezzo di listino pari a zero",
+  "time": "Tempo",
+  "timeDetail": "per la risposta completa",
+  "reasons": {
+    "capable": "{task}, difficoltà {level}. Soglia: {needed}/100 (100 = il migliore). La raggiungono {count} modelli su {total}.",
+    "capable_one": "{task}, difficoltà {level}. Solo un modello su {total} raggiunge la soglia di {needed}/100 (100 = il migliore).",
+    "below_needed": "{task}, difficoltà {level}: nessun modello considerato raggiunge i {needed} punti consigliati, questo è il più adatto tra quelli disponibili.",
+    "caution": "Qui un errore può costare caro, quindi chiedo un modello più capace del solito.",
+    "most_capable": "È il modello più capace per questo tipo di lavoro.",
+    "best_for_price": "A questo prezzo nessuno fa meglio. Il più capace, {model}, costa {times} volte tanto.",
+    "cheaper": "Il più capace, {model}, costa circa {times} volte tanto.",
+    "then_use": "Per generare il risultato con il prompt che otterrai, puoi poi usare {model}.",
+    "limited_budget": "Ci sono modelli sopra la soglia di {needed}/100, ma nessuno rientra nel costo della scelta Bilanciato."
+  },
+  "notes": {
+    "needs_web": "Per verificare le fonti, attiva la ricerca web nel modello che usi.",
+    "vague": "La richiesta è poco chiara. Aggiungi obiettivo e dettagli per un consiglio più preciso."
+  },
+  "betterPrompt": "Prompt migliorato",
+  "promptIsFine": "Va già bene così, non serve aggiungere altro.",
+  "fillIn": "Completa le parti tra parentesi quadre qui sopra, oppure direttamente nel testo.",
+  "copy": "Copia",
+  "copied": "Copiato",
+  "edit": "Modifica",
+  "compare": "Confronto",
+  "model": "Modello",
+  "forComparison": "Il più capace, per confronto",
+  "source": "Dati:",
+  "sourceDate": "{date}",
+  "staleData": "Aggiornamento non riuscito, uso l'ultima copia.",
+  "estimates": "Abilità in rapporto al modello migliore (100). Token, costi, tempi e classifica sono stime di AI Router, non di Artificial Analysis.",
+  "demoSource": "Modelli, prezzi e voti inventati, solo per provare il programma. Per quelli veri serve la chiave gratuita di Artificial Analysis.",
+  "status": {
+    "loading": "Collegamento…",
+    "starting": "Carico i dati…",
+    "ready": "{count} modelli",
+    "ready_one": "1 modello",
+    "demo": "Dati di prova",
+    "stale": "Dati non aggiornati",
+    "missingKey": "Manca la chiave",
+    "error": "Dati non disponibili",
+    "down": "Programma spento"
+  },
+  "settings": "Impostazioni",
+  "close": "Chiudi",
+  "creators": "Fornitori che puoi usare",
+  "creatorsAll": "Nessuna scelta: li considero tutti.",
+  "creatorsClear": "Considera tutti",
+  "creatorsUnavailable": "L'elenco appare quando arrivano i dati dei modelli.",
+  "language": "Lingua",
+  "setup": {
+    "title": "Collega Artificial Analysis",
+    "intro": "Abilità, prezzi e velocità dei modelli arrivano da Artificial Analysis. Serve una chiave gratuita, una volta sola:",
+    "step1": "Crea un account e genera una chiave API",
+    "step2": "Nella cartella del programma copia .env.example in .env e incolla la chiave dopo ARTIFICIAL_ANALYSIS_API_KEY=",
+    "step3": "Riavvia AI Router"
+  },
+  "failed": "Consiglio non disponibile",
+  "retry": "Riprova",
+  "errors": {
+    "empty_prompt": "Il prompt è vuoto.",
+    "prompt_too_long": "Il prompt è troppo lungo.",
+    "invalid_request": "Alcune impostazioni non sono valide.",
+    "invalid_api_key": "Artificial Analysis non accetta la chiave. Controlla ARTIFICIAL_ANALYSIS_API_KEY nel file .env e riavvia.",
+    "rate_limited": "Hai esaurito le richieste giornaliere ad Artificial Analysis. Riprova domani.",
+    "network_error": "Artificial Analysis non è raggiungibile. Controlla la connessione.",
+    "service_error": "Artificial Analysis ha un problema temporaneo. Riprova tra poco.",
+    "invalid_response": "Artificial Analysis ha risposto in un formato inatteso.",
+    "empty_catalog": "Artificial Analysis non ha restituito modelli con dati completi.",
+    "no_models_for_creators": "Nessun modello per i fornitori scelti. Modificali nelle impostazioni.",
+    "unauthorized": "Il token di accesso non è valido.",
+    "server_unreachable": "AI Router non risponde. Controlla che il programma sia avviato.",
+    "internal_error": "Errore interno del programma.",
+    "request_timeout": "Il server sta impiegando troppo tempo. Riprova tra poco."
+  },
+  "unclearTask": "Richiesta poco chiara",
+  "priorityHints": {
+    "economy": "Il più adatto spendendo il meno possibile",
+    "balanced": "Il più adatto con una spesa giusta per la richiesta",
+    "quality": "Il più capace in quel lavoro, anche se costa di più"
+  },
+  "map": {
+    "title": "Mappa dei modelli",
+    "hintTypical": "Più in alto = più capace · più a sinistra = meno caro",
+    "hintAnswer": "Costo di questa richiesta",
+    "needed": "servono {needed} punti",
+    "description": "Grafico di {count} modelli per costo e abilità. I dati del consiglio sono nella tabella di confronto.",
+    "typical": "Costi stimati da AI Router per una richiesta tipica."
+  },
+  "generalTask": "Richiesta generale",
+  "estimatesShort": "Il resto è stimato da AI Router.",
+  "abilityIn": "in {skills}",
+  "strongIn": "Forte in {skills}",
+  "fields": "Personalizza il prompt · aggiornamento automatico",
+  "fieldExample": "es. {hint}",
+  "and": " e ",
+  "votes": "Voti:",
+  "media": {
+    "best": "Modello consigliato per questo lavoro",
+    "place": "Classifica",
+    "placeValue": "{place}º su {total}",
+    "placeDetail": "nella classifica di Arena",
+    "votes": "Voti",
+    "votesDetail": "nei confronti a coppie su Arena",
+    "why": "È il modello più in alto in classifica fra i fornitori considerati per questo lavoro.",
+    "price": "Prezzo e tempi dipendono dal servizio che usi: qui non ci sono dati affidabili.",
+    "ranking": "Il migliore di ogni fornitore"
+  },
+  "copyFailed": "Copia non riuscita",
+  "shorten": "Riduci il testo o i dettagli di {count} caratteri.",
+  "access": {
+    "title": "Accesso ad AI Router",
+    "note": "Inserisci il token di accesso del server, non la chiave di Artificial Analysis. Resta in memoria solo in questa scheda.",
+    "rejected": "Token non accettato. Riprova.",
+    "label": "Token del server",
+    "submit": "Accedi"
+  }
+}

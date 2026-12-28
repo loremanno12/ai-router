@@ -1,0 +1,5 @@
+-r requirements.txt
+httpx>=0.27,<1
+pytest>=8.0,<10
+# Controlli statici di import e nomi, usati dopo ogni migrazione
+ruff>=0.6,<1

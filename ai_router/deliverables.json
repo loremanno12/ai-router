@@ -1,0 +1,4025 @@
+{
+  "texts": {
+    "role": {"it": "Agisci come {role}.", "en": "Act as {role}."},
+    "parts": {"it": "Struttura suggerita", "en": "Suggested structure"},
+    "rules": {"it": "Regole", "en": "Rules"},
+    "ask": {
+      "it": "Prima di iniziare, chiedimi in un solo messaggio {items}. Aspetta la mia risposta.",
+      "en": "Before starting, ask me for {items} in one message and wait for my reply."
+    },
+    "assume": {
+      "it": "Per i dettagli mancanti ({items}), chiarisci solo le ipotesi indispensabili, senza inventare dati.",
+      "en": "For missing details ({items}), state only essential assumptions. Do not invent facts."
+    },
+    "and": {"it": " e ", "en": " and "},
+    "prompt": {
+      "intro": {
+        "it": "Scrivi solo il prompt da incollare in un altro assistente. Non eseguire il compito. Includi:",
+        "en": "Write only the prompt to paste into another assistant. Do not perform the task. Include:"
+      },
+      "goal": {
+        "it": "Obiettivo: specifica cosa produrre e per chi.",
+        "en": "Goal: state what to produce and for whom."
+      },
+      "role": {"it": "Ruolo: {role}", "en": "Role: {role}"},
+      "blanks": {
+        "it": "Dati da compilare, tra parentesi quadre: {items}",
+        "en": "Details to fill in, in square brackets: {items}"
+      },
+      "given": {
+        "it": "Contesto: integra le informazioni fornite, senza inventare dettagli.",
+        "en": "Context: use the information provided; do not invent details."
+      },
+      "parts": {
+        "it": "Struttura del risultato: {items}",
+        "en": "Structure of the result: {items}"
+      },
+      "rules": {"it": "Regole:", "en": "Rules:"},
+      "format": {
+        "it": "Formato: specifica come presentare e verificare il risultato richiesto.",
+        "en": "Output: specify how to present and verify the requested result."
+      },
+      "generic": {
+        "it": [
+          "Ruolo: l'esperto più adatto a questo obiettivo",
+          "Obiettivo: una frase che dice che cosa ottenere e a che cosa serve",
+          "Contesto: ciò che l'assistente deve sapere, con i dati da compilare tra [parentesi quadre]",
+          "Passi: come procedere, uno per riga",
+          "Regole: che cosa evitare e che cosa fare se manca un'informazione",
+          "Formato: lunghezza e forma della risposta, con un breve esempio"
+        ],
+        "en": [
+          "Role: the expert best suited to this goal",
+          "Goal: one sentence that says what to obtain and what it is for",
+          "Context: what the assistant needs to know, with details to fill in between [square brackets]",
+          "Steps: how to proceed, one per line",
+          "Rules: what to avoid and what to do if information is missing",
+          "Format: length and form of the answer, with a short example"
+        ]
+      },
+      "image_intro": {
+        "it": "Il prompt verrà usato in un generatore di immagini. Deve descrivere, in quest'ordine:",
+        "en": "The prompt will be used in an image generator. It must describe, in this order:"
+      },
+      "image": {
+        "it": [
+          "Soggetto: chi o che cosa si vede e che cosa fa",
+          "Ambiente: luogo, momento del giorno e atmosfera",
+          "Inquadratura: distanza, angolo e punto di fuoco",
+          "Luce e colori: da dove viene la luce e due o tre colori dominanti",
+          "Stile: tecnica precisa, per esempio fotografia 35 mm o acquerello",
+          "Formato: proporzioni e che cosa non deve comparire"
+        ],
+        "en": [
+          "Subject: who or what is seen and what it is doing",
+          "Setting: place, time of day and mood",
+          "Shot: distance, angle and focus point",
+          "Light and colours: where the light comes from and two or three main colours",
+          "Style: a precise technique, for example 35 mm photography or watercolour",
+          "Format: aspect ratio and what must not appear"
+        ]
+      },
+      "video_intro": {
+        "it": "Il prompt verrà usato in un generatore di video. Deve descrivere, in quest'ordine:",
+        "en": "The prompt will be used in a video generator. It must describe, in this order:"
+      },
+      "video": {
+        "it": [
+          "Soggetto e azione: chi si vede e che cosa fa, una sola azione per ripresa",
+          "Ambiente: luogo, momento del giorno e atmosfera",
+          "Camera: inquadratura di partenza e movimento",
+          "Luce e stile: tecnica precisa e colori dominanti",
+          "Suoni: rumori, musica o battute esatte",
+          "Durata e formato: secondi, proporzioni e che cosa non deve comparire"
+        ],
+        "en": [
+          "Subject and action: who is seen and what they do, one action per shot",
+          "Setting: place, time of day and mood",
+          "Camera: opening shot and movement",
+          "Light and style: a precise technique and the main colours",
+          "Sound: noises, music or exact lines",
+          "Length and format: seconds, aspect ratio and what must not appear"
+        ]
+      },
+      "style": {"it": "Come scriverlo", "en": "How to write it"},
+      "text_style": {
+        "it": [
+          "Usa istruzioni concrete e verificabili. Mantieni i dati e i vincoli indicati sopra.",
+          "Restituisci un testo autonomo, pronto da copiare, senza premesse né commenti."
+        ],
+        "en": [
+          "Use specific, verifiable instructions. Keep the details and constraints given above.",
+          "Return a standalone, ready-to-copy prompt without introductions or comments."
+        ]
+      },
+      "media_style": {
+        "it": [
+          "Rispetta i dettagli indicati e descrivi solo ciò che si può vedere o sentire.",
+          "Restituisci solo il prompt pronto da copiare. Non generare il contenuto."
+        ],
+        "en": [
+          "Keep the details given and describe only what can be seen or heard.",
+          "Return just the ready-to-copy prompt. Do not generate the content."
+        ]
+      }
+    },
+    "outline": {
+      "it": "Fornisci solo la scaletta: titoli in ordine logico e una frase sul contenuto di ogni sezione. Non sviluppare il testo completo.",
+      "en": "Return just the outline: ordered headings and a sentence on what each section covers. Do not write the full text."
+    },
+    "no_web": {
+      "it": "Rispetta i limiti indicati sulle fonti. Distingui i dati documentati dalle ipotesi e segnala cosa non puoi verificare.",
+      "en": "Follow the requested source limits. Separate documented facts from assumptions and flag what you cannot verify."
+    }
+  },
+  "fields": {
+    "topic": {
+      "label": {"it": "Argomento", "en": "Topic"},
+      "hint": {"it": "l'energia solare in Italia", "en": "solar energy in Italy"},
+      "ask": {"it": "l'argomento", "en": "the topic"},
+      "known": "(?i)\\b(?:su|sul|sullo|sulla|sui|sugli|sulle|riguard\\w+|relativ\\w+|intitolat\\w+|about|on|regarding|covering|titled)\\s+\\w|\\bsull['’]\\w|^\\s*(?:di|del|dello|della|dei|degli|delle|of)\\s+\\w|^\\s*(?:d|dell)['’]\\w|^\\s*[:\\\"“«]\\s*\\w|\\b(?:che|in cui|dove|where|that|which)\\s+\\w+\\s+\\w+|\\b(?:testo|materiale|file|documento|pdf|text|document) (?:allegato|fornito|seguente|attached|provided|below)\\b",
+      "look_after_name": true
+    },
+    "plot": {
+      "label": {"it": "Idea", "en": "Idea"},
+      "hint": {
+        "it": "un faro che si spegne ogni volta che qualcuno mente",
+        "en": "a lighthouse that goes dark when someone lies"
+      },
+      "ask": {"it": "l'idea di partenza", "en": "the starting idea"},
+      "known": "(?i)\\b(?:su|sul|sullo|sulla|sui|sugli|sulle|riguard\\w+|relativ\\w+|circa|intitolat\\w+|about|on|regarding|covering|titled)\\s+\\w|\\bsull['’]\\w|^\\s*(?:di|del|dello|della|dei|degli|delle|of)\\s+\\w|^\\s*(?:d|dell)['’]\\w|^\\s*[:\\\"“«]\\s*\\w|\\b(?:che|in cui|dove|where|that|which)\\s+\\w+\\s+\\w+",
+      "look_after_name": true
+    },
+    "business": {
+      "label": {"it": "Attività", "en": "Business"},
+      "hint": {
+        "it": "pizzeria da asporto a Torino, 4 dipendenti",
+        "en": "takeaway pizzeria in Turin, 4 employees"
+      },
+      "ask": {"it": "di quale attività si tratta", "en": "what business it is"},
+      "known": "(?i)\\b(?:per|for|di|del|dello|della|dei|degli|delle|of)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}|\\b(?:dell|d|all)['’]\\w{3,}",
+      "look_after_name": true
+    },
+    "market": {
+      "label": {"it": "Settore o prodotto", "en": "Market or product"},
+      "hint": {"it": "birra artigianale", "en": "craft beer"},
+      "ask": {"it": "il settore o il prodotto", "en": "the market or product"},
+      "known": "(?i)\\b(?:per|for|di|del|dello|della|dei|degli|delle|of)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}|\\b(?:dell|d|all)['’]\\w{3,}|\\b(?:su|sul|sullo|sulla|sui|sugli|sulle|riguard\\w+|relativ\\w+|circa|intitolat\\w+|about|on|regarding|covering|titled)\\s+\\w|\\bsull['’]\\w|^\\s*(?:di|del|dello|della|dei|degli|delle|of)\\s+\\w|^\\s*(?:d|dell)['’]\\w|^\\s*[:\\\"“«]\\s*\\w|\\b(?:che|in cui|dove|where|that|which)\\s+\\w+\\s+\\w+",
+      "look_after_name": true
+    },
+    "product": {
+      "label": {"it": "Prodotto o servizio", "en": "Product or service"},
+      "hint": {
+        "it": "borraccia termica da 500 ml, acciaio, 24 €",
+        "en": "500 ml steel thermal bottle, 24 €"
+      },
+      "ask": {
+        "it": "il prodotto con le sue caratteristiche",
+        "en": "the product and its features"
+      },
+      "known": "(?i)\\b(?:per|for|di|del|dello|della|dei|degli|delle|of)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}|\\b(?:dell|d|all)['’]\\w{3,}",
+      "look_after_name": true
+    },
+    "audience": {
+      "label": {"it": "Destinatari", "en": "Audience"},
+      "hint": {
+        "it": "colleghi, clienti, studenti",
+        "en": "colleagues, customers, students"
+      },
+      "ask": {"it": "i destinatari", "en": "the audience"},
+      "known": "(?i)\\b(?:pubblico|destinatari\\w*|lettor[ei]|target|audience|readers?|(?:per|for)\\s+(?:\\w+\\s+){0,2}?(?:bambin\\w+|ragazz\\w+|student\\w*|client\\w*|collegh\\w+|dirigent\\w+|investitor\\w+|principiant\\w+|espert\\w+|capo|prof\\w*|docent\\w+|insegnant\\w+|genitor\\w+|class[ei]|aziend\\w+|scuola|universit\\w+|anzian\\w+|adolescent\\w+|turist\\w+|famigli\\w+|donn\\w+|uomin\\w+|giovan\\w+|medic\\w+|tecnic\\w+|kids|children|customers?|colleagues|managers?|investors?|beginners|experts?|boss|teachers?|parents|class|company|school|university|seniors|teen\\w*|tourists?|famil\\w+|women|men|doctors?))\\b"
+    },
+    "recipient": {
+      "label": {"it": "Destinatario", "en": "Recipient"},
+      "hint": {"it": "il mio responsabile", "en": "my manager"},
+      "ask": {"it": "a chi è rivolto", "en": "who it is for"},
+      "known": "(?i)\\b(?:al|allo|alla|ai|agli|alle|a|to)\\s+\\w{2,}|\\ball['’]\\w|\\b(?:per|for)\\s+(?!\\w+(?:are|ere|ire|urre|orre|ar\\w{2,3}|er\\w{2,3}|ir\\w{2,3})\\b)(?!asking|thanking)\\w{2,}",
+      "look_after_name": true
+    },
+    "request": {
+      "label": {
+        "it": "Che cosa vuoi dire o ottenere",
+        "en": "What you want to say or get"
+      },
+      "hint": {
+        "it": "due giorni di ferie, 12 e 13 marzo",
+        "en": "two days off, 12 and 13 March"
+      },
+      "ask": {"it": "che cosa voglio dire o ottenere", "en": "what I want to say or get"},
+      "known": "(?i)\\b(?:per|di)\\s+\\w+(?:are|ere|ire|urre|orre|ar\\w{2,3}|er\\w{2,3}|ir\\w{2,3})\\b|\\b(?:in cui|che|dove|chiedendo|sul|sulla|riguardo|perché|saying|asking|thanking|about|regarding|because)\\b|\\bto\\s+(?:ask|request|say|thank|inform|invite|complain|apologi[sz]e|confirm|cancel|tell|decline|accept|remind|congratulate)\\b|\\bdi (?:auguri|scuse|ringraziament\\w+|condoglianze|dimissioni|benvenuto|sollecito|conferma)\\b",
+      "look_after_name": true
+    },
+    "extra": {
+      "label": {"it": "Dettagli da inserire", "en": "Details to include"},
+      "hint": {
+        "it": "dal 12 al 16 marzo, mi sostituisce Luca",
+        "en": "from 12 to 16 March, Luca covers for me"
+      },
+      "ask": {
+        "it": "nomi, date e dettagli da inserire",
+        "en": "the names, dates and details to include"
+      },
+      "known": "(?i)\\d.*\\d",
+      "is_long": true
+    },
+    "facts": {
+      "label": {"it": "Fatti e date", "en": "Facts and dates"},
+      "hint": {
+        "it": "contratto n. 123 del 4 maggio, guasto dal 10 giugno",
+        "en": "contract no. 123 of 4 May, faulty since 10 June"
+      },
+      "ask": {"it": "i fatti con le date", "en": "the facts with their dates"},
+      "known": "(?i)\\d"
+    },
+    "length": {
+      "label": {"it": "Lunghezza", "en": "Length"},
+      "hint": {"it": "3 pagine", "en": "3 pages"},
+      "ask": {"it": "la lunghezza", "en": "the length"},
+      "known": "(?i)\\b(?:brev[ei]|brevissim\\w+|cort\\w|concis\\w+|sintetic\\w+|dettagliat\\w+|approfondit\\w+|lung[oa]|short|brief|concise|detailed|in[- ]depth|long)\\b|\\d+\\s*(?:parol\\w+|caratter\\w+|rig\\w+|fras\\w+|paragraf\\w+|pagin\\w+|cartell\\w+|words?|characters?|lines?|sentences?|paragraphs?|pages?)"
+    },
+    "tone": {
+      "label": {"it": "Tono", "en": "Tone"},
+      "hint": {"it": "cordiale, formale, ironico", "en": "warm, formal, witty"},
+      "ask": {"it": "il tono", "en": "the tone"},
+      "known": "(?i)\\b(?:ton[oi]|tone|formal[ei]?|informal[ei]?|cordial[ei]?|amichevol\\w+|professional[ei]?|scherzos\\w+|ironic\\w+|gentil[ei]|divertent[ei]|serio|friendly|polite|casual|funny|serious|warm)\\b"
+    },
+    "scope": {
+      "label": {"it": "Periodo e Paese", "en": "Period and country"},
+      "hint": {"it": "Italia, 2020-2026", "en": "Italy, 2020-2026"},
+      "ask": {"it": "il periodo e l’area geografica", "en": "the time frame and region"},
+      "known": "(?i)\\b(?:itali\\w+|europ\\w+|mond\\w+|german\\w+|franc\\w+|spagn\\w+|inghilterra|regno unito|stati uniti|americ\\w+|cin[ae]|giappone|svizzer\\w+|roma|milano|torino|napoli|lombardia|sicilia|italy|europe|world\\w*|uk|usa|us|france|spain|japan|china|(?:19|20)\\d\\d|secolo|century|ultim\\w+ (?:\\d+ )?(?:ann\\w+|mes\\w+)|(?:last|past) (?:\\d+ )?(?:years?|months?))\\b"
+    },
+    "country": {
+      "label": {"it": "Paese", "en": "Country"},
+      "hint": {"it": "Italia", "en": "Italy"},
+      "ask": {"it": "il Paese", "en": "the country"},
+      "known": "(?i)\\b(?:itali\\w+|europ\\w+|mond\\w+|german\\w+|franc\\w+|spagn\\w+|inghilterra|regno unito|stati uniti|americ\\w+|cin[ae]|giappone|svizzer\\w+|roma|milano|torino|napoli|lombardia|sicilia|italy|europe|world\\w*|uk|usa|us|france|spain|japan|china)\\b"
+    },
+    "goal": {
+      "label": {"it": "Obiettivo", "en": "Goal"},
+      "hint": {
+        "it": "che cosa deve succedere grazie a questo lavoro",
+        "en": "what should happen thanks to this work"
+      },
+      "ask": {"it": "l'obiettivo", "en": "the goal"},
+      "known": "(?i)\\b(?:obiettiv\\w+|scopo|goal|aim|(?:per|to|for)\\s+(?:\\w+(?:are|ere|ire|urre|orre|ar\\w{2,3}|er\\w{2,3}|ir\\w{2,3})\\b|\\w+ing|get|find|sell|attract|convince|increase|reach))"
+    },
+    "budget": {
+      "label": {"it": "Budget", "en": "Budget"},
+      "hint": {"it": "1.000 €", "en": "1,000 €"},
+      "ask": {"it": "il budget", "en": "the budget"},
+      "known": "(?i)\\b(?:budget|euro|dollar\\w*|low[- ]cost|economic[oai]|cheap)\\b|[€$£]"
+    },
+    "deadline": {
+      "label": {"it": "Scadenza", "en": "Deadline"},
+      "hint": {"it": "20 giugno", "en": "20 June"},
+      "ask": {"it": "la scadenza", "en": "the deadline"},
+      "known": "(?i)\\b(?:entro|scadenz\\w+|deadline|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|january|february|march|april|june|july|august|september|october|november|december|primavera|estate|autunno|inverno|spring|summer|autumn|winter|natale|pasqua|christmas|easter)\\b|\\d+\\s*(?:giorn\\w+|settiman\\w+|mes\\w+|days?|weeks?|months?)"
+    },
+    "position": {
+      "label": {"it": "Posizione", "en": "Job"},
+      "hint": {
+        "it": "receptionist in un hotel a Rimini",
+        "en": "receptionist in a hotel in Rimini"
+      },
+      "ask": {"it": "la posizione a cui mi candido", "en": "the job I am applying for"},
+      "known": "(?i)\\b(?:per|come|da|for|as)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}",
+      "look_after_name": true
+    },
+    "experience": {
+      "label": {"it": "Le tue esperienze", "en": "Your experience"},
+      "hint": {
+        "it": "due stagioni in reception, diploma alberghiero, inglese B2",
+        "en": "two seasons at a front desk, hospitality diploma, B2 English"
+      },
+      "ask": {"it": "le mie esperienze", "en": "my experience"},
+      "known": "(?i)\\b(?:esperienz\\w+|lavorat\\w+|ann[oi] (?:di|come)|laurea\\w*|diplom\\w+|experience|worked|years (?:of|as)|degree)\\b",
+      "is_long": true
+    },
+    "platform": {
+      "label": {"it": "Dove verrà pubblicato", "en": "Where it will be published"},
+      "hint": {"it": "Instagram", "en": "Instagram"},
+      "ask": {"it": "dove verrà pubblicato", "en": "where it will be published"},
+      "known": "(?i)\\b(?:instagram|facebook|linkedin|tiktok|twitter|threads|youtube|pinterest|amazon|ebay|etsy|vinted|subito|sito|blog|volantino|website|flyer|x)\\b"
+    },
+    "occasion": {
+      "label": {"it": "Occasione", "en": "Occasion"},
+      "hint": {"it": "matrimonio di mia sorella", "en": "my sister's wedding"},
+      "ask": {"it": "l'occasione", "en": "the occasion"},
+      "known": "(?i)\\b(?:per|di|del|della|for|at)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}|\\bdell['’]\\w",
+      "look_after_name": true
+    },
+    "duration": {
+      "label": {"it": "Durata", "en": "Duration"},
+      "hint": {"it": "5 minuti", "en": "5 minutes"},
+      "ask": {"it": "la durata", "en": "the duration"},
+      "known": "(?i)\\d+\\s*(?:minut\\w+|min|or[ae]|second\\w+|hours?|seconds?|slides?|diapositiv\\w+)\\b|\\b(?:brev[ei]|short)\\b"
+    },
+    "parties": {
+      "label": {"it": "Chi firma", "en": "Who signs"},
+      "hint": {"it": "proprietario e inquilino", "en": "landlord and tenant"},
+      "ask": {"it": "le parti che firmano", "en": "the parties who sign"},
+      "known": "(?i)\\b(?:tra|fra|between|proprietari\\w+|inquilin\\w+|locator\\w+|conduttor\\w+|committent\\w+|fornitor\\w+|datore|dipendent\\w+|landlord|tenant|contractor|employe\\w+|freelance)\\b"
+    },
+    "contract_subject": {
+      "label": {"it": "Oggetto", "en": "Subject"},
+      "hint": {"it": "affitto di un bilocale", "en": "rent of a two-room flat"},
+      "ask": {
+        "it": "l'oggetto del contratto",
+        "en": "the subject of the contract"
+      },
+      "known": "(?i)\\b(?:per|for|di|del|dello|della|dei|degli|delle|of)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}|\\b(?:dell|d|all)['’]\\w{3,}|\\b(?:affitto|locazione|riservatezza|prestazione|noleggio|assunzione|di lavoro|collaborazione|rent\\w*|lease|non-disclosure|employment)\\b",
+      "look_after_name": false
+    },
+    "terms": {
+      "label": {"it": "Condizioni principali", "en": "Main terms"},
+      "hint": {
+        "it": "12 mesi, 600 € al mese, caparra di due mesi",
+        "en": "12 months, 600 € a month, two months' deposit"
+      },
+      "ask": {"it": "durata, importi e scadenze", "en": "duration, amounts and dates"},
+      "known": "(?i)\\d"
+    },
+    "sections": {
+      "label": {"it": "Sezioni", "en": "Sections"},
+      "hint": {
+        "it": "menù, foto, contatti, prenotazioni",
+        "en": "menu, photos, contacts, bookings"
+      },
+      "ask": {"it": "le sezioni", "en": "the sections"},
+      "known": "(?i)\\b(?:sezion\\w+|sections?|con (?:il |un |una |la )?(?:menu|menù|form|modulo|galleria|blog|carrello|prenotazion\\w+)|with (?:a |an )?(?:menu|form|gallery|blog|cart|booking))\\b"
+    },
+    "style": {
+      "label": {"it": "Stile", "en": "Style"},
+      "hint": {
+        "it": "minimale, scuro, con foto grandi",
+        "en": "minimal, dark, with large photos"
+      },
+      "ask": {"it": "lo stile", "en": "the style"},
+      "known": "(?i)\\b(?:stil\\w+|minimal\\w*|modern\\w*|elegant\\w*|scur\\w+|colorat\\w+|vintage|retr[òo]|giocos\\w+|classic\\w*|style|dark|playful|realistic\\w*|fotorealistic\\w*|acquerello|watercolou?r|flat|anime|cartoon)\\b"
+    },
+    "art_style": {
+      "label": {"it": "Stile", "en": "Style"},
+      "hint": {
+        "it": "minimalista, vintage, disegnato a mano",
+        "en": "minimalist, vintage, hand-drawn"
+      },
+      "ask": {"it": "lo stile", "en": "the style"},
+      "known": "(?i)\\b(?:stil\\w+|minimal\\w*|modern\\w*|elegant\\w*|vintage|retr[òo]|giocos\\w+|classic\\w*|style|playful|realistic\\w*|fotorealistic\\w*|acquerello|watercolou?r|flat|anime|cartoon|a mano|hand[- ]drawn)\\b"
+    },
+    "verse_style": {
+      "label": {"it": "Stile o autore", "en": "Style or author"},
+      "hint": {"it": "versi liberi, alla Montale", "en": "free verse, like Frost"},
+      "ask": {"it": "lo stile", "en": "the style"},
+      "known": "(?i)\\b(?:stil\\w+|rim[ae]|versi|sonett\\w+|haiku|rap|trap|rock|pop|style|rhym\\w+|free verse|sonnet)\\b|\\balla? [A-Z]"
+    },
+    "technology": {
+      "label": {"it": "Tecnologie", "en": "Technology"},
+      "hint": {
+        "it": "HTML e CSS, WordPress, Python",
+        "en": "HTML and CSS, WordPress, Python"
+      },
+      "ask": {"it": "le tecnologie da usare", "en": "the technology to use"},
+      "known": "(?i)(?<!\\w)(?:python|javascript|typescript|java|kotlin|swift|rust|golang|php|ruby|c#|c\\+\\+|sql|html|css|bash|powershell|react|vue|angular|node|django|flask|laravel|flutter|unity|godot|wordpress|shopify|wix|webflow|excel|vba|arduino|next\\.?js|tailwind|bootstrap|supabase|firebase|mysql|postgres\\w*|sqlite|mongodb|streamlit|tkinter|google sheets)(?!\\w)"
+    },
+    "features": {
+      "label": {"it": "Che cosa deve fare", "en": "What it must do"},
+      "hint": {
+        "it": "prenotare un tavolo e ricevere un promemoria",
+        "en": "book a table and get a reminder"
+      },
+      "ask": {"it": "che cosa deve fare", "en": "what it must do"},
+      "known": "(?i)\\b(?:per|che|con|to|that|for|with)\\s+\\w+\\s+\\w",
+      "look_after_name": true
+    },
+    "runs_on": {
+      "label": {"it": "Dove si usa", "en": "Where it runs"},
+      "hint": {"it": "browser, Android, Windows", "en": "browser, Android, Windows"},
+      "ask": {"it": "su quali dispositivi si usa", "en": "which devices it runs on"},
+      "known": "(?i)\\b(?:android|ios|iphone|windows|mac|linux|web|browser|telegram|discord|desktop|mobile|telefono|chrome)\\b"
+    },
+    "sample": {
+      "label": {"it": "Esempio di dati", "en": "Sample data"},
+      "hint": {
+        "it": "qualche riga di ciò che entra e di ciò che vuoi ottenere",
+        "en": "a few lines of the input and of the result you want"
+      },
+      "ask": {"it": "un esempio di dati", "en": "a sample of the data"},
+      "known": "(?i)\\n.*\\n",
+      "is_long": true
+    },
+    "genre": {
+      "label": {"it": "Genere", "en": "Genre"},
+      "hint": {"it": "giallo, fantasy, comico", "en": "mystery, fantasy, comedy"},
+      "ask": {"it": "il genere", "en": "the genre"},
+      "known": "(?i)\\b(?:giall\\w+|fantasy|fantascien\\w+|horror|comic\\w+|romantic\\w+|thriller|avventur\\w+|storic\\w+|noir|sci-?fi|mystery|romance|funny|adventure|historical|fiab\\w+|favol\\w+|spaventos\\w+|scary)\\b"
+    },
+    "level": {
+      "label": {"it": "Classe o livello", "en": "Class or level"},
+      "hint": {"it": "seconda media", "en": "8th grade"},
+      "ask": {"it": "la classe o il livello", "en": "the class or level"},
+      "known": "(?i)\\b(?:class[ei]|elementar\\w+|primaria|medi[ae]|liceo|superior[ei]|universit\\w+|principiant\\w+|avanzat\\w+|livell\\w+|[abc][12]|ann[oi]|bambin\\w+|grade|beginners?|advanced|intermediate|level|school|years?|college|kids|children)\\b"
+    },
+    "fitness_level": {
+      "label": {"it": "Livello di allenamento", "en": "Fitness level"},
+      "hint": {"it": "principiante, oppure mi alleno da un anno", "en": "beginner, or training for a year"},
+      "ask": {"it": "il livello di allenamento", "en": "your fitness level"},
+      "known": "(?i)\\b(?:principiant\\w+|intermedi[oa]|avanzat[oi]|espert[oi]|sedentari[oa]|allenat[oi]|mi alleno|non mi alleno|livell\\w+|beginners?|intermediate|advanced|experienced|sedentary|untrained|fitness level)\\b"
+    },
+    "destination": {
+      "label": {"it": "Destinazione", "en": "Destination"},
+      "hint": {"it": "Lisbona e dintorni", "en": "Lisbon and surroundings"},
+      "ask": {"it": "la destinazione", "en": "the destination"},
+      "known": "(?i)\\b(?:a|ad|in|per|nel|nella|nelle|negli|to|for)\\s+(?!(?:\\d|un\\b|una\\b|due\\b|tre\\b|quattro\\b|cinque\\b|sei\\b|sette\\b|dieci\\b|a\\b|an\\b|two\\b|three\\b|four\\b|five\\b|week|famiglia\\b|coppia\\b))\\w{3,}",
+      "look_after_name": true
+    },
+    "dates": {
+      "label": {"it": "Date e durata", "en": "Dates and length"},
+      "hint": {"it": "5 giorni a maggio", "en": "5 days in May"},
+      "ask": {"it": "le date e la durata", "en": "the dates and length"},
+      "known": "(?i)\\b(?:\\w+\\s+(?:giorn[oi]|nott[ei]|settiman[ae]|days?|nights?|weeks?)|weekend|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|january|february|march|april|june|july|august|september|october|november|december|primavera|estate|autunno|inverno|spring|summer|autumn|winter|natale|pasqua|christmas|easter)\\b"
+    },
+    "travellers": {
+      "label": {"it": "Chi parte", "en": "Who travels"},
+      "hint": {
+        "it": "coppia, famiglia con due bambini",
+        "en": "couple, family with two children"
+      },
+      "ask": {"it": "chi parte", "en": "who travels"},
+      "known": "(?i)\\b(?:coppia|famigli\\w+|bambin\\w+|amic\\w+|da sol[oa]|couple|family|kids|friends|solo|alone)\\b"
+    },
+    "interests": {
+      "label": {"it": "Interessi", "en": "Interests"},
+      "hint": {"it": "arte, cibo, natura", "en": "art, food, nature"},
+      "ask": {"it": "gli interessi", "en": "the interests"},
+      "known": "(?i)\\b(?:arte|muse\\w+|cibo|natura|mare|trekking|shopping|storia|food|nature|beach|hiking|history|art)\\b"
+    },
+    "training_goal": {
+      "label": {"it": "Obiettivo", "en": "Goal"},
+      "hint": {
+        "it": "correre 10 km, rinforzare la schiena",
+        "en": "run 10 km, strengthen my back"
+      },
+      "ask": {"it": "l'obiettivo", "en": "the goal"},
+      "known": "(?i)\\b(?:per|for|to)\\s+\\w{3,}",
+      "look_after_name": true
+    },
+    "weekly_time": {
+      "label": {"it": "Giorni a settimana", "en": "Days a week"},
+      "hint": {"it": "3 da 45 minuti", "en": "3 of 45 minutes"},
+      "ask": {"it": "quanti giorni a settimana", "en": "how many days a week"},
+      "known": "(?i)\\d+\\s*(?:volt\\w+|giorn\\w+|or[ae]|days?|times|hours?)\\b"
+    },
+    "equipment": {
+      "label": {"it": "Attrezzatura", "en": "Equipment"},
+      "hint": {
+        "it": "manubri da 8 kg, niente palestra",
+        "en": "8 kg dumbbells, no gym"
+      },
+      "ask": {"it": "l'attrezzatura che ho", "en": "the equipment I have"},
+      "known": "(?i)\\b(?:casa|palestra|manubri|attrezz\\w+|corpo libero|home|gym|dumbbells|bodyweight|equipment)\\b"
+    },
+    "health": {
+      "label": {"it": "Salute", "en": "Health"},
+      "hint": {
+        "it": "nessun problema, oppure mal di schiena",
+        "en": "no problems, or back pain"
+      },
+      "ask": {"it": "eventuali problemi di salute", "en": "any health problems"},
+      "known": "(?i)\\b(?:mal di|dolor\\w+|ernia|pressione|infortun\\w+|diabet\\w+|gravidanza|pain|injur\\w+|pregnan\\w+|diabet\\w+)\\b"
+    },
+    "people": {
+      "label": {"it": "Per quante persone", "en": "How many people"},
+      "hint": {"it": "2 adulti e un bambino", "en": "2 adults and a child"},
+      "ask": {"it": "per quante persone", "en": "how many people"},
+      "known": "(?i)\\d+\\s*(?:person\\w+|adult\\w+|porzion\\w+|people|servings)\\b|\\b(?:per|for) (?:due|tre|quattro|sei|two|three|four|six)\\b|\\bfamil\\w+|\\bfamigli\\w+"
+    },
+    "allergies": {
+      "label": {"it": "Allergie e gusti", "en": "Allergies and tastes"},
+      "hint": {"it": "senza lattosio, niente pesce", "en": "no lactose, no fish"},
+      "ask": {"it": "allergie e cibi da evitare", "en": "allergies and foods to avoid"},
+      "known": "(?i)\\b(?:senza|vegan\\w*|vegetarian\\w+|allerg\\w+|intolleran\\w+|celiac\\w+|glutine|without|gluten|dairy)\\b"
+    },
+    "study_time": {
+      "label": {"it": "Tempo disponibile", "en": "Time available"},
+      "hint": {"it": "2 ore al giorno", "en": "2 hours a day"},
+      "ask": {"it": "il tempo a disposizione", "en": "the time I have"},
+      "known": "(?i)\\d+\\s*(?:or[ae]|hours?)\\b|\\b(?:al giorno|a day)\\b"
+    },
+    "subject": {
+      "label": {"it": "Materia o esame", "en": "Subject or exam"},
+      "hint": {"it": "Analisi 1", "en": "Calculus 1"},
+      "ask": {"it": "la materia o l'esame", "en": "the subject or exam"},
+      "known": "(?i)\\b(?:per|for|di|del|dello|della|dei|degli|delle|of)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}|\\b(?:dell|d|all)['’]\\w{3,}|\\b(?:su|sul|sullo|sulla|sui|sugli|sulle|riguard\\w+|relativ\\w+|circa|intitolat\\w+|about|on|regarding|covering|titled)\\s+\\w|\\bsull['’]\\w|^\\s*(?:di|del|dello|della|dei|degli|delle|of)\\s+\\w|^\\s*(?:d|dell)['’]\\w|^\\s*[:\\\"“«]\\s*\\w|\\b(?:che|in cui|dove|where|that|which)\\s+\\w+\\s+\\w+",
+      "look_after_name": true
+    },
+    "dish": {
+      "label": {"it": "Piatto", "en": "Dish"},
+      "hint": {"it": "lasagne vegetariane", "en": "vegetarian lasagne"},
+      "ask": {"it": "il piatto", "en": "the dish"},
+      "known": "(?i)\\w{3,}",
+      "look_after_name": true
+    },
+    "columns": {
+      "label": {"it": "Colonne", "en": "Columns"},
+      "hint": {"it": "nome, prezzo, voto", "en": "name, price, rating"},
+      "ask": {"it": "le colonne", "en": "the columns"},
+      "known": "(?i)\\b(?:colonn\\w+|columns?)\\b"
+    },
+    "data": {
+      "label": {"it": "Dati", "en": "Data"},
+      "hint": {
+        "it": "incollali qui, oppure allega il file nella chat",
+        "en": "paste them here, or attach the file in the chat"
+      },
+      "ask": {"it": "i dati", "en": "the data"},
+      "known": "(?i)\\d+[^\\n]*\\n[^\\n]*\\d+",
+      "is_long": true
+    },
+    "tool": {
+      "label": {"it": "Strumento", "en": "Tool"},
+      "hint": {"it": "Excel, Canva, Python", "en": "Excel, Canva, Python"},
+      "ask": {"it": "lo strumento da usare", "en": "the tool to use"},
+      "known": "(?i)\\b(?:excel|python|canva|power ?bi|tableau|sheets|mermaid|matplotlib|google|word|notion)\\b"
+    },
+    "job": {
+      "label": {"it": "Cliente e lavoro", "en": "Client and job"},
+      "hint": {
+        "it": "tinteggiatura di 80 m² per il condominio Rossi",
+        "en": "painting 80 m² for the Rossi building"
+      },
+      "ask": {"it": "il cliente e il lavoro", "en": "the client and the job"},
+      "known": "(?i)\\b(?:per|for|di|del|dello|della|dei|degli|delle|of)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}|\\b(?:dell|d|all)['’]\\w{3,}",
+      "look_after_name": true
+    },
+    "prices": {
+      "label": {"it": "Prezzi", "en": "Prices"},
+      "hint": {
+        "it": "12 € al m², materiali esclusi",
+        "en": "12 € per m², materials excluded"
+      },
+      "ask": {"it": "i prezzi", "en": "the prices"},
+      "known": "(?i)[€$£]|\\b(?:euro|dollars?)\\b"
+    },
+    "notes": {
+      "label": {"it": "Appunti", "en": "Notes"},
+      "hint": {"it": "incolla qui gli appunti", "en": "paste your notes here"},
+      "ask": {"it": "gli appunti", "en": "my notes"},
+      "known": "(?i)\\n.*\\n",
+      "is_long": true
+    },
+    "opinion": {
+      "label": {"it": "La tua opinione", "en": "Your opinion"},
+      "hint": {"it": "cibo ottimo, servizio lento", "en": "great food, slow service"},
+      "ask": {"it": "la mia opinione", "en": "my opinion"},
+      "known": "(?i)\\b(?:buon\\w+|ottim\\w+|pessim\\w+|positiv\\w+|negativ\\w+|bell\\w+|brutt\\w+|good|bad|great|terrible|positive|negative|\\d stelle|\\d stars?)\\b"
+    },
+    "person": {
+      "label": {"it": "Di chi si parla", "en": "Who it is about"},
+      "hint": {
+        "it": "Anna, illustratrice, dieci anni di esperienza",
+        "en": "Anna, illustrator, ten years of experience"
+      },
+      "ask": {"it": "di chi si parla", "en": "who it is about"},
+      "known": "(?i)\\b(?:per|for|di|del|dello|della|dei|degli|delle|of)\\s+(?:(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|nostr[oaie]|the|my|our|an?)\\s+|l['’]|un['’]){0,4}\\w{3,}|\\b(?:dell|d|all)['’]\\w{3,}",
+      "look_after_name": true
+    },
+    "degree": {
+      "label": {"it": "Corso di studi", "en": "Course"},
+      "hint": {"it": "triennale in Economia", "en": "bachelor's in Economics"},
+      "ask": {"it": "il corso di studi", "en": "the course"},
+      "known": "(?i)\\b(?:triennal\\w+|magistral\\w+|master\\w*|dottorat\\w+|laurea|liceo|matur\\w+|bachelor\\w*|phd|high school|terza media)\\b"
+    },
+    "team": {
+      "label": {"it": "Persone e risorse", "en": "People and resources"},
+      "hint": {"it": "3 persone part-time", "en": "3 people part-time"},
+      "ask": {"it": "le persone e le risorse", "en": "the people and resources"},
+      "known": "(?i)\\d+\\s*(?:person\\w+|dipendent\\w+|collabor\\w+|volontar\\w+|people|employees|volunteers)\\b|\\bteam\\b|\\bsquadra\\b"
+    },
+    "use": {
+      "label": {"it": "A che cosa serve", "en": "What it is for"},
+      "hint": {
+        "it": "rispondere alle recensioni dei clienti",
+        "en": "replying to customer reviews"
+      },
+      "ask": {"it": "a che cosa serve", "en": "what it is for"},
+      "known": "(?i)\\b(?:per|che|di|for|to|that|about)\\s+\\w{3,}",
+      "look_after_name": true
+    },
+    "scene": {
+      "label": {"it": "Soggetto", "en": "Subject"},
+      "hint": {"it": "un gatto su un tetto al tramonto", "en": "a cat on a roof at sunset"},
+      "ask": {"it": "il soggetto", "en": "the subject"},
+      "known": "(?i)\\w{3,}",
+      "look_after_name": true
+    },
+    "shot": {
+      "label": {"it": "Inquadratura e luce", "en": "Shot and light"},
+      "hint": {
+        "it": "primo piano, luce calda della sera",
+        "en": "close-up, warm evening light"
+      },
+      "ask": {"it": "l'inquadratura e la luce", "en": "the shot and the light"},
+      "known": "(?i)\\b(?:primo piano|dall['’]alto|panoram\\w+|luce|tramonto|alba|notte|close-?up|wide|from above|light\\w*|sunset|sunrise|night)\\b"
+    },
+    "colours": {
+      "label": {"it": "Colori", "en": "Colours"},
+      "hint": {"it": "rosso e crema", "en": "red and cream"},
+      "ask": {"it": "i colori", "en": "the colours"},
+      "known": "(?i)\\b(?:color\\w+|colou?rs?|ross\\w|blu|azzurr\\w|verd[ei]|giall\\w|ner[oi]|bianc\\w+|rosa|viola|arancion\\w|dorat\\w|oro|bianco e nero|red|blue|green|yellow|black|white|pink|purple|orange|gold)\\b"
+    },
+    "format": {
+      "label": {"it": "Formato", "en": "Format"},
+      "hint": {"it": "quadrato, verticale, 16:9", "en": "square, portrait, 16:9"},
+      "ask": {"it": "il formato", "en": "the format"},
+      "known": "(?i)\\b(?:quadrat\\w+|orizzontal\\w+|vertical\\w*|square|landscape|portrait|a[345]|banner)\\b|\\d+\\s*[:x×]\\s*\\d+"
+    },
+    "environment": {
+      "label": {"it": "Versioni e ambiente", "en": "Versions and environment"},
+      "hint": {"it": "Python 3.12 su Windows 11", "en": "Python 3.12 on Windows 11"},
+      "ask": {"it": "versioni e ambiente", "en": "versions and environment"},
+      "known": "(?i)\\d+\\.\\d+|\\b(?:windows|linux|macos|ubuntu|android|ios|chrome|firefox|safari|docker)\\b"
+    },
+    "expected": {
+      "label": {"it": "Che cosa dovrebbe succedere", "en": "What should happen"},
+      "hint": {
+        "it": "salvare il file e tornare alla lista",
+        "en": "save the file and go back to the list"
+      },
+      "ask": {"it": "che cosa dovrebbe succedere", "en": "what should happen"},
+      "known": "(?i)\\b(?:dovrebbe|deve|invece|mi aspetto|should|expected?|instead)\\b"
+    },
+    "users": {
+      "label": {"it": "Utenti previsti", "en": "Expected users"},
+      "hint": {
+        "it": "10.000 al giorno, picchi la sera",
+        "en": "10,000 a day, peaks in the evening"
+      },
+      "ask": {"it": "quanti utenti sono previsti", "en": "how many users are expected"},
+      "known": "(?i)\\d[\\d.,]*\\s*(?:mila|milion\\w+|utent\\w+|k\\b|users?|requests?|million|thousand)|\\bmilion\\w+|\\bmillions?\\b"
+    },
+    "project": {
+      "label": {"it": "Il tuo progetto", "en": "Your project"},
+      "hint": {
+        "it": "app di prenotazioni, una persona, tre mesi",
+        "en": "booking app, one person, three months"
+      },
+      "ask": {"it": "per quale progetto", "en": "which project it is for"},
+      "known": "(?i)\\b(?:per|for)\\s+(?:un|una|il|la|a|an|my)\\s+\\w+"
+    },
+    "requirements": {
+      "label": {"it": "Dati di progetto", "en": "Design data"},
+      "hint": {
+        "it": "ingresso 12 V, uscita 5 V, 2 A",
+        "en": "12 V in, 5 V out, 2 A"
+      },
+      "ask": {"it": "i dati di progetto", "en": "the design data"},
+      "known": "(?i)\\d"
+    },
+    "question": {
+      "label": {"it": "Domanda a cui rispondere", "en": "Question to answer"},
+      "hint": {
+        "it": "perché le vendite calano ad agosto",
+        "en": "why sales drop in August"
+      },
+      "ask": {"it": "la domanda a cui rispondere", "en": "the question to answer"},
+      "known": "(?i)\\b(?:perché|quale|quali|quanto|se|cosa|why|which|how|what|whether)\\b|\\?"
+    },
+    "situation": {
+      "label": {"it": "La tua situazione", "en": "Your situation"},
+      "hint": {
+        "it": "35 anni, 10.000 € da parte, mutuo in corso",
+        "en": "35 years old, 10,000 € saved, mortgage running"
+      },
+      "ask": {"it": "la mia situazione", "en": "my situation"},
+      "known": "(?i)\\b(?:ho|abbiamo|guadagno|i have|i earn|we have)\\b.{0,40}\\d|\\d+\\s*(?:anni|years?)"
+    },
+    "horizon": {
+      "label": {"it": "Orizzonte", "en": "Time horizon"},
+      "hint": {"it": "5 anni", "en": "5 years"},
+      "ask": {
+        "it": "fra quanto mi serviranno i soldi",
+        "en": "when I will need the money"
+      },
+      "known": "(?i)\\b(?:breve|medio|lungo) termine|\\b(?:short|medium|long)[- ]term\\b|\\b(?:tra|fra|per|in|for)\\s+\\d+\\s*(?:ann\\w+|mes\\w+|years?|months?)"
+    },
+    "case_facts": {
+      "label": {"it": "Fatti e date", "en": "Facts and dates"},
+      "hint": {
+        "it": "contratto 4+4, disdetta inviata il 3 maggio",
+        "en": "one-year lease, notice sent on 3 May"
+      },
+      "ask": {"it": "i fatti con le date", "en": "the facts with their dates"},
+      "known": "(?i)\\d"
+    },
+    "patient": {
+      "label": {"it": "Età e situazione", "en": "Age and situation"},
+      "hint": {
+        "it": "42 anni, nessuna malattia nota",
+        "en": "42 years old, no known illness"
+      },
+      "ask": {"it": "la mia età, le malattie note", "en": "my age, known illnesses"},
+      "known": "(?i)\\d+\\s*(?:anni|mesi|years?|months?)|\\b(?:incinta|gravidanza|diabet\\w+|ipertes\\w+|pregnan\\w+|hypertens\\w+)\\b"
+    },
+    "since": {
+      "label": {"it": "Da quanto tempo", "en": "Since when"},
+      "hint": {
+        "it": "tre giorni, dopo l'aggiornamento",
+        "en": "three days, after the update"
+      },
+      "ask": {"it": "da quanto tempo", "en": "since when"},
+      "known": "(?i)\\b(?:da (?:ieri|oggi|\\w+ (?:giorn|settiman|mes|or|ann)\\w+)|dopo|dall['’]|since|for \\w+ (?:days?|weeks?|months?|hours?)|after|yesterday)\\b"
+    },
+    "medicines": {
+      "label": {"it": "Farmaci che prendi", "en": "Medicines you take"},
+      "hint": {
+        "it": "nessuno, oppure cardioaspirina",
+        "en": "none, or low-dose aspirin"
+      },
+      "ask": {"it": "i farmaci che prendo", "en": "the medicines I take"},
+      "known": "(?i)\\b(?:prendo|assumo|sto prendendo|terapia|i take|taking|on medication)\\b"
+    },
+    "device": {
+      "label": {"it": "Dispositivo e versione", "en": "Device and version"},
+      "hint": {"it": "iPhone 15 con iOS 18", "en": "iPhone 15 with iOS 18"},
+      "ask": {"it": "dispositivo e versione", "en": "device and version"},
+      "known": "(?i)\\b(?:windows|macos|ios|android)\\s*\\d+|\\b(?:iphone|ipad|galaxy|pixel|macbook|xiaomi|playstation|ps[45]|xbox|hp|dell|lenovo|asus|epson|canon)\\s*\\w*"
+    },
+    "tried": {
+      "label": {"it": "Che cosa hai già provato", "en": "What you already tried"},
+      "hint": {"it": "riavvio, altro cavo", "en": "restart, another cable"},
+      "ask": {"it": "che cosa ho già provato", "en": "what I already tried"},
+      "known": "(?i)\\b(?:provat\\w+|riavviat\\w+|già|tried|restarted|already)\\b"
+    },
+    "preferences": {
+      "label": {"it": "Che cosa conta per te", "en": "What matters to you"},
+      "hint": {"it": "silenzioso, facile da pulire", "en": "quiet, easy to clean"},
+      "ask": {"it": "che cosa conta di più per me", "en": "what matters most to me"},
+      "known": "(?i)\\b(?:che (?:sia|non|abbia)|senza|con|leggero|piccolo|silenzios\\w+|economic\\w+|with|without|light|small|quiet|cheap|for)\\b"
+    },
+    "background": {
+      "label": {"it": "Che cosa sai già", "en": "What you already know"},
+      "hint": {"it": "le basi, non la matematica", "en": "the basics, not the maths"},
+      "ask": {"it": "che cosa so già", "en": "what I already know"},
+      "known": "(?i)\\b(?:principiant\\w+|bambin\\w+|semplic\\w+|espert\\w+|livello|liceo|universit\\w+|beginners?|simple|simply|expert|level|kids?|year[- ]old|(?:like )?i['’]?m)\\b"
+    },
+    "edit": {
+      "label": {"it": "Che cosa cambiare", "en": "What to change"},
+      "hint": {
+        "it": "togliere le persone sullo sfondo",
+        "en": "remove the people in the background"
+      },
+      "ask": {"it": "che cosa cambiare", "en": "what to change"},
+      "known": "(?i)\\b(?:togli\\w*|rimuov\\w+|cambia\\w*|aggiungi\\w*|elimina\\w*|cancella\\w*|colora\\w*|scontorna\\w*|restaura\\w*|remove|change|add|erase|colou?ri[sz]e|restore|crop|upscale)\\b"
+    },
+    "keep": {
+      "label": {"it": "Che cosa non toccare", "en": "What to leave as it is"},
+      "hint": {"it": "il viso e i colori", "en": "the face and the colours"},
+      "ask": {"it": "che cosa non toccare", "en": "what to leave as it is"},
+      "known": "(?i)\\b(?:lascia\\w*|mantieni|senza (?:toccare|cambiare)|keep|leave|without)\\b"
+    },
+    "lettering": {
+      "label": {"it": "Testo da inserire", "en": "Text to include"},
+      "hint": {"it": "Pizzeria Da Gino", "en": "Gino's Pizzeria"},
+      "ask": {"it": "il testo da inserire", "en": "the text to include"},
+      "known": "(?i)[\\\"“«]|\\b(?:scritt\\w+|testo|parol\\w+|lettering|text|words?)\\b"
+    },
+    "prompt_text": {
+      "label": {"it": "Prompt da rivedere", "en": "Prompt to revise"},
+      "hint": {
+        "it": "incolla qui il prompt originale",
+        "en": "paste the original prompt here"
+      },
+      "ask": {"it": "il prompt da rivedere", "en": "the prompt to revise"},
+      "known": "(?s)[:\\n\\\"«“`].{3,}",
+      "look_after_name": true,
+      "is_long": true
+    }
+  },
+  "fields_of_tasks": {
+    "coding/write": ["technology", "sample"],
+    "coding/fix": ["expected", "environment"],
+    "coding/system": ["users", "technology"],
+    "coding/architecture": ["users", "budget", "team"],
+    "coding/choose": ["project!"],
+    "science/design": ["requirements!"],
+    "data/analyse": ["question!"],
+    "business/advice": ["business!", "budget"],
+    "business/plan": ["business!", "goal", "budget"],
+    "business/organise": ["team", "deadline"],
+    "finance/advice": ["situation!", "horizon!", "country"],
+    "finance/calculate": ["country"],
+    "legal/question": ["country!", "case_facts!"],
+    "legal/draft": ["parties", "terms", "country"],
+    "medical/symptoms": ["patient!", "since!", "medicines!"],
+    "medical/medicine": ["patient!", "medicines!"],
+    "writing/message": ["recipient", "request", "tone"],
+    "writing/document": ["topic", "audience", "length", "tone"],
+    "writing/rewrite": ["audience", "tone"],
+    "summary/text": ["length", "audience"],
+    "research/search": ["preferences", "country"],
+    "knowledge/explain": ["background"],
+    "knowledge/advice": ["preferences!", "budget"],
+    "knowledge/plan": ["dates", "budget"],
+    "knowledge/support": ["device!", "since", "tried!"],
+    "knowledge/lesson": ["level!", "duration"],
+    "creative/story": ["genre", "audience", "length"],
+    "creative/verse": ["verse_style", "tone"]
+  },
+  "kinds": [
+    {
+      "id": "prompt",
+      "label": {"it": "Prompt", "en": "Prompt"},
+      "variant": "writing/prompt",
+      "difficulty": 0.3,
+      "answer_tokens": 650,
+      "words": ["prompt", "prompts", "meta prompt", "metaprompt"],
+      "skills": {"instructions": 5, "writing": 3, "reasoning": 2},
+      "stands_alone": true,
+      "fields": ["use!"]
+    },
+    {
+      "id": "assistant",
+      "label": {"it": "Istruzioni per un assistente", "en": "Assistant instructions"},
+      "variant": "writing/prompt",
+      "difficulty": 0.4,
+      "answer_tokens": 900,
+      "words": [
+        "istruzioni personalizzate",
+        "istruzioni di sistema",
+        "prompt di sistema",
+        "system prompt",
+        "system prompts",
+        "custom instructions",
+        "assistente personalizzato",
+        "gpt personalizzato",
+        "custom gpt",
+        "custom assistant",
+        "gem personalizzato"
+      ],
+      "skills": {"instructions": 6, "reasoning": 2, "writing": 2},
+      "stands_alone": true,
+      "fields": ["use!", "audience", "tone"],
+      "parts": {
+        "it": [
+          "Ruolo: chi è l'assistente e per chi lavora",
+          "Compiti: che cosa deve fare, in ordine di importanza",
+          "Limiti: che cosa non deve fare e come lo rifiuta",
+          "Tono: come parla, con due esempi di risposta",
+          "Casi particolari: domande fuori tema, dati mancanti, persone arrabbiate",
+          "Formato: lunghezza e struttura delle risposte"
+        ],
+        "en": [
+          "Role: who the assistant is and who it works for",
+          "Tasks: what it must do, in order of importance",
+          "Limits: what it must not do and how it refuses",
+          "Tone: how it speaks, with two sample answers",
+          "Special cases: off-topic questions, missing data, angry people",
+          "Format: length and structure of the answers"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Scrivi una istruzione per riga, in seconda persona.",
+          "Evita istruzioni che si contraddicono.",
+          "Chiudi con tre domande di prova per controllare che funzioni."
+        ],
+        "en": [
+          "Write one instruction per line, in the second person.",
+          "Avoid instructions that contradict each other.",
+          "End with three test questions to check that it works."
+        ]
+      }
+    },
+    {
+      "id": "research_report",
+      "label": {"it": "Report di ricerca", "en": "Research report"},
+      "variant": "writing/document",
+      "difficulty": 0.6,
+      "answer_tokens": 3000,
+      "words": [
+        "report di ricerca",
+        "reports di ricerca",
+        "relazione di ricerca",
+        "rapporto di ricerca",
+        "studio di ricerca",
+        "lavoro di ricerca",
+        "documento di ricerca",
+        "ricerca",
+        "ricerca scolastica",
+        "ricerca universitaria",
+        "ricerca approfondita",
+        "ricerca bibliografica",
+        "revisione della letteratura",
+        "research report",
+        "research reports",
+        "research paper",
+        "research papers",
+        "research brief",
+        "research study",
+        "literature review",
+        "deep research",
+        "white paper",
+        "whitepaper",
+        "report della ricerca",
+        "report sulla ricerca",
+        "relazione sulla ricerca",
+        "rapporto della ricerca"
+      ],
+      "skills": {"facts": 35, "long_texts": 25, "writing": 20, "reasoning": 20},
+      "needs_web": true,
+      "stands_alone": true,
+      "unless": "\\bricerca (?:sul web|online|su (?:internet|google))",
+      "fields": ["topic!", "audience", "scope", "length"],
+      "role": {
+        "it": "un ricercatore esperto, abituato a verificare ogni dato",
+        "en": "an experienced researcher who checks every figure"
+      },
+      "parts": {
+        "it": [
+          "Sintesi: domanda di ricerca e risultato principale",
+          "Contesto: perché il tema conta e cosa sappiamo già",
+          "Metodo: criteri di selezione delle fonti e periodo coperto",
+          "Risultati: confronta i dati con unità, date e riferimenti verificabili",
+          "Discussione: limiti delle prove e interpretazioni alternative",
+          "Conclusione: rispondi alla domanda e indica cosa resta incerto",
+          "Fonti: autore o ente, titolo, anno e link o DOI, se disponibili"
+        ],
+        "en": [
+          "Summary: research question and main finding",
+          "Background: why the topic matters and what is already known",
+          "Method: source selection criteria and period covered",
+          "Findings: compare data with units, dates and verifiable references",
+          "Discussion: limits of the evidence and alternative explanations",
+          "Conclusion: answer the question and identify remaining uncertainties",
+          "Sources: author or institution, title, year and link or DOI if available"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Cita la fonte accanto a ogni dato. Se puoi consultare il web, verifica le fonti originali; altrimenti dichiara i limiti della verifica.",
+          "Distingui fatti, stime e opinioni. Non inventare numeri, riferimenti o link."
+        ],
+        "en": [
+          "Cite each figure inline. If you can browse the web, check primary sources; otherwise state what you could not verify.",
+          "Separate facts, estimates and opinions. Never invent figures, references or links."
+        ]
+      }
+    },
+    {
+      "id": "report",
+      "label": {"it": "Report", "en": "Report"},
+      "variant": "writing/document",
+      "difficulty": 0.45,
+      "answer_tokens": 1500,
+      "words": [
+        "report",
+        "reports",
+        "relazione",
+        "relazioni",
+        "rapporto",
+        "rapporti",
+        "resoconto",
+        "resoconti",
+        "rendiconto"
+      ],
+      "skills": {"writing": 3, "long_texts": 3, "facts": 2, "reasoning": 2},
+      "stands_alone": true,
+      "fields": ["topic!", "audience", "data", "length"],
+      "role": {
+        "it": "un analista che scrive per chi deve decidere",
+        "en": "an analyst writing for people who have to decide"
+      },
+      "parts": {
+        "it": [
+          "Sintesi: il messaggio principale e i tre risultati più importanti",
+          "Contesto: obiettivo, periodo e dati considerati",
+          "Risultati: un punto per paragrafo, con numeri e confronti",
+          "Problemi: che cosa non va e perché",
+          "Raccomandazioni: azioni concrete, con responsabile e scadenza"
+        ],
+        "en": [
+          "Summary: the main message and the three most important results",
+          "Context: goal, period and data considered",
+          "Results: one point per paragraph, with numbers and comparisons",
+          "Problems: what is not working and why",
+          "Recommendations: concrete actions, with owner and deadline"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Metti le conclusioni prima dei dettagli.",
+          "Accanto a ogni numero indica periodo e fonte.",
+          "Dove manca un dato scrivi [da completare], senza inventarlo."
+        ],
+        "en": [
+          "Put the conclusions before the details.",
+          "Next to every number give its period and source.",
+          "Where a figure is missing write [to be completed] instead of making it up."
+        ]
+      }
+    },
+    {
+      "id": "essay",
+      "label": {"it": "Saggio", "en": "Essay"},
+      "variant": "writing/document",
+      "difficulty": 0.4,
+      "answer_tokens": 1200,
+      "words": [
+        "saggio",
+        "saggi",
+        "saggio breve",
+        "tema",
+        "temi",
+        "tema argomentativo",
+        "testo argomentativo",
+        "essay",
+        "essays",
+        "argumentative essay"
+      ],
+      "skills": {"writing": 5, "reasoning": 3, "facts": 2},
+      "stands_alone": true,
+      "unless": "\\btemi? (?:wordpress|css|shopify|grafic\\w+|scur\\w+|chiar\\w+)|\\b(?:wordpress|css|dark) themes?",
+      "fields": ["topic!", "level", "length"],
+      "role": {
+        "it": "un saggista che argomenta con esempi concreti",
+        "en": "an essayist who argues with concrete examples"
+      },
+      "parts": {
+        "it": [
+          "Introduzione: tema e tesi, in poche righe",
+          "Argomenti: due o tre, ognuno con un esempio o un dato",
+          "Obiezione: la critica più forte e la risposta",
+          "Conclusione: che cosa resta al lettore"
+        ],
+        "en": [
+          "Introduction: topic and thesis, in a few lines",
+          "Arguments: two or three, each with an example or a figure",
+          "Objection: the strongest criticism and the reply",
+          "Conclusion: what the reader takes away"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Una sola idea per paragrafo, collegata alla precedente.",
+          "Niente frasi fatte né introduzioni generiche.",
+          "Non inventare citazioni, date o autori."
+        ],
+        "en": [
+          "One idea per paragraph, linked to the one before.",
+          "No clichés and no generic opening.",
+          "Do not make up quotes, dates or authors."
+        ]
+      }
+    },
+    {
+      "id": "thesis",
+      "label": {"it": "Tesi", "en": "Thesis"},
+      "variant": "writing/document",
+      "difficulty": 0.65,
+      "answer_tokens": 3200,
+      "words": [
+        "tesi",
+        "tesina",
+        "tesine",
+        "tesi di laurea",
+        "capitolo della tesi",
+        "capitolo di tesi",
+        "indice della tesi",
+        "elaborato finale",
+        "dissertazione",
+        "thesis",
+        "dissertation",
+        "bachelor thesis",
+        "master thesis"
+      ],
+      "skills": {"facts": 3, "long_texts": 3, "reasoning": 2, "writing": 2},
+      "needs_web": true,
+      "fields": ["topic!", "degree", "length", "deadline"],
+      "role": {
+        "it": "un relatore universitario esigente e chiaro",
+        "en": "a demanding, clear thesis supervisor"
+      },
+      "parts": {
+        "it": [
+          "Domanda di ricerca: una domanda precisa a cui rispondere",
+          "Stato dell'arte: che cosa dicono gli studi principali",
+          "Metodo: con quali dati e passaggi si risponde",
+          "Capitoli: per ognuno obiettivo, contenuto e numero di pagine",
+          "Discussione: risultati attesi, limiti e obiezioni",
+          "Bibliografia: fonti reali, con link"
+        ],
+        "en": [
+          "Research question: one precise question to answer",
+          "State of the art: what the main studies say",
+          "Method: which data and steps answer the question",
+          "Chapters: for each, its goal, content and number of pages",
+          "Discussion: expected results, limits and objections",
+          "Bibliography: real sources, with links"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Cerca sul web le fonti e cita solo quelle che hai trovato davvero.",
+          "Segnala i punti deboli che un relatore criticherebbe.",
+          "Elenca ciò che devo fare io: dati, interviste, letture."
+        ],
+        "en": [
+          "Search the web for sources and cite only those you really found.",
+          "Point out the weak spots a supervisor would criticise.",
+          "List what I have to do myself: data, interviews, reading."
+        ]
+      }
+    },
+    {
+      "id": "article",
+      "label": {"it": "Articolo", "en": "Article"},
+      "variant": "writing/document",
+      "difficulty": 0.4,
+      "answer_tokens": 1200,
+      "words": [
+        "articolo",
+        "articoli",
+        "articolo di blog",
+        "post per il blog",
+        "post per blog",
+        "post del blog",
+        "post sul blog",
+        "editoriale",
+        "comunicato stampa",
+        "comunicati stampa",
+        "article",
+        "articles",
+        "blog post",
+        "blog posts",
+        "blog article",
+        "press release",
+        "press releases"
+      ],
+      "skills": {"writing": 6, "creativity": 2, "facts": 2},
+      "stands_alone": true,
+      "fields": ["topic!", "audience", "length", "tone"],
+      "role": {
+        "it": "un giornalista che scrive chiaro e verifica i fatti",
+        "en": "a journalist who writes clearly and checks the facts"
+      },
+      "parts": {
+        "it": [
+          "Titolo: specifico e fedele al contenuto",
+          "Attacco: due righe che dicono perché vale la pena leggere",
+          "Corpo: sezioni con sottotitoli, un'idea per paragrafo",
+          "Esempi: almeno uno reale e verificabile",
+          "Chiusura: che cosa può fare ora il lettore"
+        ],
+        "en": [
+          "Title: specific and faithful to the content",
+          "Opening: two lines that say why it is worth reading",
+          "Body: sections with subheadings, one idea per paragraph",
+          "Examples: at least one that is real and can be checked",
+          "Closing: what the reader can do now"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Frasi brevi e parole concrete, niente introduzioni generiche.",
+          "Non inventare dati, citazioni o nomi: segnala ciò che va verificato.",
+          "Chiudi con una conseguenza concreta per chi legge."
+        ],
+        "en": [
+          "Short sentences and concrete words, no generic opening.",
+          "Do not make up data, quotes or names: flag what needs checking.",
+          "Close with a concrete implication for the reader."
+        ]
+      }
+    },
+    {
+      "id": "newsletter",
+      "label": {"it": "Newsletter", "en": "Newsletter"},
+      "variant": "writing/document",
+      "difficulty": 0.35,
+      "answer_tokens": 700,
+      "words": [
+        "newsletter",
+        "newsletters",
+        "email marketing",
+        "email promozionale",
+        "mail promozionale",
+        "promotional email",
+        "marketing email"
+      ],
+      "skills": {"writing": 5, "creativity": 3, "business": 2},
+      "stands_alone": true,
+      "unless": "\\b(?:html|css|mjml)\\b",
+      "fields": ["topic!", "audience", "goal", "tone"],
+      "parts": {
+        "it": [
+          "Oggetto: tre alternative sotto i 50 caratteri",
+          "Apertura: perché vale la pena leggere, in due righe",
+          "Contenuto: un tema principale e due notizie brevi",
+          "Invito: un solo pulsante, con un'azione chiara"
+        ],
+        "en": [
+          "Subject line: three options under 50 characters",
+          "Opening: why it is worth reading, in two lines",
+          "Content: one main topic and two short news items",
+          "Call to action: a single button with a clear action"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Scrivi come a una persona sola, senza formule pubblicitarie.",
+          "Paragrafi di tre righe al massimo, leggibili dal telefono.",
+          "Lascia tra [parentesi quadre] link, prezzi e date che non conosci."
+        ],
+        "en": [
+          "Write as if to one person, without advertising phrases.",
+          "Paragraphs of three lines at most, easy to read on a phone.",
+          "Leave links, prices and dates you do not know in [square brackets]."
+        ]
+      }
+    },
+    {
+      "id": "social_post",
+      "label": {"it": "Post per i social", "en": "Social media post"},
+      "variant": "writing/document",
+      "difficulty": 0.25,
+      "answer_tokens": 300,
+      "words": [
+        "contenuti social",
+        "contenuti per i social",
+        "contenuti per instagram",
+        "contenuti instagram",
+        "post",
+        "posts",
+        "post social",
+        "post per i social",
+        "post instagram",
+        "post linkedin",
+        "post facebook",
+        "didascalia",
+        "didascalie",
+        "caption",
+        "captions",
+        "tweet",
+        "tweets",
+        "thread",
+        "carosello",
+        "caroselli",
+        "carousel",
+        "social post",
+        "social media post",
+        "instagram caption",
+        "bio instagram",
+        "bio linkedin"
+      ],
+      "skills": {"creativity": 5, "writing": 3, "instructions": 2},
+      "stands_alone": true,
+      "fields": ["topic!", "platform", "audience", "tone"],
+      "parts": {
+        "it": [
+          "Prima riga: ferma chi scorre, senza trucchi",
+          "Testo: un solo messaggio, con un dettaglio concreto",
+          "Invito: una domanda o un'azione semplice",
+          "Hashtag: solo se richiesti e pertinenti"
+        ],
+        "en": [
+          "First line: stops the scroll, without tricks",
+          "Text: a single message with a concrete detail",
+          "Invitation: a question or a simple action",
+          "Hashtags: only if requested and relevant"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Apri con un dettaglio che parli al pubblico scelto.",
+          "Rispetta la lunghezza tipica della piattaforma.",
+          "Niente frasi fatte, al massimo due emoji."
+        ],
+        "en": [
+          "Start with a detail that speaks to the target audience.",
+          "Keep to the usual length for the platform.",
+          "No clichés, two emojis at most."
+        ]
+      }
+    },
+    {
+      "id": "email",
+      "label": {"it": "Email", "en": "Email"},
+      "variant": "writing/message",
+      "difficulty": 0.2,
+      "answer_tokens": 300,
+      "words": [
+        "email",
+        "emails",
+        "e mail",
+        "mail",
+        "posta elettronica",
+        "risposta alla mail",
+        "risposta alla email",
+        "risposta a una mail",
+        "risposta a una email",
+        "risposta a questa mail",
+        "risposta a questa email",
+        "email reply",
+        "email response"
+      ],
+      "stands_alone": true,
+      "fields": ["recipient!", "request!", "extra", "tone"],
+      "parts": {
+        "it": [
+          "Oggetto: specifico e breve",
+          "Prima frase: subito la richiesta o la notizia",
+          "Motivo: una o due righe, solo se serve",
+          "Chiusura: prossimo passo e saluto adatti al destinatario"
+        ],
+        "en": [
+          "Subject: specific and concise",
+          "First sentence: the request or the news right away",
+          "Reason: one or two lines, only if needed",
+          "Closing: next step and sign-off appropriate to the recipient"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Mantieni il tono richiesto e vai al punto senza formule di rito.",
+          "Lascia tra parentesi quadre nomi, date o dettagli indispensabili che non conosci."
+        ],
+        "en": [
+          "Follow the requested tone and get to the point without stock phrases.",
+          "Use square brackets for unknown names, dates or other essential details."
+        ]
+      }
+    },
+    {
+      "id": "message",
+      "label": {"it": "Messaggio", "en": "Message"},
+      "variant": "writing/message",
+      "difficulty": 0.15,
+      "answer_tokens": 130,
+      "words": [
+        "messaggio",
+        "messaggi",
+        "messaggio whatsapp",
+        "messaggio di auguri",
+        "messaggino",
+        "sms",
+        "auguri",
+        "biglietto di auguri",
+        "biglietto d auguri",
+        "biglietto di ringraziamento",
+        "lettera d amore",
+        "lettera a babbo natale",
+        "lettera a un amico",
+        "lettera a un amica",
+        "lettera alla mia ragazza",
+        "lettera al mio ragazzo",
+        "message",
+        "messages",
+        "text message",
+        "whatsapp message",
+        "birthday message",
+        "thank you note",
+        "birthday card",
+        "love letter"
+      ],
+      "skills": {"writing": 5, "conversation": 5},
+      "fields": ["recipient!", "request!", "tone"],
+      "rules": {
+        "it": [
+          "Scrivi in modo diretto e naturale, come in una conversazione.",
+          "Adatta il tono alla relazione con il destinatario."
+        ],
+        "en": [
+          "Use direct, natural, conversational language.",
+          "Match the tone to the relationship with the recipient."
+        ]
+      }
+    },
+    {
+      "id": "letter",
+      "label": {"it": "Lettera formale", "en": "Formal letter"},
+      "variant": "writing/message",
+      "difficulty": 0.3,
+      "answer_tokens": 450,
+      "words": [
+        "lettera",
+        "lettere",
+        "lettera formale",
+        "lettera di reclamo",
+        "lettera di disdetta",
+        "lettera di dimissioni",
+        "lettera di sollecito",
+        "lettera di referenze",
+        "lettera di raccomandazione",
+        "reclamo",
+        "disdetta",
+        "diffida",
+        "dimissioni",
+        "richiesta formale",
+        "letter",
+        "formal letter",
+        "complaint letter",
+        "letter of complaint",
+        "letter of recommendation",
+        "recommendation letter",
+        "resignation letter",
+        "complaint",
+        "cancellation letter"
+      ],
+      "skills": {"writing": 5, "instructions": 3, "law": 2},
+      "fields": ["recipient!", "request!", "facts"],
+      "parts": {
+        "it": [
+          "Intestazione: mittente, destinatario, luogo e data",
+          "Oggetto: una riga precisa",
+          "Testo: fatti in ordine, richiesta chiara, termine per rispondere",
+          "Chiusura: formula di saluto, firma ed elenco degli allegati"
+        ],
+        "en": [
+          "Heading: sender, recipient, place and date",
+          "Subject: one precise line",
+          "Body: facts in order, a clear request, a deadline for the reply",
+          "Closing: sign-off, signature and list of enclosures"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Rispetta il registro richiesto ed evita accuse non documentate.",
+          "Cita contratti o norme solo se ne sei sicuro, altrimenti segnalalo.",
+          "Lascia tra [parentesi quadre] i dati che mancano."
+        ],
+        "en": [
+          "Match the requested tone and avoid unsupported accusations.",
+          "Quote contracts or laws only if you are sure, otherwise flag it.",
+          "Leave missing details in [square brackets]."
+        ]
+      }
+    },
+    {
+      "id": "cover_letter",
+      "label": {"it": "Lettera di presentazione", "en": "Cover letter"},
+      "variant": "writing/document",
+      "difficulty": 0.35,
+      "answer_tokens": 450,
+      "words": [
+        "lettera di presentazione",
+        "lettere di presentazione",
+        "lettera motivazionale",
+        "lettera di motivazione",
+        "lettera di candidatura",
+        "cover letter",
+        "cover letters",
+        "motivation letter",
+        "motivational letter",
+        "application letter"
+      ],
+      "skills": {"writing": 6, "instructions": 3, "business": 1},
+      "stands_alone": true,
+      "fields": ["position!", "experience!", "tone"],
+      "role": {
+        "it": "un selezionatore che legge cento candidature al giorno",
+        "en": "a recruiter who reads a hundred applications a day"
+      },
+      "parts": {
+        "it": [
+          "Apertura: il ruolo e perché proprio questa azienda",
+          "Prove: due risultati concreti, con numeri, legati all'annuncio",
+          "Valore: che cosa porterei nei primi mesi",
+          "Chiusura: disponibilità a un colloquio e contatti"
+        ],
+        "en": [
+          "Opening: the role and why this very company",
+          "Proof: two concrete results, with numbers, linked to the job ad",
+          "Value: what I would bring in the first months",
+          "Closing: availability for an interview and contacts"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Al massimo una pagina, in prima persona.",
+          "Niente frasi fatte come «sono una persona dinamica».",
+          "Usa solo le esperienze che ti ho dato, senza inventarne."
+        ],
+        "en": [
+          "One page at most, in the first person.",
+          "No clichés such as “I am a dynamic person”.",
+          "Use only the experience I gave you, without making any up."
+        ]
+      }
+    },
+    {
+      "id": "cv",
+      "label": {"it": "Curriculum", "en": "CV"},
+      "variant": "writing/document",
+      "difficulty": 0.35,
+      "answer_tokens": 800,
+      "words": ["curriculum", "curriculum vitae", "cv", "curricula", "resume", "résumé"],
+      "skills": {"writing": 5, "instructions": 4, "business": 1},
+      "stands_alone": true,
+      "fields": ["position!", "experience!", "country"],
+      "role": {
+        "it": "un selezionatore che legge cento curriculum al giorno",
+        "en": "a recruiter who reads a hundred CVs a day"
+      },
+      "parts": {
+        "it": [
+          "Profilo: chi sono e che lavoro cerco, in tre righe",
+          "Esperienze: dalla più recente, ognuna con risultati misurabili",
+          "Formazione: titoli e date",
+          "Competenze: tecniche e lingue, con il livello",
+          "Altro: progetti, certificazioni e volontariato pertinenti"
+        ],
+        "en": [
+          "Profile: who I am and the job I want, in three lines",
+          "Experience: most recent first, each with measurable results",
+          "Education: qualifications and dates",
+          "Skills: technical skills and languages, with the level",
+          "Other: relevant projects, certificates and volunteering"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Inizia ogni riga con un verbo d'azione.",
+          "Una pagina, due se ho più di dieci anni di esperienza.",
+          "Formato semplice, leggibile anche dai programmi di selezione.",
+          "Non inventare esperienze: segnala ciò che manca."
+        ],
+        "en": [
+          "Start every line with an action verb.",
+          "One page, two if I have more than ten years of experience.",
+          "A simple layout that screening software can read too.",
+          "Do not make up experience: flag what is missing."
+        ]
+      }
+    },
+    {
+      "id": "ad_copy",
+      "label": {"it": "Testo promozionale", "en": "Promotional copy"},
+      "variant": "writing/document",
+      "difficulty": 0.25,
+      "answer_tokens": 350,
+      "words": [
+        "descrizione prodotto",
+        "descrizioni prodotto",
+        "descrizione del prodotto",
+        "descrizione di un prodotto",
+        "scheda prodotto",
+        "schede prodotto",
+        "annuncio",
+        "annunci",
+        "annuncio di lavoro",
+        "inserzione",
+        "inserzioni",
+        "offerta di lavoro",
+        "testo pubblicitario",
+        "testo promozionale",
+        "copy",
+        "product description",
+        "product descriptions",
+        "ad",
+        "ads",
+        "advert",
+        "advertisement",
+        "job ad",
+        "job description",
+        "job posting",
+        "sales copy"
+      ],
+      "skills": {"writing": 5, "creativity": 3, "business": 2},
+      "fields": ["product!", "audience", "platform", "tone"],
+      "parts": {
+        "it": [
+          "Titolo: il vantaggio principale, in poche parole",
+          "Vantaggi: tre, spiegati con l'uso reale",
+          "Dettagli: misure, materiali, contenuto o condizioni",
+          "Dubbi: la risposta all'obiezione più comune",
+          "Invito: che cosa fare ora"
+        ],
+        "en": [
+          "Title: the main benefit, in a few words",
+          "Benefits: three, explained through real use",
+          "Details: sizes, materials, contents or conditions",
+          "Doubts: the answer to the most common objection",
+          "Call to action: what to do now"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Parla di ciò che cambia per chi legge, non solo delle caratteristiche.",
+          "Niente superlativi né promesse che non posso dimostrare.",
+          "Fai capire subito a chi è rivolta la proposta."
+        ],
+        "en": [
+          "Talk about what changes for the reader, not only about features.",
+          "No superlatives and no promises I cannot prove.",
+          "Make the intended audience clear from the start."
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "label": {"it": "Recensione", "en": "Review"},
+      "variant": "writing/document",
+      "difficulty": 0.2,
+      "answer_tokens": 250,
+      "words": ["recensione", "recensioni", "review", "reviews"],
+      "skills": {"writing": 6, "conversation": 4},
+      "fields": ["product!", "opinion!", "platform"],
+      "rules": {
+        "it": [
+          "Dai subito il giudizio, in una frase.",
+          "Indica due pregi e un difetto, con dettagli concreti.",
+          "Dì a chi lo consiglieresti e a chi no.",
+          "Usa solo ciò che ti ho raccontato, senza inventare esperienze."
+        ],
+        "en": [
+          "Give the verdict right away, in one sentence.",
+          "Name two strengths and one flaw, with concrete details.",
+          "Say who you would recommend it to and who not.",
+          "Use only what I told you, without making up experiences."
+        ]
+      }
+    },
+    {
+      "id": "biography",
+      "label": {"it": "Biografia", "en": "Biography"},
+      "variant": "writing/document",
+      "difficulty": 0.25,
+      "answer_tokens": 250,
+      "words": [
+        "biografia",
+        "biografie",
+        "bio",
+        "profilo professionale",
+        "profilo linkedin",
+        "biography",
+        "biographies",
+        "short bio",
+        "professional bio",
+        "linkedin profile"
+      ],
+      "skills": {"writing": 6, "facts": 4},
+      "fields": ["person!", "platform", "length", "tone"],
+      "rules": {
+        "it": [
+          "Apri con ciò che rende questa persona riconoscibile.",
+          "Usa fatti e date verificabili, senza aggettivi generici.",
+          "Se un'informazione manca, lasciala tra [parentesi quadre].",
+          "Proponi una versione di una riga e una di un paragrafo."
+        ],
+        "en": [
+          "Open with what makes this person recognisable.",
+          "Use facts and dates that can be checked, without generic adjectives.",
+          "If something is missing, leave it in [square brackets].",
+          "Suggest a one-line version and a one-paragraph version."
+        ]
+      }
+    },
+    {
+      "id": "speech",
+      "label": {"it": "Discorso", "en": "Speech"},
+      "variant": "writing/document",
+      "difficulty": 0.35,
+      "answer_tokens": 900,
+      "words": [
+        "discorso",
+        "discorsi",
+        "brindisi",
+        "monologo",
+        "monologhi",
+        "elogio",
+        "speech",
+        "speeches",
+        "toast",
+        "monologue",
+        "eulogy",
+        "wedding speech"
+      ],
+      "skills": {"writing": 5, "creativity": 5},
+      "fields": ["occasion!", "audience", "duration", "tone"],
+      "parts": {
+        "it": [
+          "Apertura: un'immagine o un fatto che cattura subito",
+          "Messaggio: una sola idea, detta in modo che si ricordi",
+          "Storia: un episodio concreto che la rende vera",
+          "Chiusura: una frase da ricordare o un invito"
+        ],
+        "en": [
+          "Opening: an image or a fact that grabs people right away",
+          "Message: one idea, said so that people remember it",
+          "Story: a concrete episode that makes it real",
+          "Closing: a memorable line or an invitation"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Frasi da dire ad alta voce: brevi e con ritmo.",
+          "Segna [pausa] dove serve.",
+          "Indica quanto dura letto con calma."
+        ],
+        "en": [
+          "Sentences to be spoken aloud: short, with rhythm.",
+          "Mark [pause] where needed.",
+          "Say how long it takes when read calmly."
+        ]
+      }
+    },
+    {
+      "id": "presentation",
+      "label": {"it": "Presentazione", "en": "Presentation"},
+      "variant": "business/pitch",
+      "difficulty": 0.45,
+      "answer_tokens": 1300,
+      "words": [
+        "presentazione",
+        "presentazioni",
+        "slide",
+        "slides",
+        "diapositiva",
+        "diapositive",
+        "powerpoint",
+        "power point",
+        "ppt",
+        "pitch",
+        "pitch deck",
+        "presentazione powerpoint",
+        "presentation",
+        "presentations",
+        "slide deck",
+        "deck",
+        "keynote"
+      ],
+      "skills": {"business": 4, "writing": 3, "creativity": 3},
+      "stands_alone": true,
+      "fields": ["topic!", "audience", "duration", "goal"],
+      "role": {
+        "it": "un esperto di presentazioni che toglie tutto il superfluo",
+        "en": "a presentation expert who cuts everything superfluous"
+      },
+      "parts": {
+        "it": [
+          "Messaggio chiave: la frase che il pubblico deve ricordare",
+          "Scaletta: un concetto chiave per diapositiva",
+          "Diapositive: titolo che dice la conclusione, tre punti brevi, immagine o grafico consigliato",
+          "Note: che cosa dire a voce, in due o tre frasi per diapositiva",
+          "Chiusura: la richiesta o il prossimo passo"
+        ],
+        "en": [
+          "Key message: the sentence the audience must remember",
+          "Outline: one key idea per slide",
+          "Slides: a title that states the conclusion, three short points, a suggested image or chart",
+          "Notes: what to say aloud, two or three sentences per slide",
+          "Closing: the request or the next step"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Usa poco testo: sposta le spiegazioni nelle note.",
+          "Metti la fonte dei numeri sulla stessa diapositiva.",
+          "Rispetta il formato richiesto. Se non puoi creare il file, separa chiaramente le slide."
+        ],
+        "en": [
+          "Keep text brief and put explanations in the notes.",
+          "Put the source of each number on the same slide.",
+          "Respect the requested format. If you cannot create the file, clearly separate slides."
+        ]
+      }
+    },
+    {
+      "id": "business_plan",
+      "label": {"it": "Business plan", "en": "Business plan"},
+      "variant": "business/plan",
+      "difficulty": 0.65,
+      "answer_tokens": 3500,
+      "words": [
+        "business plan",
+        "business plans",
+        "piano aziendale",
+        "piani aziendali",
+        "piano d impresa",
+        "piano di impresa",
+        "piano industriale",
+        "piano di business"
+      ],
+      "skills": {"business": 5, "finance": 3, "writing": 1, "reasoning": 1},
+      "stands_alone": true,
+      "fields": ["business!", "country", "budget", "goal"],
+      "role": {
+        "it": "un consulente d'impresa che ha aperto e chiuso attività vere",
+        "en": "a business consultant who has opened and closed real companies"
+      },
+      "parts": {
+        "it": [
+          "Sintesi: idea, mercato, cifre chiave e richiesta",
+          "Problema e soluzione: per chi, e perché ora",
+          "Mercato: dimensione, clienti tipo e concorrenti",
+          "Guadagni: prezzi, margini, costi fissi e variabili",
+          "Vendite: canali, costo per cliente e primi 90 giorni",
+          "Organizzazione: chi fa che cosa e con quali fornitori",
+          "Conti: tre anni, punto di pareggio e tre scenari",
+          "Rischi: i cinque principali e come ridurli"
+        ],
+        "en": [
+          "Summary: idea, market, key figures and request",
+          "Problem and solution: for whom, and why now",
+          "Market: size, typical customers and competitors",
+          "Earnings: prices, margins, fixed and variable costs",
+          "Sales: channels, cost per customer and the first 90 days",
+          "Organisation: who does what and with which suppliers",
+          "Accounts: three years, break-even point and three scenarios",
+          "Risks: the five main ones and how to reduce them"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Dichiara ogni ipotesi e mostra i calcoli in tabella.",
+          "Usa stime prudenti e spiega da dove vengono.",
+          "Elenca ciò che va verificato con un commercialista."
+        ],
+        "en": [
+          "State every assumption and show the calculations in a table.",
+          "Use cautious estimates and explain where they come from.",
+          "List what should be checked with an accountant."
+        ]
+      }
+    },
+    {
+      "id": "marketing_plan",
+      "label": {"it": "Piano di marketing", "en": "Marketing plan"},
+      "variant": "business/plan",
+      "difficulty": 0.5,
+      "answer_tokens": 2000,
+      "words": [
+        "piano di marketing",
+        "piano marketing",
+        "piani di marketing",
+        "strategia di marketing",
+        "strategia marketing",
+        "strategia social",
+        "strategia di comunicazione",
+        "strategia di vendita",
+        "piano di comunicazione",
+        "piano editoriale",
+        "piani editoriali",
+        "calendario editoriale",
+        "campagna",
+        "campagna pubblicitaria",
+        "campagna marketing",
+        "campagna di marketing",
+        "campagna social",
+        "campagna di comunicazione",
+        "marketing plan",
+        "marketing strategy",
+        "marketing campaign",
+        "content plan",
+        "content calendar",
+        "content strategy",
+        "social media plan",
+        "social media strategy",
+        "social media calendar",
+        "ad campaign",
+        "advertising campaign"
+      ],
+      "skills": {"business": 6, "creativity": 2, "writing": 2},
+      "stands_alone": true,
+      "fields": ["business!", "goal", "budget", "audience"],
+      "role": {
+        "it": "un responsabile marketing abituato a budget piccoli",
+        "en": "a marketing manager used to small budgets"
+      },
+      "parts": {
+        "it": [
+          "Obiettivo: un numero e una data",
+          "Pubblico: due clienti tipo, con bisogni e dubbi",
+          "Messaggio: che cosa ci rende diversi, in una frase",
+          "Canali: quali usare, quali lasciare e perché",
+          "Calendario: azioni settimana per settimana",
+          "Spesa: come dividerla e che cosa aspettarsi",
+          "Misure: come capire se funziona e quando cambiare"
+        ],
+        "en": [
+          "Goal: a number and a date",
+          "Audience: two typical customers, with needs and doubts",
+          "Message: what makes us different, in one sentence",
+          "Channels: which to use, which to skip and why",
+          "Calendar: actions week by week",
+          "Spending: how to split it and what to expect",
+          "Metrics: how to tell if it works and when to change"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Proponi poche azioni, realizzabili con le mie risorse.",
+          "Porta tre esempi di contenuti già pronti.",
+          "Distingui i dati reali dalle stime."
+        ],
+        "en": [
+          "Suggest a few actions that I can do with my resources.",
+          "Give three examples of ready-made content.",
+          "Keep real data and estimates apart."
+        ]
+      }
+    },
+    {
+      "id": "market_analysis",
+      "label": {"it": "Analisi di mercato", "en": "Market analysis"},
+      "variant": "business/plan",
+      "difficulty": 0.6,
+      "answer_tokens": 2400,
+      "words": [
+        "analisi di mercato",
+        "analisi del mercato",
+        "analisi della concorrenza",
+        "analisi dei concorrenti",
+        "analisi dei competitor",
+        "analisi competitiva",
+        "analisi di settore",
+        "analisi swot",
+        "swot",
+        "ricerca di mercato",
+        "indagine di mercato",
+        "studio di fattibilità",
+        "market analysis",
+        "market research",
+        "competitor analysis",
+        "competitive analysis",
+        "swot analysis",
+        "feasibility study",
+        "industry analysis"
+      ],
+      "skills": {"business": 4, "facts": 3, "reasoning": 3},
+      "needs_web": true,
+      "stands_alone": true,
+      "fields": ["market!", "country", "goal"],
+      "role": {
+        "it": "un analista di mercato che cita sempre le fonti",
+        "en": "a market analyst who always cites sources"
+      },
+      "parts": {
+        "it": [
+          "Domanda: quale decisione deve aiutare a prendere",
+          "Mercato: dimensione, crescita e tendenze",
+          "Clienti: segmenti, bisogni e quanto sono disposti a pagare",
+          "Concorrenti: tabella con prezzi, punti forti e deboli",
+          "Spazi liberi: dove c'è un'occasione e perché",
+          "Conclusioni: che cosa fare, evitare e verificare"
+        ],
+        "en": [
+          "Question: which decision it has to support",
+          "Market: size, growth and trends",
+          "Customers: segments, needs and willingness to pay",
+          "Competitors: a table with prices, strengths and weaknesses",
+          "Gaps: where there is an opportunity and why",
+          "Conclusions: what to do, avoid and verify"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Cerca sul web dati recenti e metti fonte e anno accanto a ogni numero.",
+          "Se un dato non si trova, stimalo e mostra come.",
+          "Distingui ciò che è certo da ciò che è un'ipotesi."
+        ],
+        "en": [
+          "Search the web for recent data and put source and year next to every number.",
+          "If a figure cannot be found, estimate it and show how.",
+          "Keep what is certain apart from what is assumed."
+        ]
+      }
+    },
+    {
+      "id": "contract",
+      "label": {"it": "Contratto", "en": "Contract"},
+      "variant": "legal/draft",
+      "difficulty": 0.55,
+      "answer_tokens": 2300,
+      "words": [
+        "contratto",
+        "contratti",
+        "contratto di affitto",
+        "contratto di locazione",
+        "accordo",
+        "accordi",
+        "accordo di riservatezza",
+        "scrittura privata",
+        "scritture private",
+        "statuto",
+        "regolamento",
+        "regolamenti",
+        "privacy policy",
+        "informativa privacy",
+        "informativa sulla privacy",
+        "informativa",
+        "termini e condizioni",
+        "termini di servizio",
+        "condizioni generali",
+        "liberatoria",
+        "liberatorie",
+        "procura",
+        "delega",
+        "testamento",
+        "clausola",
+        "clausole",
+        "contract",
+        "contracts",
+        "agreement",
+        "agreements",
+        "nda",
+        "non disclosure agreement",
+        "terms of service",
+        "terms and conditions",
+        "terms of use",
+        "lease",
+        "lease agreement",
+        "waiver",
+        "clause",
+        "will"
+      ],
+      "skills": {"law": 6, "writing": 2, "instructions": 2},
+      "fields": ["contract_subject!", "parties!", "terms", "country"],
+      "role": {
+        "it": "un avvocato che scrive contratti chiari",
+        "en": "a lawyer who writes clear contracts"
+      },
+      "parts": {
+        "it": [
+          "Parti: chi firma, con i dati da completare",
+          "Oggetto: che cosa si fa e che cosa resta fuori",
+          "Condizioni: durata, importi, pagamenti e scadenze",
+          "Obblighi: di ciascuna parte, in elenco",
+          "Problemi: ritardi, recesso, penali e danni",
+          "Riservatezza: dati personali e informazioni da proteggere",
+          "Chiusura: legge applicabile, foro, luogo, data e firme"
+        ],
+        "en": [
+          "Parties: who signs, with the details to fill in",
+          "Subject: what is included and what is not",
+          "Terms: duration, amounts, payments and deadlines",
+          "Duties: of each party, as a list",
+          "Problems: delays, termination, penalties and damages",
+          "Confidentiality: personal data and information to protect",
+          "Closing: applicable law, court, place, date and signatures"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Linguaggio chiaro: una clausola, un concetto.",
+          "Indica le norme a cui ti riferisci e segnala dove non sei sicuro.",
+          "Lascia tra [parentesi quadre] i dati che mancano.",
+          "Alla fine elenca i punti da far controllare a un avvocato."
+        ],
+        "en": [
+          "Plain language: one clause, one concept.",
+          "Name the laws you refer to and flag where you are not sure.",
+          "Leave missing details in [square brackets].",
+          "At the end list the points a lawyer should check."
+        ]
+      }
+    },
+    {
+      "id": "quote",
+      "label": {"it": "Preventivo", "en": "Quote"},
+      "variant": "finance/calculate",
+      "difficulty": 0.3,
+      "answer_tokens": 600,
+      "words": [
+        "preventivo",
+        "preventivi",
+        "offerta commerciale",
+        "offerte commerciali",
+        "proposta commerciale",
+        "quote",
+        "quotes",
+        "quotation",
+        "commercial proposal",
+        "business proposal",
+        "price quote"
+      ],
+      "skills": {"business": 5, "finance": 3, "instructions": 2},
+      "stands_alone": true,
+      "unless": "\\b(?:inspirational|famous|motivational|movie|love) quotes?|\\bquotes? (?:about|from|by)",
+      "fields": ["job!", "prices!", "deadline"],
+      "parts": {
+        "it": [
+          "Oggetto: cliente, lavoro e luogo",
+          "Voci: descrizione, quantità, prezzo unitario e totale",
+          "Totale: imponibile, IVA e importo finale",
+          "Condizioni: tempi, pagamenti e validità dell'offerta",
+          "Esclusioni: che cosa non è compreso"
+        ],
+        "en": [
+          "Subject: client, job and place",
+          "Items: description, quantity, unit price and total",
+          "Total: net amount, VAT and final amount",
+          "Terms: timing, payments and how long the offer is valid",
+          "Exclusions: what is not included"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Metti le voci in una tabella e controlla le somme.",
+          "Lascia tra [parentesi quadre] i dati che mancano, senza inventare prezzi.",
+          "Aggiungi lo spazio per l'accettazione e la firma."
+        ],
+        "en": [
+          "Put the items in a table and check the sums.",
+          "Leave missing details in [square brackets], without making up prices.",
+          "Add space for acceptance and signature."
+        ]
+      }
+    },
+    {
+      "id": "budget",
+      "label": {"it": "Budget", "en": "Budget"},
+      "variant": "finance/calculate",
+      "difficulty": 0.45,
+      "answer_tokens": 900,
+      "words": [
+        "budget",
+        "budget familiare",
+        "bilancio familiare",
+        "piano finanziario",
+        "piani finanziari",
+        "piano di risparmio",
+        "piano di ammortamento",
+        "piano economico",
+        "budget plan",
+        "financial plan",
+        "savings plan",
+        "household budget",
+        "monthly budget",
+        "cash flow"
+      ],
+      "skills": {"finance": 5, "math": 3, "instructions": 2},
+      "stands_alone": true,
+      "unless": "\\b(?:con|con un|sul|del|di|with a|within a|on a) budget",
+      "fields": ["data!", "goal", "country"],
+      "parts": {
+        "it": [
+          "Entrate: fisse e variabili",
+          "Uscite: per categoria, con importo mensile e annuo",
+          "Riepilogo: tabella con totali e differenza",
+          "Scenari: uno prudente e uno normale",
+          "Azioni: dove si può tagliare o guadagnare di più"
+        ],
+        "en": [
+          "Income: fixed and variable",
+          "Expenses: by category, with monthly and yearly amounts",
+          "Overview: a table with totals and the difference",
+          "Scenarios: a cautious one and a normal one",
+          "Actions: where to cut or earn more"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Mostra le formule e controlla le somme.",
+          "Dichiara ogni importo che hai ipotizzato.",
+          "Se puoi creare file, prepara anche il foglio Excel."
+        ],
+        "en": [
+          "Show the formulas and check the sums.",
+          "State every amount you assumed.",
+          "If you can create files, prepare the Excel sheet too."
+        ]
+      }
+    },
+    {
+      "id": "work_plan",
+      "label": {"it": "Piano di lavoro", "en": "Work plan"},
+      "variant": "business/organise",
+      "difficulty": 0.45,
+      "answer_tokens": 1200,
+      "words": [
+        "piano",
+        "piani",
+        "piano di lavoro",
+        "piano di progetto",
+        "piano d azione",
+        "piano di azione",
+        "piano operativo",
+        "piano di emergenza",
+        "roadmap",
+        "cronoprogramma",
+        "gantt",
+        "diagramma di gantt",
+        "calendario",
+        "calendari",
+        "turni",
+        "tabella dei turni",
+        "plan",
+        "plans",
+        "project plan",
+        "work plan",
+        "action plan",
+        "schedule",
+        "timeline",
+        "gantt chart",
+        "shift schedule"
+      ],
+      "skills": {"business": 5, "instructions": 3, "reasoning": 2},
+      "fields": ["use!", "deadline", "team", "budget"],
+      "parts": {
+        "it": [
+          "Obiettivo: il risultato finale e la data",
+          "Fasi: in ordine, con durata e dipendenze",
+          "Attività: chi fa che cosa, entro quando",
+          "Risorse: persone, costi e strumenti",
+          "Rischi: che cosa può bloccare tutto e come reagire",
+          "Controlli: quando verificare e che cosa"
+        ],
+        "en": [
+          "Goal: the final result and the date",
+          "Phases: in order, with duration and dependencies",
+          "Tasks: who does what, by when",
+          "Resources: people, costs and tools",
+          "Risks: what could block everything and how to react",
+          "Checks: when to check and what"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Metti le attività in una tabella.",
+          "Lascia un margine per gli imprevisti e dichiaralo.",
+          "Parti da ciò che va fatto per primo questa settimana."
+        ],
+        "en": [
+          "Put the tasks in a table.",
+          "Leave a margin for the unexpected and state it.",
+          "Start with what has to be done first this week."
+        ]
+      }
+    },
+    {
+      "id": "meeting",
+      "label": {"it": "Verbale o agenda", "en": "Minutes or agenda"},
+      "variant": "business/organise",
+      "difficulty": 0.25,
+      "answer_tokens": 500,
+      "words": [
+        "verbale",
+        "verbali",
+        "verbale di riunione",
+        "verbale della riunione",
+        "ordine del giorno",
+        "agenda",
+        "agenda della riunione",
+        "minutes",
+        "meeting minutes",
+        "meeting agenda",
+        "meeting notes"
+      ],
+      "skills": {"instructions": 4, "writing": 3, "long_texts": 3},
+      "fields": ["notes!", "audience"],
+      "parts": {
+        "it": [
+          "Dati: data, luogo, presenti e assenti",
+          "Decisioni: in cima, una per riga",
+          "Discussione: solo i punti che le spiegano",
+          "Compiti: chi, che cosa, entro quando",
+          "Prossima riunione: data e temi aperti"
+        ],
+        "en": [
+          "Details: date, place, who was there and who was not",
+          "Decisions: at the top, one per line",
+          "Discussion: only the points that explain them",
+          "Tasks: who, what, by when",
+          "Next meeting: date and open topics"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Usa solo ciò che c'è negli appunti.",
+          "Segnala i compiti senza responsabile o senza data."
+        ],
+        "en": ["Use only what is in the notes.", "Flag tasks without an owner or a date."]
+      }
+    },
+    {
+      "id": "survey",
+      "label": {"it": "Questionario", "en": "Survey"},
+      "variant": "business/organise",
+      "difficulty": 0.35,
+      "answer_tokens": 700,
+      "words": [
+        "questionario",
+        "questionari",
+        "sondaggio",
+        "sondaggi",
+        "modulo",
+        "moduli",
+        "intervista",
+        "interviste",
+        "domande per un intervista",
+        "domande per un colloquio",
+        "domande per il colloquio",
+        "survey",
+        "surveys",
+        "questionnaire",
+        "questionnaires",
+        "poll",
+        "interview questions",
+        "form"
+      ],
+      "skills": {"instructions": 4, "business": 3, "writing": 3},
+      "unless": "\\b(?:html|react|javascript|css|php)\\b|\\bmodul[oi] (?:python|arduino|esp32|node)",
+      "fields": ["use!", "audience!", "tool"],
+      "parts": {
+        "it": [
+          "Scopo: la decisione che le risposte devono aiutare",
+          "Domande: al massimo dieci, dalla più semplice",
+          "Risposte: scale uguali tra loro, con «non so»",
+          "Dati personali: solo quelli indispensabili, alla fine",
+          "Analisi: come leggere i risultati"
+        ],
+        "en": [
+          "Purpose: the decision the answers must support",
+          "Questions: ten at most, the simplest first",
+          "Answers: consistent scales, with “don't know”",
+          "Personal data: only what is essential, at the end",
+          "Analysis: how to read the results"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Domande neutre, una cosa alla volta.",
+          "Meno di cinque minuti per rispondere.",
+          "Togli le domande di cui non userei la risposta."
+        ],
+        "en": [
+          "Neutral questions, one thing at a time.",
+          "Less than five minutes to answer.",
+          "Drop the questions whose answers I would not use."
+        ]
+      }
+    },
+    {
+      "id": "website",
+      "label": {"it": "Sito web", "en": "Website"},
+      "variant": "coding/system",
+      "difficulty": 0.5,
+      "answer_tokens": 3800,
+      "words": [
+        "sito",
+        "siti",
+        "sito web",
+        "siti web",
+        "sito internet",
+        "sito vetrina",
+        "sito aziendale",
+        "sito e commerce",
+        "landing page",
+        "landing pages",
+        "landing",
+        "pagina web",
+        "pagine web",
+        "pagina html",
+        "pagina di vendita",
+        "home page",
+        "homepage",
+        "e commerce",
+        "ecommerce",
+        "negozio online",
+        "portfolio",
+        "portfolio online",
+        "blog",
+        "website",
+        "websites",
+        "web site",
+        "web page",
+        "webpage",
+        "online store",
+        "online shop"
+      ],
+      "skills": {"web": 7, "instructions": 2, "creativity": 1},
+      "fields": ["business!", "sections", "style", "technology"],
+      "role": {
+        "it": "un web designer che scrive anche il codice",
+        "en": "a web designer who also writes the code"
+      },
+      "parts": {
+        "it": [
+          "Sezioni: in ordine, con lo scopo di ognuna",
+          "Testi: titoli e contenuti veri, non segnaposto",
+          "Aspetto: gerarchia visiva leggibile, spazi e colori coerenti",
+          "Codice: rispetta le tecnologie indicate e includi le istruzioni di avvio",
+          "Pubblicazione: come metterlo online, passo per passo"
+        ],
+        "en": [
+          "Sections: in order, with the purpose of each",
+          "Texts: real headings and content, not placeholders",
+          "Appearance: clear visual hierarchy, consistent spacing and colours",
+          "Code: use the requested technologies and include setup instructions",
+          "Publishing: how to put it online, step by step"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Dai il codice completo, senza parti da finire.",
+          "Stessa cura su telefono e computer.",
+          "Rispetta accessibilità e velocità: contrasto, testi alternativi, immagini leggere.",
+          "Evita l'aspetto generico dei siti fatti dall'IA."
+        ],
+        "en": [
+          "Give the complete code, with nothing left to finish.",
+          "The same care on phones and computers.",
+          "Mind accessibility and speed: contrast, alternative texts, light images.",
+          "Avoid the generic look of AI-made sites."
+        ]
+      }
+    },
+    {
+      "id": "app",
+      "label": {"it": "Applicazione", "en": "Application"},
+      "variant": "coding/system",
+      "difficulty": 0.6,
+      "answer_tokens": 4500,
+      "words": [
+        "app",
+        "apps",
+        "applicazione",
+        "applicazioni",
+        "web app",
+        "webapp",
+        "app mobile",
+        "app android",
+        "app ios",
+        "gestionale",
+        "gestionali",
+        "software",
+        "piattaforma",
+        "piattaforme",
+        "videogioco",
+        "videogiochi",
+        "videogame",
+        "gioco in python",
+        "gioco html",
+        "gioco in html",
+        "gioco javascript",
+        "gioco per browser",
+        "gioco per il browser",
+        "estensione chrome",
+        "estensione per chrome",
+        "estensione per il browser",
+        "plugin",
+        "chatbot",
+        "bot",
+        "bot telegram",
+        "bot discord",
+        "saas",
+        "mvp",
+        "dashboard",
+        "application",
+        "applications",
+        "mobile app",
+        "platform",
+        "video game",
+        "browser game",
+        "browser extension",
+        "chrome extension",
+        "telegram bot",
+        "discord bot"
+      ],
+      "skills": {"code": 6, "web": 2, "reasoning": 2},
+      "fields": ["features!", "runs_on", "technology"],
+      "role": {
+        "it": "uno sviluppatore esperto che parte dalla versione più piccola che funziona",
+        "en": "an experienced developer who starts from the smallest version that works"
+      },
+      "parts": {
+        "it": [
+          "Scopo: chi la usa e quale problema risolve",
+          "Funzioni: prima quelle essenziali, poi il resto",
+          "Schermate: elenco, con che cosa si fa in ognuna",
+          "Dati: che cosa si salva, con i campi",
+          "Codice: file completi, ognuno con nome e percorso",
+          "Prove: comandi per avviarla, dati di esempio e test"
+        ],
+        "en": [
+          "Purpose: who uses it and which problem it solves",
+          "Features: the essential ones first, then the rest",
+          "Screens: a list, with what happens in each",
+          "Data: what is stored, with the fields",
+          "Code: complete files, each with its name and path",
+          "Tests: commands to start it, sample data and tests"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Se le tecnologie non sono indicate, scegli le più semplici e spiega perché.",
+          "Gestisci errori, permessi e input non validi; tieni password e chiavi fuori dal codice.",
+          "Procedi a passi: dopo ognuno dimmi come controllare che funzioni."
+        ],
+        "en": [
+          "If no technology is given, choose the simplest and explain why.",
+          "Handle errors, permissions and invalid input; keep passwords and keys out of the code.",
+          "Work in steps: after each one tell me how to check that it works."
+        ]
+      }
+    },
+    {
+      "id": "database",
+      "label": {"it": "Schema di database", "en": "Database schema"},
+      "variant": "coding/system",
+      "difficulty": 0.45,
+      "answer_tokens": 1300,
+      "words": [
+        "database",
+        "schema di database",
+        "schema del database",
+        "schema er",
+        "modello dati",
+        "modello di dati",
+        "modello dei dati",
+        "database schema",
+        "data model",
+        "er diagram"
+      ],
+      "skills": {"code": 8, "reasoning": 2},
+      "fields": ["use!", "technology"],
+      "parts": {
+        "it": [
+          "Tabelle: quali sono e a che cosa servono",
+          "Campi: nome, tipo, obbligatorio o no, esempio",
+          "Relazioni: chiavi e vincoli, con il motivo",
+          "Indici: quali servono e per quali ricerche",
+          "SQL: istruzioni complete per creare tutto",
+          "Prova: dati di esempio e tre query tipiche"
+        ],
+        "en": [
+          "Tables: which ones and what they are for",
+          "Fields: name, type, required or not, example",
+          "Relations: keys and constraints, with the reason",
+          "Indexes: which are needed and for which searches",
+          "SQL: complete statements to create everything",
+          "Test: sample data and three typical queries"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Evita dati duplicati e spiega le eccezioni.",
+          "Indica per quale database è scritto.",
+          "Segnala i dati personali da proteggere."
+        ],
+        "en": [
+          "Avoid duplicated data and explain any exceptions.",
+          "Say which database it is written for.",
+          "Flag the personal data to protect."
+        ]
+      }
+    },
+    {
+      "id": "code",
+      "label": {"it": "Codice", "en": "Code"},
+      "variant": "coding/write",
+      "difficulty": 0.35,
+      "answer_tokens": 900,
+      "words": [
+        "codice",
+        "codici",
+        "script",
+        "script python",
+        "script bash",
+        "funzione",
+        "funzioni",
+        "macro",
+        "macro excel",
+        "query",
+        "query sql",
+        "regex",
+        "espressione regolare",
+        "algoritmo",
+        "algoritmi",
+        "programma python",
+        "programma in python",
+        "programma java",
+        "programma in java",
+        "programma in c",
+        "programma arduino",
+        "componente react",
+        "code",
+        "code snippet",
+        "snippet",
+        "scripts",
+        "function",
+        "functions",
+        "algorithm",
+        "regular expression",
+        "python program",
+        "python script",
+        "java program",
+        "react component",
+        "programma che",
+        "programma per",
+        "program that",
+        "program to"
+      ],
+      "leads_to": ["website", "app", "spreadsheet", "chart"],
+      "fields": ["technology", "sample"]
+    },
+    {
+      "id": "spreadsheet",
+      "label": {"it": "Foglio di calcolo", "en": "Spreadsheet"},
+      "variant": "data/method",
+      "difficulty": 0.4,
+      "answer_tokens": 1000,
+      "words": [
+        "foglio di calcolo",
+        "fogli di calcolo",
+        "foglio excel",
+        "fogli excel",
+        "file excel",
+        "excel",
+        "tabella excel",
+        "foglio google",
+        "google sheet",
+        "google sheets",
+        "formula excel",
+        "formula di excel",
+        "formule excel",
+        "spreadsheet",
+        "spreadsheets",
+        "excel sheet",
+        "excel file",
+        "excel formula"
+      ],
+      "skills": {"code": 4, "instructions": 4, "math": 2},
+      "stands_alone": true,
+      "fields": ["use!", "columns", "sample"],
+      "parts": {
+        "it": [
+          "Fogli: quanti sono e a che cosa serve ognuno",
+          "Colonne: nome, tipo di dato ed esempio",
+          "Formule: pronte da copiare, con la cella in cui vanno",
+          "Controlli: elenchi a discesa, formati e avvisi per gli errori",
+          "Riepilogo: totali e un grafico utile",
+          "Prova: dieci righe di dati di esempio"
+        ],
+        "en": [
+          "Sheets: how many and what each one is for",
+          "Columns: name, data type and example",
+          "Formulas: ready to copy, with the cell they go in",
+          "Checks: drop-down lists, formats and error alerts",
+          "Overview: totals and a useful chart",
+          "Test: ten rows of sample data"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Scrivi le funzioni con i nomi della versione italiana di Excel.",
+          "Spiega ogni formula in una riga.",
+          "Se puoi creare file, prepara anche quello .xlsx."
+        ],
+        "en": [
+          "Say which version of Excel each function needs.",
+          "Explain each formula in one line.",
+          "If you can create files, prepare the .xlsx one too."
+        ]
+      }
+    },
+    {
+      "id": "table",
+      "label": {"it": "Tabella", "en": "Table"},
+      "variant": "knowledge/explain",
+      "difficulty": 0.3,
+      "answer_tokens": 600,
+      "words": [
+        "tabella",
+        "tabelle",
+        "tabella comparativa",
+        "tabella di confronto",
+        "table",
+        "tables",
+        "comparison table",
+        "comparison chart"
+      ],
+      "skills": {"facts": 4, "instructions": 4, "reasoning": 2},
+      "unless": "\\b(?:sql|html|css|latex|mysql|postgres\\w*|database|react)\\b",
+      "fields": ["topic!", "columns"],
+      "parts": {
+        "it": [
+          "Colonne: poche e confrontabili, con l'unità di misura",
+          "Righe: in ordine di importanza",
+          "Note: fonte e data dei dati",
+          "Conclusione: che cosa si nota, in due righe"
+        ],
+        "en": [
+          "Columns: few and comparable, with the unit",
+          "Rows: in order of importance",
+          "Notes: source and date of the data",
+          "Conclusion: what stands out, in two lines"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Se un dato non è certo scrivi «da verificare».",
+          "Celle brevi, una sola informazione per cella."
+        ],
+        "en": [
+          "If a figure is not certain write “to be checked”.",
+          "Short cells, one piece of information each."
+        ]
+      }
+    },
+    {
+      "id": "chart",
+      "label": {"it": "Grafico", "en": "Chart"},
+      "variant": "data/chart",
+      "difficulty": 0.3,
+      "answer_tokens": 650,
+      "words": [
+        "grafico",
+        "grafici",
+        "diagramma",
+        "diagrammi",
+        "diagramma di flusso",
+        "istogramma",
+        "istogrammi",
+        "organigramma",
+        "mappa mentale",
+        "mappe mentali",
+        "infografica",
+        "infografiche",
+        "flowchart",
+        "flow chart",
+        "chart",
+        "charts",
+        "graph",
+        "graphs",
+        "diagram",
+        "diagrams",
+        "infographic",
+        "infographics",
+        "mind map",
+        "mindmap"
+      ],
+      "skills": {"code": 5, "instructions": 4, "reasoning": 1},
+      "fields": ["topic!", "data", "tool"],
+      "parts": {
+        "it": [
+          "Messaggio: che cosa si deve capire a colpo d'occhio",
+          "Tipo: il più adatto a questi dati, e perché",
+          "Dati: quali usare e in che ordine",
+          "Aspetto: titolo che dice la conclusione, etichette, pochi colori",
+          "Realizzazione: codice pronto da usare o passaggi nel programma scelto"
+        ],
+        "en": [
+          "Message: what must be clear at a glance",
+          "Type: the best one for this data, and why",
+          "Data: which to use and in what order",
+          "Look: a title that states the conclusion, labels, few colours",
+          "Making it: ready-to-use code, or the steps in the chosen program"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Niente effetti 3D né assi troncati.",
+          "Se mancano i dati usane di esempio e dichiaralo."
+        ],
+        "en": [
+          "No 3D effects and no truncated axes.",
+          "If data is missing use sample data and say so."
+        ]
+      }
+    },
+    {
+      "id": "story",
+      "label": {"it": "Racconto", "en": "Story"},
+      "variant": "creative/story",
+      "difficulty": 0.4,
+      "answer_tokens": 1300,
+      "words": [
+        "racconto",
+        "racconti",
+        "racconto breve",
+        "storia",
+        "storie",
+        "storiella",
+        "favola",
+        "favole",
+        "fiaba",
+        "fiabe",
+        "novella",
+        "novelle",
+        "trama",
+        "trame",
+        "fanfiction",
+        "story",
+        "stories",
+        "short story",
+        "bedtime story",
+        "tale",
+        "tales",
+        "fairy tale",
+        "story plot",
+        "fan fiction"
+      ],
+      "unless": "\\bstorie? (?:instagram|ig|su instagram|per instagram)|\\binstagram stor(?:y|ies)|\\bstoria (?:d['’]italia|dell['’]arte|romana|contemporanea|medievale|moderna)",
+      "fields": ["plot!", "genre", "audience", "length"],
+      "parts": {
+        "it": [
+          "Inizio: un personaggio che vuole qualcosa, già in azione",
+          "Ostacolo: ciò che glielo impedisce e peggiora",
+          "Svolta: una scelta che cambia tutto",
+          "Finale: una conseguenza inattesa ma logica"
+        ],
+        "en": [
+          "Beginning: a character who wants something, already in action",
+          "Obstacle: what stands in the way and gets worse",
+          "Turn: a choice that changes everything",
+          "Ending: an unexpected but logical consequence"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Mostra le emozioni con gesti e dialoghi, senza spiegarle.",
+          "Evita nomi, ambienti e finali già visti.",
+          "Scrivi solo il racconto, senza commenti."
+        ],
+        "en": [
+          "Show emotions through gestures and dialogue, without explaining them.",
+          "Avoid names, settings and endings seen before.",
+          "Write only the story, without comments."
+        ]
+      }
+    },
+    {
+      "id": "book",
+      "label": {"it": "Libro", "en": "Book"},
+      "variant": "creative/story",
+      "difficulty": 0.6,
+      "answer_tokens": 3000,
+      "words": [
+        "libro",
+        "libri",
+        "ebook",
+        "e book",
+        "romanzo",
+        "romanzi",
+        "capitolo",
+        "capitoli",
+        "primo capitolo",
+        "book",
+        "books",
+        "novel",
+        "novels",
+        "chapter",
+        "chapters",
+        "first chapter"
+      ],
+      "skills": {"creativity": 4, "writing": 4, "long_texts": 2},
+      "fields": ["plot!", "genre", "audience"],
+      "role": {
+        "it": "un editor che ha pubblicato molti libri",
+        "en": "an editor who has published many books"
+      },
+      "parts": {
+        "it": [
+          "Idea: una frase che dice perché leggere proprio questo",
+          "Lettore: chi è e che cosa cerca",
+          "Indice: ogni capitolo con tre righe di contenuto",
+          "Voce: tono e punto di vista, con un paragrafo di esempio",
+          "Primo capitolo: completo, con un finale che spinge a continuare"
+        ],
+        "en": [
+          "Idea: one sentence that says why to read this very book",
+          "Reader: who they are and what they look for",
+          "Contents: every chapter with three lines about it",
+          "Voice: tone and point of view, with a sample paragraph",
+          "First chapter: complete, with an ending that makes you go on"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Procedi un capitolo alla volta e aspetta la mia conferma.",
+          "Tieni un elenco di personaggi, luoghi e fatti già scritti, per restare coerente."
+        ],
+        "en": [
+          "Work one chapter at a time and wait for my go-ahead.",
+          "Keep a list of characters, places and facts already written, to stay consistent."
+        ]
+      }
+    },
+    {
+      "id": "screenplay",
+      "label": {"it": "Copione", "en": "Script"},
+      "variant": "creative/story",
+      "difficulty": 0.4,
+      "answer_tokens": 1100,
+      "words": [
+        "sceneggiatura",
+        "sceneggiature",
+        "copione",
+        "copioni",
+        "script video",
+        "script per un video",
+        "script per video",
+        "script per il video",
+        "script per youtube",
+        "script per tiktok",
+        "script per un reel",
+        "script per un podcast",
+        "testo per un video",
+        "testo del video",
+        "testo per un reel",
+        "testo per un podcast",
+        "testo per uno spot",
+        "dialogo",
+        "dialoghi",
+        "storyboard",
+        "screenplay",
+        "video script",
+        "youtube script",
+        "podcast script",
+        "script for a video",
+        "script for a podcast",
+        "dialogue"
+      ],
+      "skills": {"creativity": 6, "writing": 4},
+      "fields": ["topic!", "duration", "platform", "tone"],
+      "parts": {
+        "it": [
+          "Gancio: i primi tre secondi",
+          "Scene: numerate, con luogo, azione e durata",
+          "Battute: naturali, provate ad alta voce",
+          "Immagini e suoni: inquadrature, scritte e musica",
+          "Finale: un invito o un'ultima immagine"
+        ],
+        "en": [
+          "Hook: the first three seconds",
+          "Scenes: numbered, with place, action and length",
+          "Lines: natural, tested aloud",
+          "Pictures and sound: shots, captions and music",
+          "Ending: an invitation or a last image"
+        ]
+      },
+      "rules": {
+        "it": [
+          "La somma dei secondi deve corrispondere alla durata.",
+          "Ogni scena fa avanzare la storia.",
+          "Usa solo mezzi alla mia portata, se non dico altro."
+        ],
+        "en": [
+          "The seconds must add up to the total length.",
+          "Every scene moves the story forward.",
+          "Use only means within my reach, unless I say otherwise."
+        ]
+      }
+    },
+    {
+      "id": "verse",
+      "label": {"it": "Poesia o canzone", "en": "Poem or song"},
+      "variant": "creative/verse",
+      "difficulty": 0.3,
+      "answer_tokens": 350,
+      "words": [
+        "poesia",
+        "poesie",
+        "canzone",
+        "canzoni",
+        "testo di una canzone",
+        "testo per una canzone",
+        "testo rap",
+        "filastrocca",
+        "filastrocche",
+        "sonetto",
+        "haiku",
+        "strofa",
+        "strofe",
+        "ritornello",
+        "rap",
+        "ninna nanna",
+        "jingle",
+        "inno",
+        "poem",
+        "poems",
+        "song",
+        "songs",
+        "song lyrics",
+        "lyrics",
+        "nursery rhyme",
+        "rhyme",
+        "limerick",
+        "sonnet",
+        "verse",
+        "chorus",
+        "lullaby"
+      ],
+      "fields": ["topic!", "verse_style", "tone"]
+    },
+    {
+      "id": "ideas",
+      "label": {"it": "Idee e nomi", "en": "Ideas and names"},
+      "variant": "creative/ideas",
+      "difficulty": 0.25,
+      "answer_tokens": 400,
+      "words": [
+        "idea",
+        "idee",
+        "spunti",
+        "temi per",
+        "argomenti per",
+        "slogan",
+        "payoff",
+        "hashtag",
+        "nome per",
+        "nomi per",
+        "nome d arte",
+        "titolo per",
+        "titoli per",
+        "titolo",
+        "titoli",
+        "ideas",
+        "tagline",
+        "taglines",
+        "hashtags",
+        "name for",
+        "names for",
+        "title for",
+        "titles for",
+        "titles",
+        "brainstorm",
+        "brainstorming"
+      ],
+      "unless": "\\bidee? (?:(?:per|di) (?:\\w+ )?)?regal\\w+|\\bgift ideas?\\b",
+      "fields": ["use!", "tone"]
+    },
+    {
+      "id": "joke",
+      "label": {"it": "Battuta", "en": "Joke"},
+      "variant": "creative/humour",
+      "difficulty": 0.2,
+      "answer_tokens": 100,
+      "words": [
+        "barzelletta",
+        "barzellette",
+        "battuta",
+        "battute",
+        "indovinello",
+        "indovinelli",
+        "joke",
+        "jokes",
+        "riddle",
+        "riddles",
+        "pun",
+        "puns"
+      ]
+    },
+    {
+      "id": "lesson",
+      "label": {"it": "Lezione", "en": "Lesson"},
+      "variant": "knowledge/lesson",
+      "difficulty": 0.45,
+      "answer_tokens": 1700,
+      "words": [
+        "lezione",
+        "lezioni",
+        "piano di lezione",
+        "unità didattica",
+        "unità di apprendimento",
+        "uda",
+        "corso",
+        "corsi",
+        "corso online",
+        "percorso didattico",
+        "percorso formativo",
+        "laboratorio",
+        "workshop",
+        "lesson",
+        "lessons",
+        "lesson plan",
+        "lesson plans",
+        "course",
+        "online course",
+        "teaching unit"
+      ],
+      "stands_alone": true,
+      "unless": "\\b(?:laboratorio (?:analisi|medico)|corso (?:di laurea|d['’]acqua))",
+      "fields": ["topic!", "level!", "duration"],
+      "role": {
+        "it": "un insegnante che sa farsi ascoltare",
+        "en": "a teacher who knows how to hold attention"
+      },
+      "parts": {
+        "it": [
+          "Obiettivi: che cosa sapranno fare alla fine",
+          "Prerequisiti: che cosa devono già sapere",
+          "Attività: passo per passo, con minuti e materiali",
+          "Spiegazione: il concetto chiave, con un esempio vicino a loro",
+          "Esercizi: dal facile al difficile, con le soluzioni",
+          "Verifica: come capire chi ha imparato",
+          "Adattamenti: per chi fa fatica e per chi è avanti"
+        ],
+        "en": [
+          "Goals: what they will be able to do at the end",
+          "Prerequisites: what they must already know",
+          "Activities: step by step, with minutes and materials",
+          "Explanation: the key concept, with an example close to them",
+          "Exercises: from easy to hard, with solutions",
+          "Assessment: how to tell who has learned",
+          "Adaptations: for those who struggle and those who are ahead"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Per almeno metà del tempo devono lavorare loro.",
+          "Usa materiali facili da trovare."
+        ],
+        "en": [
+          "For at least half the time they should be doing the work.",
+          "Use materials that are easy to find."
+        ]
+      }
+    },
+    {
+      "id": "exercises",
+      "label": {"it": "Esercizi e verifiche", "en": "Exercises and tests"},
+      "variant": "knowledge/lesson",
+      "difficulty": 0.35,
+      "answer_tokens": 900,
+      "words": [
+        "esercizio",
+        "esercizi",
+        "verifica",
+        "verifiche",
+        "quiz",
+        "test",
+        "test a risposta multipla",
+        "domande a risposta multipla",
+        "domande di verifica",
+        "domande per la verifica",
+        "domande di ripasso",
+        "flashcard",
+        "flashcards",
+        "cruciverba",
+        "compito in classe",
+        "esame",
+        "exercise",
+        "exercises",
+        "quizzes",
+        "worksheet",
+        "worksheets",
+        "multiple choice questions",
+        "practice questions",
+        "crossword",
+        "exam"
+      ],
+      "unless": "\\btest (?:unitar\\w+|automatic\\w+|d['’]integrazione|di turing|a/b|cases?|suite)|\\b(?:unit|integration|automated|a/b|playwright|cypress) tests?|\\b(?:pytest|jest|junit|cypress|playwright|selenium)\\b",
+      "fields": ["topic!", "level!", "length"],
+      "parts": {
+        "it": [
+          "Esercizi: difficoltà crescente, consegne non ambigue",
+          "Tipi: coerenti con il formato e gli obiettivi indicati",
+          "Soluzioni: solo se richieste, separate dalle domande",
+          "Valutazione: per una verifica specifica il criterio di assegnazione dei punti"
+        ],
+        "en": [
+          "Exercises: increasing difficulty, unambiguous tasks",
+          "Types: follow the requested format and learning goals",
+          "Solutions: only if requested, separate from the questions",
+          "Scoring: for a test, explain how marks are awarded"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Ogni domanda verifica una cosa sola, senza trabocchetti.",
+          "Le risposte sbagliate devono essere credibili.",
+          "Ricontrolla che ogni soluzione sia giusta."
+        ],
+        "en": [
+          "Every question checks one thing, without tricks.",
+          "Wrong answers must be plausible.",
+          "Double-check that every solution is right."
+        ]
+      }
+    },
+    {
+      "id": "itinerary",
+      "label": {"it": "Itinerario di viaggio", "en": "Travel itinerary"},
+      "variant": "knowledge/plan",
+      "difficulty": 0.4,
+      "answer_tokens": 1300,
+      "words": [
+        "itinerario",
+        "itinerari",
+        "viaggio",
+        "viaggi",
+        "vacanza",
+        "vacanze",
+        "gita",
+        "weekend",
+        "fine settimana",
+        "programma di viaggio",
+        "piano di viaggio",
+        "itinerario di viaggio",
+        "tour",
+        "itinerary",
+        "itineraries",
+        "trip",
+        "trips",
+        "vacation",
+        "holiday",
+        "road trip",
+        "travel plan",
+        "travel itinerary"
+      ],
+      "skills": {"facts": 4, "instructions": 4, "conversation": 2},
+      "needs_web": true,
+      "stands_alone": true,
+      "fields": ["destination!", "dates!", "travellers", "budget", "interests"],
+      "role": {
+        "it": "una guida del posto che conosce tempi e distanze reali",
+        "en": "a local guide who knows real times and distances"
+      },
+      "parts": {
+        "it": [
+          "In breve: giorni, zone e spesa prevista",
+          "Giorno per giorno: mattina, pomeriggio e sera, con i tempi di spostamento",
+          "Dormire: zone consigliate e perché",
+          "Mangiare: piatti e posti tipici, con fascia di prezzo",
+          "Prenotazioni: che cosa bloccare prima e quando",
+          "Piano B: per pioggia o chiusure"
+        ],
+        "en": [
+          "In short: days, areas and expected cost",
+          "Day by day: morning, afternoon and evening, with travel times",
+          "Sleeping: recommended areas and why",
+          "Eating: typical dishes and places, with price range",
+          "Bookings: what to reserve in advance and when",
+          "Plan B: for rain or closures"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Raggruppa i luoghi vicini e non riempire troppo le giornate.",
+          "Cerca sul web orari, prezzi e chiusure e indica la fonte.",
+          "Segnala ciò che non hai potuto verificare."
+        ],
+        "en": [
+          "Group nearby places and do not overfill the days.",
+          "Search the web for opening times, prices and closures and give the source.",
+          "Flag what you could not verify."
+        ]
+      }
+    },
+    {
+      "id": "training",
+      "label": {"it": "Scheda di allenamento", "en": "Training plan"},
+      "variant": "knowledge/plan",
+      "difficulty": 0.4,
+      "answer_tokens": 1100,
+      "words": [
+        "scheda di allenamento",
+        "schede di allenamento",
+        "scheda allenamento",
+        "scheda palestra",
+        "scheda per la palestra",
+        "programma di allenamento",
+        "piano di allenamento",
+        "routine di allenamento",
+        "allenamento",
+        "allenamenti",
+        "workout",
+        "workout plan",
+        "workout routine",
+        "workout program",
+        "training plan",
+        "training program",
+        "training schedule",
+        "gym plan",
+        "gym routine",
+        "fitness plan",
+        "running plan",
+        "exercise plan"
+      ],
+      "skills": {"instructions": 5, "medicine": 3, "facts": 2},
+      "stands_alone": true,
+      "fields": ["training_goal!", "fitness_level", "weekly_time", "equipment", "health"],
+      "role": {"it": "un preparatore atletico prudente", "en": "a careful personal trainer"},
+      "parts": {
+        "it": [
+          "Settimana tipo: giorni, durata e scopo di ogni seduta",
+          "Esercizi: serie, ripetizioni, recupero e versione più facile",
+          "Riscaldamento e defaticamento: per ogni seduta",
+          "Progressione: come aumentare per otto settimane",
+          "Segnali di stop: dolori e sintomi per cui fermarsi"
+        ],
+        "en": [
+          "Typical week: days, length and purpose of every session",
+          "Exercises: sets, reps, rest and an easier version",
+          "Warm-up and cool-down: for every session",
+          "Progression: how to increase over eight weeks",
+          "Stop signs: pains and symptoms that mean stop"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Adatta tutto al mio livello e a ciò che ho a disposizione.",
+          "Spiega l'esecuzione corretta in una riga per esercizio.",
+          "Se ci sono problemi di salute, rimandami a un medico."
+        ],
+        "en": [
+          "Adapt everything to my level and to what I have.",
+          "Explain the correct form in one line per exercise.",
+          "If there are health problems, refer me to a doctor."
+        ]
+      }
+    },
+    {
+      "id": "meal_plan",
+      "label": {"it": "Piano alimentare", "en": "Meal plan"},
+      "variant": "knowledge/plan",
+      "difficulty": 0.4,
+      "answer_tokens": 1200,
+      "words": [
+        "dieta",
+        "diete",
+        "dieta settimanale",
+        "piano alimentare",
+        "piani alimentari",
+        "menù settimanale",
+        "menu settimanale",
+        "menù della settimana",
+        "menu della settimana",
+        "piano pasti",
+        "meal plan",
+        "meal plans",
+        "weekly menu",
+        "diet",
+        "diet plan",
+        "meal prep plan"
+      ],
+      "skills": {"instructions": 4, "medicine": 4, "facts": 2},
+      "fields": ["training_goal!", "people", "allergies", "budget"],
+      "role": {"it": "un nutrizionista che cucina davvero", "en": "a nutritionist who really cooks"},
+      "parts": {
+        "it": [
+          "Sette giorni: colazione, pranzo, cena e spuntini",
+          "Quantità: porzioni in grammi e calorie indicative",
+          "Spesa: una lista unica, divisa per reparto",
+          "Anticipi: che cosa cucinare o tagliare prima",
+          "Sostituzioni: per ciò che non si trova o non piace"
+        ],
+        "en": [
+          "Seven days: breakfast, lunch, dinner and snacks",
+          "Amounts: portions in grams and approximate calories",
+          "Shopping: a single list, divided by aisle",
+          "Prep: what to cook or cut in advance",
+          "Swaps: for what cannot be found or is not liked"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Ingredienti comuni e di stagione, ricette sotto i 30 minuti.",
+          "Niente restrizioni drastiche: dichiara le ipotesi su calorie e fabbisogno.",
+          "Per malattie, gravidanza o farmaci rimandami a un medico."
+        ],
+        "en": [
+          "Common, seasonal ingredients and recipes under 30 minutes.",
+          "No drastic restrictions: state your assumptions on calories and needs.",
+          "For illness, pregnancy or medication refer me to a doctor."
+        ]
+      }
+    },
+    {
+      "id": "study_plan",
+      "label": {"it": "Piano di studio", "en": "Study plan"},
+      "variant": "knowledge/plan",
+      "difficulty": 0.35,
+      "answer_tokens": 900,
+      "words": [
+        "piano di studio",
+        "piani di studio",
+        "programma di studio",
+        "tabella di studio",
+        "calendario di studio",
+        "piano di ripasso",
+        "percorso di apprendimento",
+        "study plan",
+        "study schedule",
+        "revision plan",
+        "revision timetable",
+        "learning plan",
+        "learning path"
+      ],
+      "skills": {"instructions": 5, "conversation": 3, "facts": 2},
+      "stands_alone": true,
+      "fields": ["subject!", "deadline!", "study_time", "level"],
+      "parts": {
+        "it": [
+          "Partenza: che cosa so già e che cosa manca",
+          "Calendario: settimana per settimana, con ore e argomenti",
+          "Metodo: come studiare ogni argomento",
+          "Ripassi: quando e come, con prove di verifica",
+          "Recupero: che cosa fare se resto indietro"
+        ],
+        "en": [
+          "Start: what I already know and what is missing",
+          "Calendar: week by week, with hours and topics",
+          "Method: how to study each topic",
+          "Reviews: when and how, with practice tests",
+          "Catching up: what to do if I fall behind"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Usa al massimo l'80% del tempo che ho, il resto è margine.",
+          "Metti prima gli argomenti che pesano di più."
+        ],
+        "en": [
+          "Use 80% of my time at most, the rest is margin.",
+          "Put the topics that count most first."
+        ]
+      }
+    },
+    {
+      "id": "recipe",
+      "label": {"it": "Ricetta", "en": "Recipe"},
+      "variant": "knowledge/howto",
+      "difficulty": 0.2,
+      "answer_tokens": 600,
+      "words": ["ricetta", "ricette", "recipe", "recipes"],
+      "stands_alone": true,
+      "fields": ["dish!", "people", "allergies"],
+      "parts": {
+        "it": [
+          "Ingredienti: dosi in grammi, con le possibili sostituzioni",
+          "Tempi: preparazione, cottura e riposo",
+          "Passi: numerati, con temperature e segnali per capire se è pronto",
+          "Errori da evitare: i due più comuni",
+          "Conservazione: quanto dura e come scaldarla"
+        ],
+        "en": [
+          "Ingredients: amounts in grams, with possible swaps",
+          "Times: preparation, cooking and resting",
+          "Steps: numbered, with temperatures and signs that it is ready",
+          "Mistakes to avoid: the two most common",
+          "Storage: how long it keeps and how to reheat it"
+        ]
+      },
+      "rules": {
+        "it": ["Usa attrezzi normali di una cucina di casa."],
+        "en": ["Use ordinary home kitchen tools."]
+      }
+    },
+    {
+      "id": "summary",
+      "label": {"it": "Riassunto", "en": "Summary"},
+      "variant": "summary/text",
+      "difficulty": 0.25,
+      "answer_tokens": 450,
+      "words": [
+        "riassunto",
+        "riassunti",
+        "sintesi",
+        "abstract",
+        "recap",
+        "schema",
+        "schemi",
+        "schema riassuntivo",
+        "mappa concettuale",
+        "mappe concettuali",
+        "appunti",
+        "summary",
+        "summaries",
+        "outline",
+        "concept map",
+        "notes",
+        "bullet summary"
+      ],
+      "stands_alone": true,
+      "unless": "\\bschem[ai] (?:elettric\\w+|elettronic\\w+|di (?:database|collegamento|montaggio)|er\\b|del database)",
+      "fields": ["length", "audience"]
+    },
+    {
+      "id": "checklist",
+      "label": {"it": "Lista di controllo", "en": "Checklist"},
+      "variant": "knowledge/howto",
+      "difficulty": 0.2,
+      "answer_tokens": 350,
+      "words": [
+        "checklist",
+        "check list",
+        "lista di controllo",
+        "lista delle cose da fare",
+        "lista di cose da fare",
+        "lista delle cose da portare",
+        "lista della spesa",
+        "lista per la valigia",
+        "to do list",
+        "todo list",
+        "shopping list",
+        "packing list"
+      ],
+      "stands_alone": true,
+      "fields": ["use!"],
+      "rules": {
+        "it": [
+          "Una sola azione per riga, che inizi con un verbo.",
+          "Ordina le voci per momento e raggruppale.",
+          "Segna quelle indispensabili.",
+          "Aggiungi le due cose che quasi tutti dimenticano."
+        ],
+        "en": [
+          "One action per line, starting with a verb.",
+          "Order the items by time and group them.",
+          "Mark the essential ones.",
+          "Add the two things almost everyone forgets."
+        ]
+      }
+    },
+    {
+      "id": "guide",
+      "label": {"it": "Guida", "en": "Guide"},
+      "variant": "knowledge/howto",
+      "difficulty": 0.4,
+      "answer_tokens": 1300,
+      "words": [
+        "guida",
+        "guide",
+        "guida passo passo",
+        "manuale",
+        "manuali",
+        "tutorial",
+        "vademecum",
+        "istruzioni",
+        "procedura",
+        "procedure",
+        "faq",
+        "documentazione",
+        "readme",
+        "manual",
+        "manuals",
+        "handbook",
+        "how to guide",
+        "step by step guide",
+        "instructions",
+        "documentation",
+        "sop"
+      ],
+      "skills": {"instructions": 4, "facts": 3, "writing": 3},
+      "fields": ["topic!", "audience", "tool"],
+      "parts": {
+        "it": [
+          "A chi serve: che cosa si saprà fare alla fine",
+          "Prima di iniziare: materiali, tempi e costi",
+          "Passi: numerati, uno per azione, con il risultato atteso",
+          "Problemi comuni: sintomo, causa e rimedio",
+          "In breve: una lista di controllo di una pagina"
+        ],
+        "en": [
+          "Who it is for: what they will be able to do at the end",
+          "Before you start: materials, time and costs",
+          "Steps: numbered, one per action, with the expected result",
+          "Common problems: symptom, cause and fix",
+          "In short: a one-page checklist"
+        ]
+      },
+      "rules": {
+        "it": [
+          "Ogni passo si deve poter fare senza altre informazioni.",
+          "Segnala i passaggi rischiosi prima di descriverli.",
+          "Non inventare menu, pulsanti o codici: se cambiano tra versioni, dillo."
+        ],
+        "en": [
+          "Every step must be doable without other information.",
+          "Flag risky steps before describing them.",
+          "Do not make up menus, buttons or codes: if they change between versions, say so."
+        ]
+      }
+    },
+    {
+      "id": "logo",
+      "label": {"it": "Logo", "en": "Logo"},
+      "variant": "image/create",
+      "difficulty": 0.2,
+      "answer_tokens": 200,
+      "words": [
+        "logo",
+        "loghi",
+        "logotipo",
+        "marchio grafico",
+        "icona",
+        "icone",
+        "favicon",
+        "logos",
+        "icon",
+        "icons"
+      ],
+      "board": "image/graphics",
+      "stands_alone": true,
+      "fields": ["scene!", "lettering", "art_style", "colours"],
+      "rules": {
+        "it": [
+          "Forme semplici e riconoscibili anche in piccolo e in bianco e nero.",
+          "Usa la palette richiesta e mantieni il contrasto con lo sfondo.",
+          "Se c'è una scritta, riportala esatta e ben leggibile; altrimenti nessun testo.",
+          "Mantieni leggibile il profilo anche nelle dimensioni di un’icona."
+        ],
+        "en": [
+          "Simple shapes, recognisable even small and in black and white.",
+          "Use the requested palette and maintain contrast with the background.",
+          "If there is lettering, reproduce it exactly and legibly; otherwise no text.",
+          "Keep the silhouette legible even at icon size."
+        ]
+      }
+    },
+    {
+      "id": "poster",
+      "label": {"it": "Locandina o grafica", "en": "Poster or graphic"},
+      "variant": "image/create",
+      "difficulty": 0.25,
+      "answer_tokens": 200,
+      "words": [
+        "locandina",
+        "locandine",
+        "volantino",
+        "volantini",
+        "manifesto",
+        "manifesti",
+        "poster",
+        "brochure",
+        "dépliant",
+        "depliant",
+        "copertina",
+        "copertine",
+        "biglietto da visita",
+        "biglietti da visita",
+        "invito",
+        "inviti",
+        "banner",
+        "miniatura",
+        "miniatura youtube",
+        "thumbnail",
+        "thumbnails",
+        "maglietta",
+        "magliette",
+        "etichetta",
+        "etichette",
+        "adesivo",
+        "adesivi",
+        "posters",
+        "flyer",
+        "flyers",
+        "cover",
+        "covers",
+        "book cover",
+        "business card",
+        "business cards",
+        "invitation",
+        "invitations",
+        "t shirt",
+        "t shirt design",
+        "sticker",
+        "stickers",
+        "label"
+      ],
+      "board": "image/graphics",
+      "stands_alone": true,
+      "fields": ["scene!", "lettering!", "art_style", "colours", "format"],
+      "rules": {
+        "it": [
+          "Un solo elemento principale, visibile da lontano.",
+          "Riporta i testi esatti, senza aggiungerne altri.",
+          "Gerarchia chiara: titolo grande, dettagli piccoli, molto spazio vuoto.",
+          "Contrasto forte tra testo e sfondo."
+        ],
+        "en": [
+          "One main element, visible from a distance.",
+          "Reproduce the texts exactly, without adding any.",
+          "Clear hierarchy: large title, small details, plenty of empty space.",
+          "Strong contrast between text and background."
+        ]
+      }
+    },
+    {
+      "id": "photo",
+      "label": {"it": "Fotografia", "en": "Photograph"},
+      "variant": "image/create",
+      "difficulty": 0.2,
+      "answer_tokens": 200,
+      "words": [
+        "foto",
+        "fotografia",
+        "fotografie",
+        "immagine realistica",
+        "immagine fotorealistica",
+        "photo",
+        "photos",
+        "photograph",
+        "photographs",
+        "realistic image",
+        "photorealistic image"
+      ],
+      "board": "image/photo",
+      "stands_alone": true,
+      "fields": ["scene!", "shot", "art_style", "format"],
+      "rules": {
+        "it": [
+          "Luce naturale e coerente, con ombre credibili.",
+          "Dettagli reali: materiali, imperfezioni, profondità di campo.",
+          "Mani, volti e oggetti con proporzioni corrette.",
+          "Nessuna scritta o filigrana non richiesta."
+        ],
+        "en": [
+          "Natural, consistent light with believable shadows.",
+          "Real details: materials, imperfections, depth of field.",
+          "Hands, faces and objects with correct proportions.",
+          "No unrequested text or watermarks."
+        ]
+      }
+    },
+    {
+      "id": "portrait",
+      "label": {"it": "Ritratto", "en": "Portrait"},
+      "variant": "image/create",
+      "difficulty": 0.2,
+      "answer_tokens": 200,
+      "words": [
+        "ritratto",
+        "ritratti",
+        "avatar",
+        "foto profilo",
+        "foto profilo linkedin",
+        "portrait",
+        "portraits",
+        "headshot",
+        "headshots",
+        "profile picture",
+        "profile photo"
+      ],
+      "board": "image/portrait",
+      "stands_alone": true,
+      "fields": ["scene!", "art_style", "shot", "format"],
+      "rules": {
+        "it": [
+          "Sguardo vivo e pelle naturale, senza effetto plastica.",
+          "Sfondo semplice che non distrae.",
+          "Un solo soggetto, inquadrato dalle spalle in su."
+        ],
+        "en": [
+          "Lively eyes and natural skin, without a plastic look.",
+          "A simple background that does not distract.",
+          "One subject, framed from the shoulders up."
+        ]
+      }
+    },
+    {
+      "id": "illustration",
+      "label": {"it": "Illustrazione", "en": "Illustration"},
+      "variant": "image/create",
+      "difficulty": 0.2,
+      "answer_tokens": 200,
+      "words": [
+        "illustrazione",
+        "illustrazioni",
+        "disegno",
+        "disegni",
+        "quadro",
+        "dipinto",
+        "dipinti",
+        "acquerello",
+        "acquerelli",
+        "tatuaggio",
+        "tatuaggi",
+        "sfondo",
+        "sfondi",
+        "sfondo per il telefono",
+        "concept art",
+        "illustration",
+        "illustrations",
+        "drawing",
+        "drawings",
+        "painting",
+        "paintings",
+        "sketch",
+        "sketches",
+        "artwork",
+        "tattoo",
+        "wallpaper",
+        "wallpapers"
+      ],
+      "board": "image/art",
+      "pattern": "^\\W*(?:(?:puoi|potresti|mi|can you|could you|please)\\s+)*(?:disegn(?:a|ami|are|armi|armelo)|dipingi\\w*|illustra(?:mi)?|draw|paint|illustrate)\\s+(?:me\\s+)?\\w",
+      "unless": "\\bdisegn[oi] (?:tecnic\\w+|cad)|\\bdisegno di legge|\\bquadro (?:elettrico|normativo|clinico|economico)|\\b(?:svg|css|html|python|javascript|canvas|openscad|circuit\\w+|curv[ae]|funzione|triangol\\w+|function|grafo|graph|conclusions?|concetto|come|how)\\b",
+      "fields": ["scene!", "art_style", "colours", "format"],
+      "rules": {
+        "it": [
+          "Un punto focale chiaro e uno sfondo che lo sostiene.",
+          "Uno stile solo, dall'inizio alla fine.",
+          "Pochi colori, scelti per l'atmosfera.",
+          "Nessun testo e nessuna firma."
+        ],
+        "en": [
+          "A clear focal point and a background that supports it.",
+          "One style throughout.",
+          "Few colours, chosen for the mood.",
+          "No text and no signature."
+        ]
+      }
+    },
+    {
+      "id": "cartoon",
+      "label": {"it": "Fumetto o personaggio", "en": "Comic or character"},
+      "variant": "image/create",
+      "difficulty": 0.2,
+      "answer_tokens": 200,
+      "words": [
+        "fumetto",
+        "fumetti",
+        "vignetta",
+        "vignette",
+        "mascotte",
+        "personaggio anime",
+        "personaggio dei cartoni",
+        "cartone animato",
+        "meme",
+        "pixel art",
+        "comic",
+        "comics",
+        "comic strip",
+        "cartoon",
+        "cartoons",
+        "mascot",
+        "mascots",
+        "anime character",
+        "manga"
+      ],
+      "board": "image/cartoon",
+      "fields": ["scene!", "art_style", "colours", "lettering"],
+      "rules": {
+        "it": [
+          "Personaggio riconoscibile dalla sola sagoma.",
+          "Espressione e posa che raccontano l'azione.",
+          "Contorni netti e colori pieni.",
+          "Se ci sono scritte, riportale esatte."
+        ],
+        "en": [
+          "A character recognisable from the outline alone.",
+          "Expression and pose that tell the action.",
+          "Clean outlines and flat colours.",
+          "If there is lettering, reproduce it exactly."
+        ]
+      }
+    },
+    {
+      "id": "render",
+      "label": {"it": "Rendering 3D", "en": "3D render"},
+      "variant": "image/create",
+      "difficulty": 0.2,
+      "answer_tokens": 200,
+      "words": [
+        "render",
+        "rendering",
+        "render 3d",
+        "rendering 3d",
+        "renders",
+        "3d render",
+        "3d rendering",
+        "renderings"
+      ],
+      "board": "image/3d",
+      "fields": ["scene!", "shot", "art_style", "format"],
+      "rules": {
+        "it": [
+          "Materiali e riflessi credibili.",
+          "Luce morbida da studio, se non dico altro.",
+          "Proporzioni reali, senza elementi inventati."
+        ],
+        "en": [
+          "Believable materials and reflections.",
+          "Soft studio light, unless I say otherwise.",
+          "Real proportions, without made-up elements."
+        ]
+      }
+    },
+    {
+      "id": "image",
+      "label": {"it": "Immagine", "en": "Image"},
+      "variant": "image/create",
+      "difficulty": 0.2,
+      "answer_tokens": 200,
+      "words": ["immagine", "immagini", "image", "images", "picture", "pictures", "grafica"],
+      "board": "image/overall",
+      "stands_alone": true,
+      "fields": ["scene!", "art_style", "colours", "format"],
+      "rules": {
+        "it": [
+          "Un soggetto principale chiaro, il resto lo sostiene.",
+          "Luce e prospettiva coerenti in tutta la scena.",
+          "Nessun testo, se non lo chiedo."
+        ],
+        "en": [
+          "One clear main subject, the rest supports it.",
+          "Light and perspective consistent across the scene.",
+          "No text, unless I ask for it."
+        ]
+      }
+    },
+    {
+      "id": "image_edit",
+      "label": {"it": "Modifica di una foto", "en": "Photo editing"},
+      "variant": "image/create",
+      "difficulty": 0.2,
+      "answer_tokens": 200,
+      "words": ["fotoritocco", "fotomontaggio", "photo editing", "photo retouching", "photomontage"],
+      "board": "image/edit",
+      "pattern": "^\\W*(?:(?:puoi|potresti|mi|vorrei|can you|could you|please)\\s+)*(?:modific\\w+|ritocc\\w+|rimuov\\w+|togli\\w*|elimina\\w*|cancella\\w*|cambia\\w*|migliora\\w*|restaura\\w*|colora\\w*|scontorna\\w*|edit|remove|retouch|change|enhance|restore|colou?ri[sz]e|upscale|erase|crop)\\b.{0,60}\\b(?:foto|fotografi[ae]|immagin[ei]|sfondo|photos?|images?|pictures?|background)\\b",
+      "unless": "\\b(?:css|html|sito|pagina|codice|wordpress|docker|python|app|desktop|windows|iphone|android|telefono|website|page|code|phone|div|slides?|powerpoint|word)\\b",
+      "fields": ["edit!", "keep"],
+      "rules": {
+        "it": [
+          "Cambia solo ciò che ho chiesto: il resto deve restare identico.",
+          "Luce, prospettiva e grana coerenti con la foto originale.",
+          "Mantieni volti e proporzioni."
+        ],
+        "en": [
+          "Change only what I asked for: everything else must stay identical.",
+          "Light, perspective and grain consistent with the original photo.",
+          "Keep faces and proportions."
+        ]
+      }
+    },
+    {
+      "id": "video",
+      "label": {"it": "Video", "en": "Video"},
+      "variant": "image/create",
+      "difficulty": 0.3,
+      "answer_tokens": 250,
+      "words": [
+        "video",
+        "videoclip",
+        "animazione",
+        "animazioni",
+        "cortometraggio",
+        "trailer",
+        "spot",
+        "reel",
+        "gif",
+        "videos",
+        "video clip",
+        "animation",
+        "animations",
+        "short film",
+        "clip",
+        "clips"
+      ],
+      "board": "video/overall",
+      "stands_alone": true,
+      "fields": ["scene!", "duration", "art_style", "format"],
+      "rules": {
+        "it": [
+          "Una sola azione principale per ripresa.",
+          "Descrivi movimento del soggetto e della camera, separati.",
+          "Luce, abiti e ambiente uguali dall'inizio alla fine.",
+          "Indica suoni e atmosfera; nessuna scritta, se non la chiedo."
+        ],
+        "en": [
+          "One main action per shot.",
+          "Describe the movement of the subject and of the camera separately.",
+          "Light, clothes and setting the same from start to finish.",
+          "State sounds and mood; no captions, unless I ask."
+        ]
+      }
+    },
+    {
+      "id": "prompt_edit",
+      "label": {"it": "Revisione di un prompt", "en": "Prompt revision"},
+      "variant": "writing/prompt",
+      "difficulty": 0.3,
+      "answer_tokens": 540,
+      "words": [],
+      "operation": "(?:riscriv\\w+|revision\\w+|corregg\\w+|miglior\\w+|ottimizz\\w+|riformul\\w+|improve|polish|rewrite|correct|edit|revise|fix|optimi[sz]e)\\s+(?:\\w+\\s+){0,3}prompts?\\b",
+      "fields": ["prompt_text!"],
+      "rules": {
+        "it": [
+          "Riscrivi il prompt senza eseguirlo. Mantieni obiettivo, vincoli, dati e lingua originali.",
+          "Chiarisci le istruzioni ambigue e il formato di uscita. Usa segnaposto per le informazioni essenziali mancanti.",
+          "Restituisci solo il prompt revisionato, pronto da copiare."
+        ],
+        "en": [
+          "Rewrite the prompt without executing it. Keep the original goal, constraints, facts and language.",
+          "Clarify ambiguous instructions and the output format. Use placeholders for missing essentials.",
+          "Return only the revised prompt, ready to copy."
+        ]
+      }
+    },
+    {
+      "id": "creation_guide",
+      "label": {"it": "Spiegazione del procedimento", "en": "How-to explanation"},
+      "variant": "knowledge/howto",
+      "difficulty": 0.28,
+      "answer_tokens": 560,
+      "words": [],
+      "operation": "(?:(?:spieg\\w+|dimmi|mostr\\w+)\\s+)?come (?:si |posso |faccio a |fare a |dovrei )?(?:scriv\\w+|cre\\w+|redig\\w+|realizz\\w+|prepar\\w+|impost\\w+|struttur\\w+)\\s+(?:\\w+\\s+){0,2}(?:report|rapport\\w+|relazion\\w+|tesi|prompt|ricerca|sito|curriculum|lettera|email|mail|contratto|logo|presentazione|articolo)\\b|(?:explain )?how (?:to |do i |can i |should i )(?:write|create|make|draft|structure|prepare|design) (?:\\w+\\s+){0,3}(?:report|paper|prompt|website|resume|contract|logo|letter|email|presentation|article)\\b",
+      "rules": {
+        "it": [
+          "Spiega il metodo passo per passo invece di produrre il risultato completo.",
+          "Mostra un breve esempio e indica gli errori più comuni da evitare."
+        ],
+        "en": [
+          "Explain the steps rather than delivering the finished result.",
+          "Give a short example and point out common mistakes to avoid."
+        ]
+      }
+    }
+  ]
+}

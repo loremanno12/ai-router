@@ -1,0 +1,149 @@
+[
+  {
+    "request": {
+      "prompt": "crea un prompt per un reporti di ricerca"
+    },
+    "kind": "prompt",
+    "inside": "research_report",
+    "task": "writing",
+    "model": "Eco Mini (Max)",
+    "error": null,
+    "prompt": "Crea un prompt per un report di ricerca\n\nScrivi solo il prompt da incollare in un altro assistente. Non eseguire il compito. Includi:\n1. Ruolo: un ricercatore esperto, abituato a verificare ogni dato\n2. Obiettivo: specifica cosa produrre e per chi.\n3. Dati da compilare, tra parentesi quadre: [argomento], [destinatari], [periodo e paese], [lunghezza]\n4. Struttura del risultato: sintesi, contesto, metodo, risultati, discussione, conclusione, fonti\n5. Regole:\n   - Cita la fonte accanto a ogni dato. Se puoi consultare il web, verifica le fonti originali; altrimenti dichiara i limiti della verifica.\n   - Distingui fatti, stime e opinioni. Non inventare numeri, riferimenti o link.\n6. Formato: specifica come presentare e verificare il risultato richiesto.\n\nCome scriverlo:\n- Usa istruzioni concrete e verificabili. Mantieni i dati e i vincoli indicati sopra.\n- Restituisci un testo autonomo, pronto da copiare, senza premesse né commenti."
+  },
+  {
+    "request": {
+      "prompt": "crea un report di ricerca"
+    },
+    "kind": "research_report",
+    "inside": null,
+    "task": "writing",
+    "model": "Delfino Flash (Max)",
+    "error": null,
+    "prompt": "Crea un report di ricerca\n\nPrima di iniziare, chiedimi in un solo messaggio l'argomento. Aspetta la mia risposta.\n\nAgisci come un ricercatore esperto, abituato a verificare ogni dato.\n\nStruttura suggerita:\n1. Sintesi: domanda di ricerca e risultato principale\n2. Contesto: perché il tema conta e cosa sappiamo già\n3. Metodo: criteri di selezione delle fonti e periodo coperto\n4. Risultati: confronta i dati con unità, date e riferimenti verificabili\n5. Discussione: limiti delle prove e interpretazioni alternative\n6. Conclusione: rispondi alla domanda e indica cosa resta incerto\n7. Fonti: autore o ente, titolo, anno e link o DOI, se disponibili\n\nRegole:\n- Cita la fonte accanto a ogni dato. Se puoi consultare il web, verifica le fonti originali; altrimenti dichiara i limiti della verifica.\n- Distingui fatti, stime e opinioni. Non inventare numeri, riferimenti o link."
+  },
+  {
+    "request": {
+      "prompt": "crea un report di ricerca",
+      "details": {
+        "topic": "il fotovoltaico in Italia",
+        "length": "8 pagine"
+      }
+    },
+    "kind": "research_report",
+    "inside": null,
+    "task": "writing",
+    "model": "Delfino Flash (Max)",
+    "error": null,
+    "prompt": "Crea un report di ricerca\n\nArgomento: il fotovoltaico in Italia\nLunghezza: 8 pagine\n\nAgisci come un ricercatore esperto, abituato a verificare ogni dato.\n\nStruttura suggerita:\n1. Sintesi: domanda di ricerca e risultato principale\n2. Contesto: perché il tema conta e cosa sappiamo già\n3. Metodo: criteri di selezione delle fonti e periodo coperto\n4. Risultati: confronta i dati con unità, date e riferimenti verificabili\n5. Discussione: limiti delle prove e interpretazioni alternative\n6. Conclusione: rispondi alla domanda e indica cosa resta incerto\n7. Fonti: autore o ente, titolo, anno e link o DOI, se disponibili\n\nRegole:\n- Cita la fonte accanto a ogni dato. Se puoi consultare il web, verifica le fonti originali; altrimenti dichiara i limiti della verifica.\n- Distingui fatti, stime e opinioni. Non inventare numeri, riferimenti o link."
+  },
+  {
+    "request": {
+      "prompt": "Write a research report prompt",
+      "ui_language": "en",
+      "priority": "quality"
+    },
+    "kind": "prompt",
+    "inside": "research_report",
+    "task": "writing",
+    "model": "Atlante 5 (Low)",
+    "error": null,
+    "prompt": "Write a research report prompt\n\nWrite only the prompt to paste into another assistant. Do not perform the task. Include:\n1. Role: an experienced researcher who checks every figure\n2. Goal: state what to produce and for whom.\n3. Details to fill in, in square brackets: [topic], [audience], [period and country], [length]\n4. Structure of the result: summary, background, method, findings, discussion, conclusion, sources\n5. Rules:\n   - Cite each figure inline. If you can browse the web, check primary sources; otherwise state what you could not verify.\n   - Separate facts, estimates and opinions. Never invent figures, references or links.\n6. Output: specify how to present and verify the requested result.\n\nHow to write it:\n- Use specific, verifiable instructions. Keep the details and constraints given above.\n- Return a standalone, ready-to-copy prompt without introductions or comments."
+  },
+  {
+    "request": {
+      "prompt": "crea un logo per la mia pizzeria"
+    },
+    "kind": "logo",
+    "inside": null,
+    "task": "image",
+    "model": "Pennello 4",
+    "error": null,
+    "prompt": "Crea un logo per la mia pizzeria\n\nRegole:\n- Forme semplici e riconoscibili anche in piccolo e in bianco e nero.\n- Usa la palette richiesta e mantieni il contrasto con lo sfondo.\n- Se c'è una scritta, riportala esatta e ben leggibile; altrimenti nessun testo.\n- Mantieni leggibile il profilo anche nelle dimensioni di un’icona."
+  },
+  {
+    "request": {
+      "prompt": "crea un prompt per un logo",
+      "priority": "economy"
+    },
+    "kind": "prompt",
+    "inside": "logo",
+    "task": "writing",
+    "model": "Eco Mini (High)",
+    "error": null,
+    "prompt": "Crea un prompt per un logo\n\nIl prompt verrà usato in un generatore di immagini. Deve descrivere, in quest'ordine:\n1. Soggetto: chi o che cosa si vede e che cosa fa\n2. Ambiente: luogo, momento del giorno e atmosfera\n3. Inquadratura: distanza, angolo e punto di fuoco\n4. Luce e colori: da dove viene la luce e due o tre colori dominanti\n5. Stile: tecnica precisa, per esempio fotografia 35 mm o acquerello\n6. Formato: proporzioni e che cosa non deve comparire\n\nCome scriverlo:\n- Forme semplici e riconoscibili anche in piccolo e in bianco e nero.\n- Usa la palette richiesta e mantieni il contrasto con lo sfondo.\n- Rispetta i dettagli indicati e descrivi solo ciò che si può vedere o sentire.\n- Restituisci solo il prompt pronto da copiare. Non generare il contenuto."
+  },
+  {
+    "request": {
+      "prompt": "Traduci il seguente testo in inglese: ieri ho visitato il museo."
+    },
+    "kind": null,
+    "inside": null,
+    "task": "translation",
+    "model": "Eco Mini (High)",
+    "error": null,
+    "prompt": "Traduci il seguente testo in inglese: ieri ho visitato il museo.\n\nRequisiti:\n- Rendi il senso in modo naturale, non parola per parola.\n- Mantieni tono, nomi, numeri e formattazione.\n- Rispondi solo con la traduzione, più una nota sulle espressioni ambigue."
+  },
+  {
+    "request": {
+      "prompt": "Scrivi una mail di ringraziamento",
+      "creators": [
+        "Fornitore Gamma"
+      ]
+    },
+    "kind": "email",
+    "inside": null,
+    "task": "writing",
+    "model": "Cometa 2 (Medium)",
+    "error": null,
+    "prompt": "Scrivi una mail di ringraziamento\n\nPrima di iniziare, chiedimi in un solo messaggio a chi è rivolto. Aspetta la mia risposta.\n\nStruttura suggerita:\n1. Oggetto: specifico e breve\n2. Prima frase: subito la richiesta o la notizia\n3. Motivo: una o due righe, solo se serve\n4. Chiusura: prossimo passo e saluto adatti al destinatario\n\nRegole:\n- Mantieni il tono richiesto e vai al punto senza formule di rito.\n- Lascia tra parentesi quadre nomi, date o dettagli indispensabili che non conosci."
+  },
+  {
+    "request": {
+      "prompt": "Scrivi una mail di ringraziamento",
+      "creators": [
+        "inesistente"
+      ]
+    },
+    "kind": "email",
+    "inside": null,
+    "task": "writing",
+    "model": null,
+    "error": "no_models_for_creators",
+    "prompt": "Scrivi una mail di ringraziamento\n\nPrima di iniziare, chiedimi in un solo messaggio a chi è rivolto. Aspetta la mia risposta.\n\nStruttura suggerita:\n1. Oggetto: specifico e breve\n2. Prima frase: subito la richiesta o la notizia\n3. Motivo: una o due righe, solo se serve\n4. Chiusura: prossimo passo e saluto adatti al destinatario\n\nRegole:\n- Mantieni il tono richiesto e vai al punto senza formule di rito.\n- Lascia tra parentesi quadre nomi, date o dettagli indispensabili che non conosci."
+  },
+  {
+    "request": {
+      "prompt": "Crea un sito web per una biblioteca",
+      "priority": "quality"
+    },
+    "kind": "website",
+    "inside": null,
+    "task": "coding",
+    "model": "Atlante 5 (Low)",
+    "error": null,
+    "prompt": "Crea un sito web per una biblioteca\n\nAgisci come un web designer che scrive anche il codice.\n\nStruttura suggerita:\n1. Sezioni: in ordine, con lo scopo di ognuna\n2. Testi: titoli e contenuti veri, non segnaposto\n3. Aspetto: gerarchia visiva leggibile, spazi e colori coerenti\n4. Codice: rispetta le tecnologie indicate e includi le istruzioni di avvio\n5. Pubblicazione: come metterlo online, passo per passo\n\nRegole:\n- Dai il codice completo, senza parti da finire.\n- Stessa cura su telefono e computer.\n- Rispetta accessibilità e velocità: contrasto, testi alternativi, immagini leggere.\n- Evita l'aspetto generico dei siti fatti dall'IA."
+  },
+  {
+    "request": {
+      "prompt": "Confronta due offerte di lavoro",
+      "priority": "economy"
+    },
+    "kind": null,
+    "inside": null,
+    "task": "data",
+    "model": "Eco Mini (High)",
+    "error": null,
+    "prompt": "Confronta due offerte di lavoro\n\nRequisiti:\n- Vai al punto: prima il risultato, poi le spiegazioni.\n- Dichiara le ipotesi che fai dove non sono stato preciso.\n- Se qualcosa non è chiaro, dimmelo invece di tirare a indovinare."
+  },
+  {
+    "request": {
+      "prompt": "Fallo meglio"
+    },
+    "kind": null,
+    "inside": null,
+    "task": "knowledge",
+    "model": "Eco Mini (Max)",
+    "error": null,
+    "prompt": "Fallo meglio\n\nObiettivo: [che risultato vuoi ottenere]\nContesto: [a cosa serve e per chi]\nMateriale: [testo, dati o codice da usare]\nFormato: [elenco, tabella, testo breve…]"
+  }
+]

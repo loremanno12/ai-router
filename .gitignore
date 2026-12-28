@@ -1,0 +1,18 @@
+# Chiavi e impostazioni personali
+.env
+.env.*
+!.env.example
+
+# Copia locale dei dati di Artificial Analysis: non va ridistribuita
+data/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Pagina web
+frontend/node_modules/
+frontend/dist/

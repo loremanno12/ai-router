@@ -1,0 +1,718 @@
+{
+  "levels": {"medium": 0.375, "hard": 0.625},
+  "web_chance": 0.3,
+  "skills": {
+    "writing": {
+      "label": {"it": "scrittura", "en": "writing"},
+      "sources": {"text/writing": 2, "agent/chat": 1}
+    },
+    "creativity": {
+      "label": {"it": "creatività", "en": "creativity"},
+      "sources": {"text/creative": 2, "agent/chat": 1}
+    },
+    "instructions": {
+      "label": {"it": "precisione", "en": "precision"},
+      "sources": {"text/instructions": 2, "agent/chat": 1}
+    },
+    "facts": {
+      "label": {"it": "correttezza dei fatti", "en": "factual accuracy"},
+      "sources": {"facts/overall": 1, "agent/work": 1}
+    },
+    "reasoning": {
+      "label": {"it": "ragionamento", "en": "reasoning"},
+      "sources": {"index/intelligence": 1, "text/hard": 1}
+    },
+    "math": {
+      "label": {"it": "matematica", "en": "maths"},
+      "sources": {"text/math": 1, "index/engineering": 1}
+    },
+    "code": {
+      "label": {"it": "codice", "en": "code"},
+      "sources": {"index/engineering": 1, "text/coding": 1, "agent/code": 1}
+    },
+    "web": {
+      "label": {"it": "pagine web", "en": "web pages"},
+      "sources": {"web/overall": 1, "agent/code": 1}
+    },
+    "science": {
+      "label": {"it": "scienze", "en": "science"},
+      "sources": {"text/science": 1, "index/intelligence": 1}
+    },
+    "business": {
+      "label": {"it": "strategia", "en": "business"},
+      "sources": {"index/strategy_and_ops": 1, "text/business": 1, "agent/work": 1}
+    },
+    "finance": {
+      "label": {"it": "finanza", "en": "finance"},
+      "sources": {"index/finance_and_accounting": 1, "text/business": 1}
+    },
+    "economics": {
+      "label": {"it": "economia", "en": "economics"},
+      "sources": {"index/economics": 1, "text/business": 1}
+    },
+    "law": {"label": {"it": "diritto", "en": "law"}, "sources": {"index/legal": 1, "text/law": 1}},
+    "medicine": {
+      "label": {"it": "medicina", "en": "medicine"},
+      "sources": {"index/healthcare_and_medical": 1, "text/medicine": 1}
+    },
+    "conversation": {
+      "label": {"it": "conversazione", "en": "conversation"},
+      "sources": {"agent/chat": 1, "text/overall": 1}
+    },
+    "languages": {
+      "label": {"it": "lingue", "en": "languages"},
+      "sources": {"text/languages": 1, "agent/chat": 1}
+    },
+    "long_texts": {
+      "label": {"it": "testi lunghi", "en": "long texts"},
+      "sources": {"text/long": 1, "agent/work": 1}
+    }
+  },
+  "unclear_skills": {"conversation": 5, "reasoning": 5},
+  "choice": {
+    "reasoning_growth": 3,
+    "surplus": 0.55,
+    "shortfall": 2.5,
+    "overspending": 0.8,
+    "waiting": 0.2,
+    "free_usd": 0.0004,
+    "usual_answer_tokens": 700,
+    "longer_answer": 0.6,
+    "reading_speed": 100,
+    "max_specialty": 0.05
+  },
+  "priorities": {
+    "economy": {
+      "needed_ability": [0.25, 0.68],
+      "budget_usd": [0.00035, 0.012],
+      "wait_seconds": [10, 60],
+      "talent": 1.5,
+      "thrift": 0.07
+    },
+    "balanced": {
+      "needed_ability": [0.35, 0.86],
+      "budget_usd": [0.001, 0.011, 0.06],
+      "wait_seconds": [8, 60],
+      "talent": 1.5,
+      "thrift": 0.06
+    },
+    "quality": {
+      "needed_ability": [0.56, 0.96],
+      "budget_usd": [0.0035, 0.35],
+      "wait_seconds": [10, 95],
+      "talent": 1.5,
+      "thrift": 0.04
+    }
+  },
+  "tasks": [
+    {
+      "id": "coding",
+      "label": {"it": "Programmazione", "en": "Coding"},
+      "field": "code",
+      "patterns": [
+        "```",
+        "(?i)\\b(python|javascript|typescript|java|kotlin|rust|golang|php|ruby|lua|c#|sql|html|css|bash|powershell|regex|json|xml|yaml|docker|kubernetes|terraform|ansible|nginx|react|node\\.?js|django|flask|fastapi|laravel|postgresql|arduino)\\b",
+        "(?i)\\b(debug\\w*|refactor\\w*|rifattorizza\\w*|bug|snippet|script|endpoint|api|codice|source code|unit test|test unitari|deadlock|microserviz\\w*|microservices?|database|repository|deploy\\w*|pipeline|firmware|bot)\\b",
+        "(?i)^\\W*(implementa(?:mi)?|sviluppa(?:mi)?|programma un|configura(?:mi)?|implement|develop|deploy)\\b",
+        "(?i)^\\W*(scrivi(?:mi)?|crea(?:mi)?|costruisci(?:mi)?|write|create|build)\\s+(un|uno|una|an?)?\\s*(sistema|comando|modulo|plugin|servizio|componente|middleware|parser|crawler|template|layout|system|command|module|service|component)\\b",
+        "(?m)^\\s*(def |class \\w+[:({]|import \\w+|from \\w+ import|function |const \\w+ ?=|public |#include|(?i:select) .+ (?i:from) )",
+        "(?i)\\b(sistema|architettura|architecture|system)\\b.{0,40}\\b(distribuit\\w+|distributed|scalabil\\w+|scalable)\\b",
+        "\\b(?:def|function|class)\\s+\\w+\\s*[({:]|\\bconsole\\.log\\(|\\bprint\\(|</\\w+>|\\breturn\\s+\\w+\\s*[;}+\\-*/]",
+        "(?i)\\b(cosa fa|a cosa serve|what does)\\b.{0,14}\\b(funzione|codice|script|comando|query|function|code|command)\\b"
+      ],
+      "variants": [
+        {
+          "id": "write",
+          "skills": {"code": 6, "instructions": 2, "reasoning": 2},
+          "patterns": [
+            "(?i)^\\W*(scrivi(?:mi)?|crea(?:mi)?|genera(?:mi)?|implementa(?:mi)?|sviluppa(?:mi)?|come (faccio|posso|si fa)|write|create|build|make|implement|how (do|can) (i|you)|how to)\\b"
+          ]
+        },
+        {
+          "id": "convert",
+          "skills": {"code": 6, "instructions": 4},
+          "patterns": [
+            "(?i)^\\W*(converti|trasforma|convert|transform|migra|migrate)\\b.{0,90}\\b(in|into|to|a)\\b"
+          ]
+        },
+        {
+          "id": "fix",
+          "skills": {"code": 7, "reasoning": 3},
+          "patterns": [
+            "(?i)\\b(debug\\w*|bug|crash\\w*|deadlock|eccezion[ei]|exceptions?|traceback|stack trace|fix)\\b",
+            "(?i)\\b(si vede male|sbagliat\\w+|wrong|non (funziona|va|parte|compila|si avvia)|si blocca|d[àa] errore|not working|does(n't| not) work|fails?|broken)\\b",
+            "(?i)\\b(correggi(?:mi)?|risolvi|trova(?:mi)?|sistema)\\b.{0,30}\\b(error[ei]|problema|codice|funzione|script)\\b",
+            "(?i)^\\W*(perché|why)\\b.{0,40}\\b(mi[oa]|my|ricevo|ottengo|do i get|am i getting)\\b"
+          ]
+        },
+        {
+          "id": "improve",
+          "skills": {"code": 7, "reasoning": 3},
+          "patterns": [
+            "(?i)\\b(ottimizz\\w+|optimi[sz]\\w*|velocizz\\w+|speed up|refactor\\w*|rifattorizz\\w*|code review|revisiona\\w*)\\b",
+            "(?i)\\b(più|more)\\s+(veloc[ei]|leggibil[ei]|efficient[ei]?|pulit[oa]|readable|cleaner)\\b",
+            "(?i)\\b(rivedi(?:mi)?|migliora|review|improve)\\b.{0,30}\\b(codice|funzione|script|query|code|function)\\b"
+          ]
+        },
+        {
+          "id": "system",
+          "skills": {"code": 7, "reasoning": 2, "instructions": 1},
+          "patterns": [
+            "(?i)\\b(rest api|api rest|crud|autenticazione|authentication|backend|full[- ]?stack|pipeline|cluster|docker|kubernetes|terraform|infrastruttur\\w+|infrastructure)\\b"
+          ]
+        },
+        {
+          "id": "architecture",
+          "skills": {"code": 5, "reasoning": 5},
+          "patterns": [
+            "(?i)\\b(architettur\\w+|architecture|monolit\\w+|microserviz\\w*|microservices?|system design)\\b",
+            "(?i)\\b(progetta(?:mi)?|design)\\b.{0,50}\\b(sistema|piattaforma|servizio|system|platform|service)\\b",
+            "(?i)\\b(sistema|system)\\b.{0,40}\\b(distribuit\\w+|distributed|scalabil\\w+|scalable)\\b"
+          ]
+        },
+        {
+          "id": "explain",
+          "skills": {"code": 5, "facts": 3, "conversation": 2},
+          "patterns": [
+            "(?i)^\\W*(spiega\\w*|cos'è|cosa (è|sono|fa|significa)|a cosa serve|qual è la differenza|differenza tra|explain|what (is|are|does)|what's the difference|difference between)\\b"
+          ]
+        },
+        {
+          "id": "choose",
+          "skills": {"code": 5, "facts": 3, "reasoning": 2},
+          "patterns": [
+            "(?i)\\b(meglio|conviene|quale (linguaggio|framework|database|libreria|hosting|ide)|better|should i (use|learn|choose)|which (language|framework|database|library|stack)|versus|vs)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "science",
+      "label": {"it": "Matematica, scienza e ingegneria", "en": "Math, science and engineering"},
+      "field": "science",
+      "patterns": [
+        "(?i)\\b(equazion\\w+|derivat[ae]|integral\\w*|teorema|autovalor\\w+|autovettor\\w+|matric[ei]|logaritm\\w+|probabilit[àa]|polinomi\\w*|equations?|derivatives?|theorem|eigenvalues?|probability)\\b",
+        "(?i)\\b(dimostra che|prove that|calcola(?:mi)?|compute|risolvi|solve)\\b",
+        "(?i)\\b(condensator\\w+|induttor\\w+|resistenz[ae]|transistor|mosfet|convertitore buck|regolatore|circuit[oi]|capacitor|inductor|resistor|circuit)\\b",
+        "\\d\\s*[*/^+=]\\s*\\d|\\bx\\s*\\^\\s*\\d",
+        "(?i)\\b(area|perimetro|volume) (di|del|della|of)\\b|(?i:\\b(tabellina|legge di)\\b)",
+        "(?i)\\b\\d+\\s+(per|più|meno|diviso|times|plus|minus|divided by)\\s+\\d+\\b",
+        "(?i)\\b(studia (il segno|la funzione|l'andamento)|massimi e minimi|asintot\\w+|limite di una funzione)\\b"
+      ],
+      "variants": [
+        {
+          "id": "solve",
+          "skills": {"math": 8, "reasoning": 2},
+          "patterns": [
+            "(?i)\\b(calcola(?:mi)?|risolvi|trova(?:mi)?|quanto (fa|vale)|solve|compute|calculate|find)\\b"
+          ]
+        },
+        {
+          "id": "prove",
+          "skills": {"math": 7, "reasoning": 3},
+          "patterns": ["(?i)\\b(dimostra\\w*|dimostrazione|prove|proof)\\b"]
+        },
+        {
+          "id": "design",
+          "skills": {"math": 4, "science": 4, "reasoning": 2},
+          "patterns": [
+            "(?i)\\b(progetta\\w*|dimensiona\\w*|scegli|design|size|choose|select)\\b"
+          ]
+        },
+        {
+          "id": "explain",
+          "skills": {"science": 7, "facts": 3},
+          "patterns": [
+            "(?i)^\\W*(spiega\\w*|perché|cos'è|cosa (è|sono|significa|rappresenta)|qual è la differenza|explain|why|what (is|are|does))\\b",
+            "(?i)\\b(che differenza c'è|differenza tra|come funziona|what's the difference|difference between|how does)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "label": {"it": "Analisi di dati", "en": "Data analysis"},
+      "patterns": [
+        "(?i)\\b(dataset|kpi|test a/b|a/b test|outlier|serie storic(a|he)|time series|foglio di calcolo|spreadsheet|excel)\\b",
+        "(?i)\\b(analizza(?:mi)?|interpreta(?:mi)?|analy[sz]e|interpret)\\b.{0,40}\\b(dati|metriche|vendite|risultati|data|metrics|sales|results)\\b",
+        "(?i)\\b(clv|cac|arpu|tasso di abbandono|modello predittivo|predictive model)\\b",
+        "(?i)\\b(questionari[oi]|sondaggi[oi]|survey|questionnaire)\\b",
+        "(?i)^\\W*(guarda|analizza|controlla|confronta|look at|check|compare)\\b.{0,30}\\b(dati|numeri|vendite|incassi|spese|risultati|costi|data|numbers|sales|results|figures|costs)\\b"
+      ],
+      "variants": [
+        {
+          "id": "analyse",
+          "skills": {"business": 4, "math": 4, "reasoning": 2},
+          "patterns": []
+        },
+        {
+          "id": "method",
+          "skills": {"code": 4, "math": 3, "instructions": 3},
+          "patterns": [
+            "(?i)^\\W*(come|quali? (metric\\w+|indicator\\w+|grafic\\w+|test)|how|which (metrics?|charts?|tests?))\\b",
+            "(?i)\\b(formula|funzione) (di |in )?excel\\b"
+          ]
+        },
+        {
+          "id": "chart",
+          "skills": {"code": 6, "instructions": 4},
+          "patterns": [
+            "(?i)\\b(grafic[oi]|dashboard|istogramma|charts?|plots?|graphs?)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "label": {"it": "Strategia e marketing", "en": "Strategy and marketing"},
+      "field": "business",
+      "patterns": [
+        "(?i)\\b(business plan|piano marketing|marketing plan|analisi swot|swot|go-to-market|roadmap|stakeholder|startup|concorrenti|competitors?)\\b",
+        "(?i)\\b(strategia|strategy|marketing)\\b",
+        "(?i)^\\W*(come|how)\\b.{0,60}\\b(clienti|vendite|fatturato|dipendenti|customers?|sales|revenue|churn|employees)\\b",
+        "(?i)\\b(fa(r|ccio) conoscere|promuov\\w+|pubblicizz\\w+|ordine del giorno|meeting agenda|promote my)\\b"
+      ],
+      "variants": [
+        {
+          "id": "plan",
+          "skills": {"business": 7, "writing": 3},
+          "patterns": ["(?i)\\b(piano|plan|strategia|strategy|swot|roadmap)\\b"]
+        },
+        {
+          "id": "advice",
+          "skills": {"business": 8, "conversation": 2},
+          "patterns": [
+            "(?i)^\\W*(come|cosa|quale|conviene|how|what|should)\\b",
+            "(?i)^\\W*(come|how)\\b.{0,60}\\b(clienti|vendite|fatturato|customers?|sales|revenue|churn)\\b"
+          ]
+        },
+        {
+          "id": "pitch",
+          "skills": {"business": 4, "writing": 3, "creativity": 3},
+          "patterns": [
+            "(?i)\\b(pitch|presentazion[ei]|presentations?|mission|vision|slides?|diapositiv[ae])\\b"
+          ]
+        },
+        {
+          "id": "organise",
+          "skills": {"business": 6, "instructions": 4},
+          "patterns": [
+            "(?i)\\b(ordine del giorno|agenda|riunion[ei]|ruol[oi]|turni|team|squadra|processi|obiettivi|okr|milestones?|project plan|meeting|roles?|shifts?)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "label": {"it": "Finanza e contabilità", "en": "Finance and accounting"},
+      "field": "finance",
+      "caution": 0.15,
+      "patterns": [
+        "(?i)\\b(partita doppia|stato patrimoniale|conto economico|flusso di cassa|piano di cassa|ammortament\\w+|fattur[ae]|mutuo|iva|etf|portafoglio|dividend\\w+|balance sheet|cash flow|amortization|invoice|income statement|mortgage|savings account)\\b",
+        "(?i)\\b(investi\\w+|budget|invest(ing|ment)?|risparmi\\w*|savings)\\b",
+        "(?i)\\b(roi|ebitda|break[- ]?even|irr|npv|capex|payback)\\b"
+      ],
+      "variants": [
+        {
+          "id": "calculate",
+          "skills": {"finance": 5, "math": 5},
+          "patterns": [
+            "(?i)\\b(calcola(?:mi)?|registra|prepara(?:mi)?|costruisci(?:mi)?|calculate|build|prepare)\\b"
+          ]
+        },
+        {
+          "id": "analyse",
+          "skills": {"finance": 8, "reasoning": 2},
+          "patterns": [
+            "(?i)\\b(analizza(?:mi)?|interpreta(?:mi)?|spiega|leggi|analy[sz]e|interpret|explain)\\b"
+          ]
+        },
+        {
+          "id": "advice",
+          "skills": {"finance": 8, "facts": 2},
+          "patterns": [
+            "(?i)\\b(conviene|consigli\\w*|meglio|dovrei|should|better|advise|worth|best way|modo migliore)\\b"
+          ]
+        },
+        {
+          "id": "explain",
+          "skills": {"finance": 6, "facts": 4},
+          "patterns": [
+            "(?i)\\b(differenza|cos'è|cosa (è|sono|significa)|come (funziona\\w*|leggo|si legge)|difference|what (is|are)|how (do i read|does))\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "label": {"it": "Economia", "en": "Economics"},
+      "field": "economics",
+      "patterns": [
+        "(?i)\\b(inflazione|deflazione|recessione|banca centrale|bce|politica monetaria|politica fiscale|debito pubblico|pil|dazi|inflation|deflation|recession|central bank|monetary policy|gdp|tariffs)\\b"
+      ],
+      "variants": [{"id": "explain", "skills": {"economics": 7, "facts": 3}, "patterns": []}]
+    },
+    {
+      "id": "legal",
+      "label": {"it": "Diritto", "en": "Legal"},
+      "field": "law",
+      "caution": 0.15,
+      "patterns": [
+        "(?i)\\b(accordo di riservatezza|codice civile|codice penale|gdpr|clausol[ae]|querela|avvocato|padrone di casa|licenziament\\w+|non-disclosure|nda|copyright|liability|terms of service|lawyer|landlord|lawsuit)\\b",
+        "(?i)\\b(ricorso|multa|contratto d\\w+|diritti|legally)\\b",
+        "(?i)\\b(privacy policy|informativa (sulla )?privacy|termini e condizioni|cookie policy|terms and conditions)\\b"
+      ],
+      "variants": [
+        {
+          "id": "review",
+          "skills": {"law": 7, "long_texts": 3},
+          "patterns": [
+            "(?i)\\b(rivedi(?:mi)?|controlla(?:mi)?|analizza(?:mi)?|verifica|review|check)\\b",
+            "(?i)\\b(quest[ao]|this)\\s+(clausola|contratto|accordo|clause|contract|agreement)\\b"
+          ]
+        },
+        {
+          "id": "draft",
+          "skills": {"law": 6, "writing": 2, "instructions": 2},
+          "patterns": [
+            "(?i)\\b(scrivi(?:mi)?|redigi|prepara(?:mi)?|crea(?:mi)?|write|draft|prepare|create)\\b"
+          ]
+        },
+        {
+          "id": "question",
+          "skills": {"law": 7, "facts": 3},
+          "patterns": [
+            "(?i)\\b(può|posso|possono|devo|quali sono|diritt[oi]|can|may|do i|am i|rights?)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medical",
+      "label": {"it": "Salute e medicina", "en": "Health and medicine"},
+      "field": "medicine",
+      "caution": 0.15,
+      "patterns": [
+        "(?i)\\b(sintom[oi]|diagnosi|terapia|farmac[oi]|antibiotic\\w+|ibuprofene|paracetamolo|posologia|esami del sangue|malattia|symptoms?|diagnosis|dosage|blood test|side effects|disease|ibuprofen|paracetamol)\\b",
+        "(?i)\\b(febbre|mal di \\w+|dolore a\\w*|pain|fever)\\b",
+        "(?i)\\b(dormire|insonnia|calorie|vitamin[ae]|melatonina|integratori|pressione alta|colesterolo|gravidanza|insomnia|calories|vitamins?|melatonin|supplements?|cholesterol|pregnan\\w+)\\b",
+        "(?i)\\b(mi (gira la testa|fa(nno)? male|brucia\\w*|prude|sento (male|debole))|nausea|vomito|vertigini|tosse|raffreddore|allergi\\w+|intolleranz\\w+|dizzy|cough|headache|allerg\\w+)\\b"
+      ],
+      "variants": [
+        {
+          "id": "explain",
+          "skills": {"medicine": 7, "facts": 3},
+          "patterns": [
+            "(?i)^\\W*(che differenza|qual è la differenza|cos'è|cosa (è|sono)|spiega\\w*|quali sono i sintomi|a cosa serve|what (is|are) the (symptoms|difference)|explain)\\b"
+          ]
+        },
+        {
+          "id": "symptoms",
+          "skills": {"medicine": 8, "conversation": 2},
+          "patterns": [
+            "(?i)\\b(ho|mi fa|mi sento|mi è|soffro|mio figlio|mia figlia|i have|i feel|i've had|my (son|daughter|child))\\b"
+          ]
+        },
+        {
+          "id": "medicine",
+          "skills": {"medicine": 7, "facts": 3},
+          "patterns": [
+            "(?i)\\b(farmac[oi]|medicin[ae]|antibiotic\\w+|ibuprofene?|paracetamolo?|aspirin\\w*|dos[ei]|posologia|interazion[ei]|drugs?|medication|dosage|dose|interactions?)\\b"
+          ]
+        },
+        {
+          "id": "report",
+          "skills": {"medicine": 7, "long_texts": 3},
+          "patterns": [
+            "(?i)\\b(esami|analisi del sangue|referto|valor[ei]|test results?|blood test|report|levels?)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "translation",
+      "label": {"it": "Traduzione", "en": "Translation"},
+      "patterns": [
+        "(?i)^\\W*(traduci(?:mi)?|tradurre|localizza|translate|locali[sz]e)\\b",
+        "(?i)\\b(traduci(?:mi)?|traduzione|metti(?:lo|la|mi)? in (?:ingles|frances|spagnol|tedesc|portoghes)\\w+|translate|translation)\\b",
+        "(?i)\\b(dal|dall'|dallo|from)\\s*(ingles[ei]|frances[ei]|spagnol[oaie]|tedesc\\w+|italian[oaie]|portoghes[ei]|brasilian[oaie]|cines[ei]|giappones[ei]|corean[oaie]|arab[oaie]|russ[oaie]|latino|grec[oaie]|olandes[ei]|polacc\\w+|rumen[oaie]|turc\\w+|svedes[ei]|ucrain[oaie]|hindi|thai\\w*|catalan[oaie]|napoletano|siciliano|english|french|spanish|german|italian|portuguese|brazilian|chinese|japanese|korean|arabic|russian|latin|greek|dutch|polish|romanian|turkish|swedish|ukrainian|catalan)\\s+(al|all'|allo|to|into)\\s*(ingles[ei]|frances[ei]|spagnol[oaie]|tedesc\\w+|italian[oaie]|portoghes[ei]|brasilian[oaie]|cines[ei]|giappones[ei]|corean[oaie]|arab[oaie]|russ[oaie]|latino|grec[oaie]|olandes[ei]|polacc\\w+|rumen[oaie]|turc\\w+|svedes[ei]|ucrain[oaie]|hindi|thai\\w*|catalan[oaie]|napoletano|siciliano|english|french|spanish|german|italian|portuguese|brazilian|chinese|japanese|korean|arabic|russian|latin|greek|dutch|polish|romanian|turkish|swedish|ukrainian|catalan)\\b",
+        "(?i)^\\W*(adatta|converti|localizza)\\b.{0,120}\\blingua\\b",
+        "(?i)\\b(come si (dice|traduce)|how do (you|i) say)\\b"
+      ],
+      "decisive": [
+        "(?i)^\\W*(traduci\\w*|translate)\\b",
+        "(?i)\\b(come si (dice|traduce)|how do (you|i) say)\\b"
+      ],
+      "variants": [
+        {
+          "id": "text",
+          "skills": {"languages": 8, "instructions": 2},
+          "answer_per_input": 1.1,
+          "patterns": []
+        },
+        {
+          "id": "phrase",
+          "skills": {"languages": 8, "facts": 2},
+          "patterns": [
+            "(?i)\\b(come si dice|come si traduce|how do (you|i) say|what's the word for)\\b",
+            "(?:^|\\s)['\"“«](?:[^\\s'\"”»]+\\s?){1,6}['\"”»]"
+          ]
+        },
+        {
+          "id": "adapt",
+          "skills": {"languages": 5, "writing": 3, "creativity": 2},
+          "answer_per_input": 1.1,
+          "patterns": ["(?i)\\b(adatta|localizza\\w*|adapt|locali[sz]e\\w*)\\b"]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": {"it": "Riassunto", "en": "Summary"},
+      "answer_max": 1200,
+      "patterns": [
+        "(?i)^\\W*(riassumi(?:mi)?|sintetizza|riepiloga|summari[sz]e|tl;?dr)\\b",
+        "(?i)\\b(riassunto|punti chiave|punti salienti|punti principali|key takeaways|key points|main points)\\b",
+        "(?i)\\b(quest[oaie]|this|these)\\s+([\\w-]+\\s+){0,2}?(video|video-?lezion[ei]|podcast|webinar|riunion[ei]|lezion[ei]|registrazion[ei]|live streaming|meeting|lecture|recording)\\b",
+        "(?i)\\b(quiz|flash ?cards?|domande di verifica|ripass\\w+|interrogazione|mappa concettuale|glossario|schema riassuntivo)\\b",
+        "(?i)\\b(action items|verbale|meeting minutes)\\b"
+      ],
+      "decisive": ["(?i)^\\W*(riassumi\\w*|sintetizza\\w*|riepiloga\\w*|summari[sz]e|tl;?dr)\\b"],
+      "variants": [
+        {
+          "id": "text",
+          "skills": {"long_texts": 5, "instructions": 3, "facts": 2},
+          "patterns": []
+        },
+        {
+          "id": "study",
+          "skills": {"long_texts": 3, "instructions": 3, "facts": 4},
+          "patterns": [
+            "(?i)\\b(appunti|ripasso|studiare|di studio|lo studio|quiz|flash ?cards?|glossario|dispensa|esame|interrogazione|study|exam|glossary)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "creative",
+      "label": {"it": "Scrittura creativa", "en": "Creative writing"},
+      "patterns": [
+        "(?i)\\b(poesia|racconto|favola|fiaba|canzone|brano|strofa|ritornello|rime|freestyle|barzelletta|monologo|poem|poetry|limerick|short story|fairy tale|song|lyrics|chorus|joke|monologue)\\b",
+        "(?i)\\b(satira|sarcas\\w+|sarcastic\\w*|ironi[ac]\\w*|cinic\\w+|cinismo|prendi in giro|satire|make fun of)\\b",
+        "(?i)\\b(fingi di essere|immagina di essere|metti i panni|simula una conversazione|pretend to be|act as an?|role-?play)\\b",
+        "(?i)^\\W*(sei un[oa']?|you are an?|interpreta un[oa']?|simula un[oa']?|inventa|chiedi a)\\b(?!.*\\?\\W*$)",
+        "(?i)\\b(trap|rap|drill|rime baciate|punchline)\\b",
+        "(?i)\\b(idee|slogan|nomi?|ideas?|names?)\\b.{0,25}\\b(per|for)\\b",
+        "(?i)\\b(haiku|filastrocca|sonetto|sonnet)\\b",
+        "^\\W*(?:Interpreta|Fingiti|Diventa) (?:[A-Z]\\w+|(?:il |la |l')[A-Z])",
+        "^(?!(?:Ciao|Salve|Buongiorno|Buonasera|Oggi|Domani|Ieri|Grazie|Ok|Okay|Hello|Hi|Hey|Please|Quindi|Allora|Inoltre|Perfetto|Bene|Scusa|Senti|Python|Excel)\\b)[A-Z][a-zà-ù]+(?: [A-Z][a-zà-ù]+)?(?: \\([A-Z]\\w+\\))?, (?:come|cosa|scrivi(?:mi)?|descrivi|dammi|parlami|progetta(?:mi)?|critica|raccontami|quale|perché|what|how|tell|why)\\b",
+        "(?i)\\b(titol[oi]|titles?|taglines?)\\b.{0,25}\\b(per|for)\\b"
+      ],
+      "variants": [
+        {
+          "id": "story",
+          "skills": {"creativity": 8, "writing": 2},
+          "patterns": [
+            "(?i)\\b(racconto|storia|favola|fiaba|dialogo|sceneggiatura|story|tale|dialogue|script)\\b"
+          ]
+        },
+        {
+          "id": "verse",
+          "skills": {"creativity": 8, "languages": 2},
+          "patterns": [
+            "(?i)\\b(poesia|canzone|brano|strof[ae]|ritornello|hook|rap|trap|haiku|sonetto|filastrocca|rime|poem|song|lyrics|verse|limerick|sonnet)\\b"
+          ]
+        },
+        {
+          "id": "roleplay",
+          "skills": {"creativity": 5, "conversation": 5},
+          "patterns": [
+            "(?i)^\\W*(fingi di essere|fai finta|facciamo finta|parla come|immagina di essere|sei un[oa']?|interpreta(?:mi)?|metti i panni|simula|pretend to be|act (?:as|like)|talk like|play the role of|you are an?|role-?play)\\b"
+          ]
+        },
+        {
+          "id": "humour",
+          "skills": {"creativity": 7, "conversation": 3},
+          "patterns": [
+            "(?i)\\b(barzellett[ae]|battut[ae]|satir\\w+|sarcas\\w+|ironi\\w+|cinic\\w+|umoristic\\w+|divertent\\w*|prendi in giro|jokes?|funny|make fun of)\\b"
+          ]
+        },
+        {
+          "id": "ideas",
+          "skills": {"creativity": 7, "instructions": 3},
+          "patterns": [
+            "(?i)\\b(idee?|slogan|nom[ei]|titol[oi]|ideas?|names?|titles?|taglines?)\\b.{0,30}\\b(per|for)\\b",
+            "(?i)\\b(brainstorm\\w*)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "writing",
+      "label": {"it": "Scrittura e revisione", "en": "Writing and editing"},
+      "patterns": [
+        "(?i)\\b(lettera di presentazione|cover letter|correggi la grammatica|proofread|riscrivi|rewrite|tono più|più scorrevole|email formale|formal email|linkedin)\\b",
+        "(?i)^\\W*(scrivi(?:mi)?|write)\\s+(un'|una |an? )?\\s*(e-?mail|lettera|messaggio|post|letter|message)\\b",
+        "(?i)\\b(correggi(?:mi)? (questo|questa|il|la) (testo|paragrafo|tema|compito|frase|lettera)|lettera di|e-?mail di)\\b",
+        "(?i)^\\W*(scrivi(?:mi)?|prepara(?:mi)?|write|draft)\\s+(un'|un |una |an? )?\\s*(tema|saggio|articolo|relazione|discorso|essay|article|report|speech|blog post)\\b",
+        "(?i)^\\W*(rispondi a|reply to|answer)\\s+(quest[oa']|this|the following)\\s*(e-?mail|messaggio|lettera|message|letter)\\b",
+        "(?i)^\\W*(accorcia|allunga|riformula|rielabora|parafrasa|shorten|rephrase|paraphrase)\\w*\\b"
+      ],
+      "decisive": [
+        "(?i)^\\W*(rispondi a|reply to|answer)\\s+(quest[oa']|this|the following)\\s*(e-?mail|messaggio|lettera|recensione|message|letter|review)\\b"
+      ],
+      "variants": [
+        {
+          "id": "message",
+          "skills": {"writing": 6, "instructions": 4},
+          "patterns": [
+            "(?i)\\b(e-?mail|lettera|messaggio|sms|whatsapp|letter|message|reply)\\b"
+          ]
+        },
+        {
+          "id": "rewrite",
+          "skills": {"writing": 6, "instructions": 4},
+          "patterns": [
+            "(?i)\\b(riscriv\\w+|corregg\\w+|rendi|migliora|rielabora|grammatica|grammar|fix|parafrasa|accorcia|make (?:this|it|my)|rewrite|proofread|rephrase|paraphrase|improve|shorten|polish)\\b"
+          ]
+        },
+        {
+          "id": "document",
+          "skills": {"writing": 7, "instructions": 2, "facts": 1},
+          "patterns": [
+            "(?i)\\b(lettera di presentazione|cover letter|curriculum|cv|articolo|post|saggio|tema|relazione|descrizione|discorso|speech|article|essay|report|description|resume)\\b"
+          ]
+        },
+        {
+          "id": "prompt",
+          "skills": {"instructions": 6, "writing": 2, "reasoning": 2},
+          "label": {"it": "Scrittura di prompt", "en": "Prompt writing"},
+          "patterns": [
+            "(?i)\\b(prompts?|midjourney|stable diffusion|sora|veo|istruzioni di sistema|custom instructions)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": {"it": "Informazioni aggiornate", "en": "Up-to-date information"},
+      "note": "needs_web",
+      "patterns": [
+        "(?i)\\b(ultime notizie|notizie di oggi|in tempo reale|prezzo attuale|quotazione|che tempo (fa|farà)|previsioni del tempo|latest news|right now|current price|exchange rate|weather|in questo momento|tasso di cambio)\\b",
+        "(?i)\\b(oggi|ieri|domani|domattina|stasera|stamattina|questa settimana|prossima settimana|questo weekend|prossimo weekend|today|yesterday|tomorrow|tonight|this week|next week|this weekend)\\b",
+        "(?i)^\\W*(cerca(?:mi)?|trova(?:mi)?|verifica se|controlla se|search|find|look up|check (if|whether))\\b",
+        "(?i)\\b(ultim[ei] (notizie|novità|trend|dichiarazioni|news|aggiornamenti|risultati)|in diretta|adesso|al momento|attualmente|currently|up[- ]to[- ]date)\\b",
+        "(?i:\\b(?:vol[oi]|bigliett[oi]|treni?|hotel|flights?|tickets?)\\b.{0,30}\\b(?:per|a|da|to|from|in)\\s+)[A-Z]",
+        "(?i)^\\W*(chi ha vinto|who won|quando esce|a che ora (apre|chiude|inizia)|when does .{2,40} (come out|start|open|close))\\b",
+        "(?i)\\b(quest'anno|questa stagione|this year|this season)\\b.{0,20}\\?\\W*$"
+      ],
+      "variants": [{"id": "search", "skills": {"facts": 7, "instructions": 3}, "patterns": []}]
+    },
+    {
+      "id": "knowledge",
+      "label": {"it": "Spiegazioni e consigli", "en": "Explanations and advice"},
+      "patterns": [
+        "(?i)^\\W*(spiega\\w*|cos'è|cosa (è|significa)|chi (è|era|ha|fu|sono|erano)|perché|come (funziona|si)|qual è la differenza|explain|what is|who (is|was|are|were|invented|wrote|discovered)|why|in che anno|quando (è|fu|nacque|ha|finì|iniziò)|dove (è|si trova|sono)|when (was|did)|where is|how (do|does|to))\\b",
+        "(?i)\\b(filosof\\w+|ricetta|consigliami|mi consigli|recipe|philosoph\\w+)\\b",
+        "(?i)\\b(gpu|cpu|ssd|ram|overclock\\w*|scheda (video|madre)|graphics card|motherboard)\\b",
+        "(?i)\\b(come (fare|si fa)|capitale d\\w+|storia d\\w+|capital of|history of)\\b",
+        "(?i)^\\W*quant[oaie] (è|sono|pesa|dista|misura|dura|abitanti|vive)\\b",
+        "(?i)\\b(itinerario|viaggio|vacanza|itinerary|road trip)\\b",
+        "(?i)\\b(gaming|windows 1[01]|bios|psu|monitor|nas domestic\\w+|dissipatore|ventol\\w+|stampante|wi-?fi|bluetooth|smartphone|motherboard)\\b",
+        "(?i)^\\W*(esamina|discuti|approfondisci|examine|discuss)\\b",
+        "(?i)^\\W*(come mai|how come)\\b",
+        "(?i)\\b(cosa (vedere|visitare) (a|in)|what to (see|do) in)\\b",
+        "(?i)\\b((piano|programma|tabella) (di|per) (studio|allenamento|viaggio|pasti|lettura)|(study|workout|training|meal|travel) plan)\\b"
+      ],
+      "variants": [
+        {
+          "id": "explain",
+          "skills": {"facts": 5, "conversation": 3, "reasoning": 2},
+          "patterns": [
+            "(?i)\\b(spiega\\w*|perché|come mai|how come|come funzion\\w+|differenz[ae]|confronta|significa|explain|why|how do(es)?|difference|compare)\\b"
+          ]
+        },
+        {
+          "id": "fact",
+          "skills": {"facts": 8, "conversation": 2},
+          "patterns": [
+            "(?i)^\\W*(chi (è|era|ha)|dove (è|si trova)|quando (è|fu|nacque)|quanto (è|pesa|dista|costa)|qual è (la capitale|il nome|l'altezza)|who (is|was|invented)|when (was|did)|where is|how (many|tall|far|old)|what is the capital)\\b"
+          ]
+        },
+        {
+          "id": "advice",
+          "skills": {"conversation": 6, "facts": 4},
+          "patterns": [
+            "(?i)\\b(consigl\\w+|suggerisci\\w*|quale (\\w+ )?(scegliere|comprare|prendere|usare|conviene)|which \\w+ should i|è meglio|meglio|conviene|scegliere|recommend\\w*|suggest\\w*|should i|best|better)\\b",
+            "(?i)\\bidee?\\b.{0,20}\\b(regalo|regali)\\b|\\bgift ideas?\\b"
+          ]
+        },
+        {
+          "id": "howto",
+          "skills": {"instructions": 5, "facts": 5},
+          "patterns": [
+            "(?i)\\b(ricetta|passo passo|guida|come (fare|faccio|posso|installare|montare|pulire|configurare|identificare|riparare)|recipe|step by step|how (to|do i|can i))\\b",
+            "(?i)\\bcome si (?!chiama|dice|scrive|forma|è |misura|spiega|svolge|legge)\\w+"
+          ]
+        },
+        {
+          "id": "plan",
+          "skills": {"instructions": 6, "conversation": 2, "facts": 2},
+          "patterns": [
+            "(?i)\\b(programma|itinerario|piano|tabella di marcia|scheda) (di |per |d')|\\b(itinerary|schedule|workout plan|study plan|meal plan|training plan)\\b",
+            "(?i)\\b(organizza(?:mi)?|pianifica|plan)\\b.{0,30}\\b(viaggio|vacanza|weekend|giorn[oi]|settiman[ae]|trip|holiday|vacation|days?|weeks?)\\b"
+          ]
+        },
+        {
+          "id": "support",
+          "skills": {"facts": 4, "instructions": 3, "code": 3},
+          "label": {"it": "Assistenza tecnica", "en": "Tech support"},
+          "patterns": [
+            "(?i)\\b(windows|mac(book|os)?|iphone|ipad|android|ios|wi-?fi|bluetooth|stampante|printer|outlook|gmail|whatsapp|telegram|discord|teams|zoom|onedrive|google drive|steam|router|password|account|driver|bios|browser|chrome|portatile|laptop|schermo|monitor)\\b"
+          ]
+        },
+        {
+          "id": "lesson",
+          "skills": {"writing": 4, "instructions": 4, "facts": 2},
+          "label": {"it": "Materiale didattico", "en": "Teaching material"},
+          "patterns": [
+            "(?i)\\b(lezion[ei]|eserciz\\w+|verific[ah]e?|unità didattica|uda|scheda didattica|insegnami|insegnare|studenti|alunni|classe|elementari|medie|superiori|lessons?|worksheets?|exercises?|teach me|curriculum|students?|classroom|rubric|quiz)\\b"
+          ]
+        },
+        {
+          "id": "personal",
+          "skills": {"conversation": 8, "writing": 2},
+          "label": {"it": "Consigli personali", "en": "Personal advice"},
+          "patterns": [
+            "(?i)\\b(mi sento|ho paura|ho litigato|litigi\\w*|ragazz[oa]|fidanzat[oa]|marito|moglie|amic[oaih]+|ansia|in colpa|i feel|i'm (nervous|sad|lonely)|(boy|girl)friend|husband|wife|my ex|relationship|breakup|anxious)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "image",
+      "label": {"it": "Creazione di immagini", "en": "Image creation"},
+      "note": "needs_image_model",
+      "patterns": [
+        "(?i)^\\W*(?:(?:genera|crea|disegna|realizza|prepara)(?:mi)?|fammi|fai|generate|create|draw|make|design)\\s+(?:(?:un'|un|una|uno|il|la|l'|delle|dei|an?|the|some|two|three|due|tre)\\s*)?(?:(?!(?:programma|script|sito|app|funzione|codice|testo|post|descrizione|didascalia|lista|storia|idee?|program|website|function|code|caption|description|list|story|ideas?|for|per|with|con|from|da)\\b)[\\w-]+\\s+){0,2}(immagin[ei]|foto|fotografi[ae]|logo|illustrazion[ei]|disegn[oi]|locandin[ae]|icon[ae]|ritratto|copertina|images?|pictures?|photos?|illustrations?|drawings?|posters?|icons?|portrait)\\b",
+        "(?i)\\b(immagin[ei]|foto|fotografia|logo|disegna\\w*|illustra\\w*|locandina|volantino|poster|banner|sfondo|avatar|images?|pictures?|photos?|draw|wallpaper|flyer|4k|8k|hyper-?realistic|cinematic|ghibli)\\b"
+      ],
+      "variants": [{"id": "create", "skills": {"creativity": 5, "instructions": 5}, "patterns": []}]
+    },
+    {
+      "id": "chat",
+      "label": {"it": "Conversazione", "en": "Conversation"},
+      "patterns": [
+        "(?i)^\\W*(ciao|salve|buongiorno|buonasera|grazie|ok|perfetto|hello|hi|hey|thanks|thank you)\\b.{0,25}$",
+        "(?i)^\\W*(sei|chi sei|come ti chiami|cosa sai fare|are you|who are you|what can you do)\\b.{0,40}\\?\\W*$",
+        "(?i)^\\W*(buona ?notte|buona giornata|a dopo|good ?(night|morning)|bye|see you)\\b.{0,20}$",
+        "(?i)^\\W*(ehi|ehil[àa]|hey|yo)\\b.{0,20}$",
+        "(?i)^\\W*(tutto bene|come va|come stai|buon pomeriggio|good (evening|afternoon)|how are you|how's it going)\\b.{0,15}$"
+      ],
+      "decisive": [
+        "(?i)^\\W*(ciao|salve|buongiorno|buonasera|buonanotte|grazie( mille)?|ok|hello|hi|hey|thanks|thank you|good (morning|night))\\W*$"
+      ],
+      "variants": [{"id": "talk", "skills": {"conversation": 10}, "patterns": []}]
+    }
+  ]
+}

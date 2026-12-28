@@ -1,0 +1,49 @@
+services:
+  ai-router:
+    build: .
+    image: ai-router:local
+    init: true
+    restart: "no"
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "7860"
+      DATA_DIR: /app/data
+      ARTIFICIAL_ANALYSIS_API_KEY: "${ARTIFICIAL_ANALYSIS_API_KEY:-}"
+      AI_ROUTER_TOKEN: "${AI_ROUTER_TOKEN:-}"
+      ARTIFICIAL_ANALYSIS_BASE_URL: "${ARTIFICIAL_ANALYSIS_BASE_URL:-https://artificialanalysis.ai/api/v2}"
+      ARTIFICIAL_ANALYSIS_CACHE_HOURS: "${ARTIFICIAL_ANALYSIS_CACHE_HOURS:-24}"
+      ARTIFICIAL_ANALYSIS_TIMEOUT: "${ARTIFICIAL_ANALYSIS_TIMEOUT:-20}"
+      ARENA_REFRESH_DAYS: "${ARENA_REFRESH_DAYS:-7}"
+      MODEL_IDLE_MINUTES: "${MODEL_IDLE_MINUTES:-5}"
+      CPU_THREADS: "${CPU_THREADS:-2}"
+      AI_ROUTER_DEMO: "${AI_ROUTER_DEMO:-false}"
+      CONFIDENCE_THRESHOLD: "${CONFIDENCE_THRESHOLD:-0.3}"
+      TOP_N_PREDICTIONS: "${TOP_N_PREDICTIONS:-5}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-7860}:7860"
+    volumes:
+      - ai-router-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2.0
+    mem_limit: 768m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request as h;
+          req = h.Request('http://127.0.0.1:7860/api/status', headers={'X-AI-Router-Token': os.getenv('AI_ROUTER_TOKEN', '')});
+          h.urlopen(req, timeout=3).close()
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  ai-router-data:

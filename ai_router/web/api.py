@@ -1,0 +1,64 @@
+"""Sei route JSON sincrone; FastAPI esegue il lavoro bloccante nel proprio thread pool."""
+import hmac
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Depends, Header
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+
+from ..domain.text import MAX_PROMPT_LENGTH, check_prompt
+from ..services.advisor import AdviceService
+from .errors import ApiError
+
+
+class AdviseRequest(BaseModel):
+    prompt: str
+    priority: Literal["economy", "balanced", "quality"] = "balanced"
+    creators: list[str] = Field(default_factory=list, max_length=200)
+    ui_lang: Literal["it", "en"] = "it"
+    # I campi compilati nella pagina: nome del campo -> testo
+    details: dict[Annotated[str, Field(max_length=48)], Annotated[str, Field(max_length=MAX_PROMPT_LENGTH)]] = Field(
+        default_factory=dict, max_length=20
+    )
+
+def create_api(advisor: AdviceService, token: str = "") -> APIRouter:
+    def check_token(x_ai_router_token: str = Header(default="")) -> None:
+        """Se AI_ROUTER_TOKEN è impostato, ogni richiesta deve portarlo."""
+        if token and not hmac.compare_digest(x_ai_router_token.encode(), token.encode()):
+            raise ApiError(401, "unauthorized", "Token mancante o sbagliato")
+
+    api = APIRouter(prefix="/api", dependencies=[Depends(check_token)])
+
+    @api.post("/advise")
+    def advise(request: AdviseRequest) -> dict[str, Any]:
+        problem = check_prompt(request.prompt)
+        if problem:
+            raise ApiError(422, *problem)
+        if len(request.prompt) + sum(map(len, request.details.values())) > MAX_PROMPT_LENGTH:
+            raise ApiError(422, "prompt_too_long", "Il prompt e i dettagli sono troppo lunghi")
+        return advisor.advise(
+            request.prompt, request.priority, request.creators, request.ui_lang, request.details
+        )
+
+    @api.post("/wake", status_code=204)
+    def wake() -> Response:
+        advisor.wake()
+        return Response(status_code=204)
+
+    @api.get("/creators")
+    def creators() -> dict[str, Any]:
+        return {"creators": advisor.creators()}
+
+    @api.get("/models")
+    def models() -> dict[str, Any]:
+        return advisor.overview()
+
+    @api.get("/status")
+    def status() -> dict[str, Any]:
+        return advisor.status()
+
+    @api.get("/metrics")
+    def metrics() -> dict[str, Any]:
+        return advisor.metrics()
+
+    return api
