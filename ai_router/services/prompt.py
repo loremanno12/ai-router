@@ -7,6 +7,7 @@ from typing import Any, Collection, Iterator, Mapping, Optional, Sequence, Union
 from ..core.on_demand import OnDemand
 from ..domain.analysis import TaskAnalyzer
 from ..domain.capitals import CapitalCorrector, load_capitals
+from ..domain.certainty import Suggestion
 from ..domain.deliverables import DeliverableReader, Wanted, load_deliverables
 from ..domain.features import Learned, requested_length
 from ..domain.grammar import LEAD, PROMPT, QUESTION_START, TRANSFORM
@@ -14,7 +15,7 @@ from ..domain.improver import Improvement, Improver, load_improvements
 from ..domain.lexicon import Lexicon, plain
 from ..domain.prompt_fields import Field
 from ..domain.request import TaskAnalysis
-from ..domain.spelling import Correction, SpellingCorrector
+from ..domain.spelling import Checked, Correction, SpellingCorrector
 from ..domain.text import detect_language, tidy
 from .ports import LocalJudge, LocalReader
 
@@ -30,6 +31,7 @@ class PreparedPrompt:
     analysis: TaskAnalysis
     improvement: Improvement
     corrections: tuple[Correction, ...] = ()
+    suggestions: tuple[Suggestion, ...] = ()
 
 
 class PromptService:
@@ -50,30 +52,40 @@ class PromptService:
 
     def prepare(
         self, prompt: str, ui_language: str, details: Optional[Mapping[str, str]], keep: Collection[str] = (),
-        is_finished: bool = False,
+        is_finished: bool = False, accept: Optional[Mapping[str, str]] = None,
     ) -> PreparedPrompt:
-        """`keep` sono le parole da lasciare com'erano: l'utente ne ha annullato la correzione.
+        """`keep` sono le parole da lasciare com'erano: l'utente ne ha annullato la correzione. `accept`
+        quelle proposte che ha scelto: com'era scritta -> come va scritta.
 
         Un prompt già finito, scritto dal modello remoto, si analizza ma non si completa né si corregge.
         """
         language = detect_language(prompt, ui_language)
-        text, corrections = self._correct(self._spellers, tidy(prompt, language), language, keep)
+        text, corrections, suggestions = self._correct(
+            self._spellers, tidy(prompt, language), language, keep, accept
+        )
         checked = text
         wanted, text = self._read_wanted(text, language, keep)
         corrections += tuple(_name_corrections(checked, text))
-        analysis = self._analyzer.analyze(self._improver.own_request(text), wanted)
+        # «reporti» può averlo già corretto chi legge la richiesta
+        suggestions = tuple(item for item in suggestions if item.word in text)
+        likely = _as_probably_meant(text, suggestions)
+        analysis = self._analyzer.analyze(self._improver.own_request(likely), wanted)
         if analysis.task == "image" and wanted is None and not analysis.uncertain and not _is_question(text):
             wanted = Wanted(self._reader.kinds["image"], text)
         # L'analisi legge il testo senza le nuove maiuscole, come quelli su cui è stata addestrata
-        written, capitals = self._correct(self._capitals, text, language, keep)
+        written, capitals, _ = self._correct(self._capitals, text, language, keep)
         corrections = _joined(corrections + capitals)
         if is_finished:
-            improvement, corrections = Improvement(prompt.strip()), ()
+            improvement, corrections, suggestions = Improvement(prompt.strip()), (), ()
         else:
             improvement = self._improver.improve(written, analysis, language, wanted, details)
-        analysis = self._analyze_details(text, wanted, improvement.fields, details or {}) or analysis
+        analysis = self._analyze_details(likely, wanted, improvement.fields, details or {}) or analysis
         analysis = replace(analysis, input_tokens=self._analyzer.count_tokens(improvement.prompt))
-        return PreparedPrompt(language, wanted, analysis, improvement, corrections)
+        suggestions = tuple(
+            replace(item, options=tuple(self._capitals[0].spelled(option, language) for option in item.options))
+            for item in suggestions
+        )
+        return PreparedPrompt(language, wanted, analysis, improvement, corrections, suggestions)
 
     def warm(self) -> None:
         self._lexicon.load()
@@ -84,14 +96,14 @@ class PromptService:
 
     @staticmethod
     def _correct(
-        correctors: Sequence[Corrector], text: str, language: str, keep: Collection[str]
-    ) -> tuple[str, tuple[Correction, ...]]:
+        correctors: Sequence[Corrector], text: str, language: str, keep: Collection[str], *choices: Any
+    ) -> Checked:
         for corrector in correctors:
             try:
-                return corrector.correct(text, language, keep)
+                return Checked(*corrector.correct(text, language, keep, *choices))
             except Exception:  # è un aiuto in più: se non funziona, il consiglio arriva lo stesso
                 logger.exception("La correzione del testo non funziona")
-        return text, ()
+        return Checked(text)
 
     def _read_wanted(self, text: str, language: str, keep: Collection[str]) -> tuple[Optional[Wanted], str]:
         """Il risultato chiesto, e il testo con il suo nome corretto se era scritto male."""
@@ -123,6 +135,16 @@ class PromptService:
                 f"in {value}" if name == "length" else value for name, value in filled.items()
             )
         return self._analyzer.analyze(f"{self._improver.own_request(text)}\n{written}", wanted)
+
+
+def _as_probably_meant(text: str, suggestions: Sequence[Suggestion]) -> str:
+    """Il testo con l'alternativa migliore di ogni parola dubbia: lo legge solo l'analisi.
+
+    Il prompt resta com'è scritto, ma «un mtuo a tasso fisso» è comunque una domanda di finanza.
+    """
+    for item in suggestions:
+        text = re.sub(rf"(?<!\w){re.escape(item.word)}(?!\w)", item.options[0], text)
+    return text
 
 
 def _is_question(text: str) -> bool:

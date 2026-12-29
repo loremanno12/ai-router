@@ -22,13 +22,13 @@ export function useWriter() {
   }, []);
 
   const write = useCallback(
-    ({ prompt, lang, details, keep }, pauseMs = 0) => {
+    ({ prompt, lang, details, keep, accept }, pauseMs = 0) => {
       stop();
       setIsWriting(true);
       timer.current = window.setTimeout(async () => {
         const controller = new AbortController();
         pending.current = controller;
-        const { data } = await ask("/api/improve", { prompt, ui_lang: lang, details, keep }, "POST", {
+        const { data } = await ask("/api/improve", { prompt, ui_lang: lang, details, keep, accept }, "POST", {
           signal: controller.signal,
           timeoutMs: PATIENCE_MS,
         });

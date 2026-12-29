@@ -16,6 +16,10 @@ class ImproveRequest(BaseModel):
     ui_lang: Literal["it", "en"] = "it"
     # Parole di cui l'utente ha annullato la correzione
     keep: list[Annotated[str, Field(max_length=48)]] = Field(default_factory=list, max_length=50)
+    # Correzioni proposte e scelte dall'utente: com'era scritta la parola -> come va scritta
+    accept: dict[Annotated[str, Field(max_length=48)], Annotated[str, Field(max_length=48)]] = Field(
+        default_factory=dict, max_length=50
+    )
     # I campi compilati nella pagina: nome del campo -> testo
     details: dict[Annotated[str, Field(max_length=48)], Annotated[str, Field(max_length=MAX_PROMPT_LENGTH)]] = Field(
         default_factory=dict, max_length=20
@@ -48,14 +52,15 @@ def create_api(advisor: AdviceService, token: str = "") -> APIRouter:
         """Il modello consigliato e il prompt composto dal programma. Risponde subito."""
         _check(request)
         return advisor.advise(
-            request.prompt, request.priority, request.creators, request.ui_lang, request.details, request.keep
+            request.prompt, request.priority, request.creators, request.ui_lang, request.details, request.keep,
+            request.accept,
         )
 
     @api.post("/improve")
     def improve(request: ImproveRequest) -> dict[str, Any]:
         """Il prompt scritto dal modello remoto, se è configurato: serve qualche secondo."""
         _check(request)
-        return advisor.improve(request.prompt, request.ui_lang, request.details, request.keep)
+        return advisor.improve(request.prompt, request.ui_lang, request.details, request.keep, request.accept)
 
     @api.post("/wake", status_code=204)
     def wake() -> Response:

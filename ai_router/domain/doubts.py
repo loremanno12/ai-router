@@ -6,7 +6,7 @@ spesso è più probabile di una rara, e una doppia sbagliata è più probabile d
 import re
 import unicodedata
 from dataclasses import dataclass
-from typing import Collection, Iterable, Optional, Sequence
+from typing import Collection, Iterable, Sequence
 
 from .lexicon import Lexicon, Neighbour, damerau, plain
 from .text import COMMON_WORDS, PROTECTED
@@ -52,6 +52,7 @@ RAREST_SAME_SOUND = 1.6
 COMMON_VERB = 3.0   # «spiega» in «spiegami»: sotto questa frequenza non è un verbo riconoscibile
 COMMON_INFINITIVE = 2.4
 GAP = 0.3           # quanto deve essere più usata l'alternativa a una parola che esiste
+CONNECTING = 6.0    # articoli, preposizioni e poche altre: «non ho» attaccato è un errore, «stack blitz» un nome
 
 # Pesi scelti su 440 refusi casuali in richieste vere, controllati su altri 322
 FREQUENCY = 1.5
@@ -86,7 +87,9 @@ class Doubt:
     options: tuple[str, ...]
     weights: tuple[float, ...]  # vantaggio di ogni alternativa su ciò che è scritto, prima di leggere la frase
     same_sound: frozenset[str] = frozenset()  # differiscono solo per doppie o accenti
+    compounds: frozenset[str] = frozenset()  # due parole piene attaccate: potrebbe essere un nome
     urgency: float = 0.0
+    exists: bool = False  # la parola è giusta, ma in questa frase potrebbe volercene un'altra
 
 
 def touchable(line: str, match: re.Match) -> bool:
@@ -129,9 +132,10 @@ class DoubtFinder:
                 found = [(word, weight) for word, weight in found if prefix + word in same_sound]
             if found:
                 keep = KEEP_VERB if self.is_verb_form(core) else KEEP_UNKNOWN
+                compounds = frozenset(prefix + word for word, _ in found if self._is_compound(word))
                 doubts.append(Doubt(
                     match.start(), match.end(), tuple(prefix + word for word, _ in found),
-                    tuple(weight - keep for _, weight in found), same_sound,
+                    tuple(weight - keep for _, weight in found), same_sound, compounds,
                 ))
         return doubts
 
@@ -140,7 +144,7 @@ class DoubtFinder:
         subject = WORDS_AS_SUBJECT.search(line)
         limit = subject.end() if subject else len(line)
         doubts = [
-            Doubt(match.start(), match.end(), ("c'è",), (-1.0,), urgency=9)
+            Doubt(match.start(), match.end(), ("c'è",), (-1.0,), urgency=9, exists=True)
             for match in THERE_IS.finditer(line) if language == "it" and "c e" not in self._keep
         ]
         taken = {position for doubt in doubts for position in range(doubt.start, doubt.end)}
@@ -150,7 +154,7 @@ class DoubtFinder:
                 continue
             if word in PAIRS[language]:
                 other, keep = PAIRS[language][word]
-                doubts.append(Doubt(match.start(), match.end(), (other,), (-keep,), urgency=9))
+                doubts.append(Doubt(match.start(), match.end(), (other,), (-keep,), urgency=9, exists=True))
                 continue
             used = self._lexicon.zipf(word, language)
             if len(word) < SHORTEST - 1 or not used or word in COMMON_WORDS[language] or word in self._names:
@@ -163,7 +167,7 @@ class DoubtFinder:
             if found:
                 doubts.append(Doubt(
                     match.start(), match.end(), tuple(item for item, _ in found), tuple(weight for _, weight in found),
-                    urgency=found[0][1],
+                    urgency=found[0][1], exists=True,
                 ))
         return sorted(doubts, key=lambda doubt: doubt.urgency, reverse=True)[:MOST_DOUBTS]
 
@@ -173,6 +177,12 @@ class DoubtFinder:
     def _exists(self, word: str) -> bool:
         core = ELISION.sub("", plain(word))
         return core in self._lexicon or core in self._names
+
+    def _is_compound(self, word: str) -> bool:
+        """Due parole piene, che insieme non sono il nome di un risultato come «sito web»."""
+        parts = word.split()
+        connects = any(self.frequency(part) >= CONNECTING for part in parts)
+        return len(parts) > 1 and not connects and not all(part in self._names for part in parts)
 
     def frequency(self, word: str) -> float:
         """Quanto è usata nella lingua in cui è più comune."""
@@ -269,15 +279,17 @@ def _skeleton(word: str) -> str:
     return word
 
 
-def best(doubt: Doubt, values: Sequence[float]) -> Optional[str]:
-    """L'alternativa che convince più di ciò che è scritto, se c'è.
+def better(doubt: Doubt, values: Sequence[float]) -> list[tuple[str, float]]:
+    """Le alternative che convincono più di ciò che è scritto, con il loro vantaggio, dalla migliore.
 
-    Un nome in minuscolo può sembrare un refuso: se nemmeno l'alternativa sta bene nella frase, si
-    lascia stare, a meno che ciò che è scritto non sia quasi impossibile o cambi solo una doppia.
+    Un nome in minuscolo può sembrare un refuso: se nemmeno la migliore sta bene nella frase, si lascia
+    stare, a meno che ciò che è scritto non sia quasi impossibile o cambi solo una doppia.
     """
     written, *others = values
     total, word, value = max(
         (value + weight, word, value) for word, value, weight in zip(doubt.options, others, doubt.weights, strict=True)
     )
-    fits = value >= LEAST_LIKELY or value - written >= MUCH_BETTER or word in doubt.same_sound
-    return word if total > written and fits else None
+    if total <= written or not (value >= LEAST_LIKELY or value - written >= MUCH_BETTER or word in doubt.same_sound):
+        return []
+    totals = {word: value + weight - written for word, value, weight in zip(doubt.options, others, doubt.weights, strict=True)}
+    return sorted(((word, gain) for word, gain in totals.items() if gain > 0), key=lambda item: item[1], reverse=True)

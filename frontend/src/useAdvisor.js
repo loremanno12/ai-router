@@ -35,6 +35,7 @@ export function useAdvisor() {
   const hasWriter = status?.writer?.state !== "off";
 
   const asWritten = useRef([]); // words whose correction was undone
+  const asMeant = useRef({}); // doubtful words and the spelling that was chosen for each
   const pending = useRef(null);
   const latestRequest = useRef(0); // answers to older requests are ignored
   const slowTimer = useRef();
@@ -57,7 +58,8 @@ export function useAdvisor() {
   /** The prompt by the remote model: only the text matters, not the priority or the providers. */
   const write = (text, written, pauseMs = 0) => {
     if (!hasWriter || !fits(text, written, maxLength)) return;
-    startWriter({ prompt: text, lang: settings.lang, details: written, keep: asWritten.current }, pauseMs);
+    const choices = { keep: asWritten.current, accept: asMeant.current };
+    startWriter({ prompt: text, lang: settings.lang, details: written, ...choices }, pauseMs);
   };
 
   const request = useCallback(
@@ -75,6 +77,7 @@ export function useAdvisor() {
         ui_lang: lang,
         details: written,
         keep: asWritten.current,
+        accept: asMeant.current,
       }, "POST", { signal: controller.signal });
       if (number !== latestRequest.current) return;
       pending.current = null;
@@ -111,7 +114,10 @@ export function useAdvisor() {
     // Second thoughts: with the text of before its details come back too
     const isBack = isSameText(text, writer.written?.prompt) && !Object.keys(details).length;
     const kept = isBack ? writer.written.details : isSame ? details : {};
-    if (!isSame && !isImproved) asWritten.current = [];
+    if (!isSame && !isImproved) {
+      asWritten.current = [];
+      asMeant.current = {};
+    }
     setDetails(kept);
     if (!text.trim()) {
       stopWriter();
@@ -135,10 +141,22 @@ export function useAdvisor() {
     write(prompt, details);
   };
 
+  /** After a choice about a word. The remote model is asked only for what it has already written. */
+  const refresh = () => {
+    request(prompt, settings, details);
+    if (isWrittenByModel(writer.written, prompt)) write(prompt, details);
+  };
+
   /** A correction was wrong: the word stays as it was written. */
   const undoCorrection = (word) => {
     asWritten.current = [...asWritten.current, word];
-    submit();
+    refresh();
+  };
+
+  /** A doubtful word was really a mistake: this is what was meant. */
+  const acceptSuggestion = (word, meant) => {
+    asMeant.current = { ...asMeant.current, [word]: meant };
+    refresh();
   };
 
   const changeSettings = (changes) => {
@@ -152,6 +170,7 @@ export function useAdvisor() {
     setPrompt(text);
     const empty = {};
     asWritten.current = [];
+    asMeant.current = {};
     setDetails(empty);
     request(text, settings, empty);
     write(text, empty);
@@ -205,6 +224,7 @@ export function useAdvisor() {
     details,
     changeDetail,
     undoCorrection,
+    acceptSuggestion,
     result,
     improvement: shown?.improvement ?? null,
     writer: author,

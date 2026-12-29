@@ -45,14 +45,14 @@ flowchart LR
 
 `main.py` avvia il server e `bootstrap.py` collega le parti. Le regole tra livelli e il limite di 300 righe per file sono controllati da `tests/test_architecture.py`.
 
-**API.** `POST /api/advise` riceve `prompt`, `priority`, `creators`, `ui_lang`, `details` e `keep` (le parole da non correggere) e restituisce un solo documento JSON con `analysis`, `improvement` (il prompt e le correzioni), `advice`, `media` ed `error`: il prompt composto dal programma arriva subito, anche se manca il consiglio. `POST /api/improve` riceve `prompt`, `ui_lang`, `details` e `keep` e restituisce `improvement`, scritto dal modello remoto, e `writer`: chi lo ha scritto oppure perché non ha potuto e quando si può riprovare. `POST /api/wake` prepara i modelli mentre scrivi. `GET /api/status`, `/api/models`, `/api/creators` e `/api/metrics` descrivono lo stato. Gli errori hanno la forma `{"error": {"code": "…", "message": "…"}}`. La documentazione interattiva è in `/api/docs`.
+**API.** `POST /api/advise` riceve `prompt`, `priority`, `creators`, `ui_lang`, `details`, `keep` (le parole da non correggere) e `accept` (le correzioni proposte che chi scrive ha scelto, per esempio `{"mtuo": "mutuo"}`) e restituisce un solo documento JSON con `analysis`, `improvement` (il prompt, le correzioni fatte in `corrections` e quelle solo proposte in `suggestions`), `advice`, `media` ed `error`: il prompt composto dal programma arriva subito, anche se manca il consiglio. `POST /api/improve` riceve `prompt`, `ui_lang`, `details`, `keep` e `accept` e restituisce `improvement`, scritto dal modello remoto, e `writer`: chi lo ha scritto oppure perché non ha potuto e quando si può riprovare. `POST /api/wake` prepara i modelli mentre scrivi. `GET /api/status`, `/api/models`, `/api/creators` e `/api/metrics` descrivono lo stato. Gli errori hanno la forma `{"error": {"code": "…", "message": "…"}}`. La documentazione interattiva è in `/api/docs`.
 
 ## 2. Percorso di una richiesta
 
 La pagina fa due domande insieme: il **consiglio**, che arriva subito, e il **prompt** al modello remoto (sezione 4), che arriva appena è scritto. Mentre ritocchi il testo si ripete solo la prima, che si calcola qui e non costa niente; la seconda riparte quando premi **Consiglia**. Questo è il percorso del consiglio e del prompt di riserva:
 
 1. **Pulizia** (`domain/text.py`): codifica, spazi e abbreviazioni come `xke`. Riconosce italiano o inglese.
-2. **Refusi e maiuscole** (`domain/doubts.py`, `domain/spelling.py`, `domain/capitals.py`): vedi sotto.
+2. **Refusi e maiuscole** (`domain/doubts.py`, `domain/certainty.py`, `domain/spelling.py`, `domain/capitals.py`): vedi sotto.
 3. **Risultato richiesto** (`domain/deliverables.py`, `domain/grammar.py`): cerca il verbo e il nome del risultato tra **63 tipi** e oltre 1.000 nomi. Distingue «crea un report» da «crea un prompt per un report».
 4. **Analisi** (`domain/analysis.py`, `domain/features.py`): il modello di embedding trasforma il testo in 768 numeri; un classificatore addestrato per questo progetto ne ricava tipo di lavoro, difficoltà e lunghezza della risposta.
 5. **Prompt di riserva** (`domain/improver.py` e vicini): conserva il testo e aggiunge le parti mancanti.
@@ -68,12 +68,24 @@ flowchart LR
     V -->|non esiste, somiglia a:<br/>lento, letto…| C[Domande con<br/>un posto vuoto]
     V -->|esiste, ma si confonde:<br/>e / è| C
     C --> L[Modello linguistico<br/>quanto è probabile<br/>ogni alternativa?]
-    L --> O["il mio computer è lento"]
+    L -->|sicura| O["il mio computer è lento"]
+    L -->|incerta, come «mtuo»| P["Da controllare:<br/>mutuo? muto?"]
 ```
 
 1. Il **vocabolario** trova le parole che non esistono e propone fino a sei alternative simili, pesate per frequenza e per tipo di errore: una doppia, un accento o un suono che si confonde (`squola`, `consilio`) sono più probabili di due lettere sbagliate.
 2. Aggiunge le parole che esistono ma si confondono: `e`/`è`, `a`/`ha`, `anno`/`hanno`, `un idea`/`un'idea`.
-3. Il **modello** legge la frase nei due sensi con la parola nascosta e dice quanto è probabile ogni alternativa. L'alternativa vince solo se convince molto più di ciò che è scritto.
+3. Il **modello** legge la frase nei due sensi con la parola nascosta e dice quanto è probabile ogni alternativa.
+4. **Quanto è sicuro** (`domain/certainty.py`): la parola si corregge solo se un'alternativa convince molto più di ciò che è scritto e stacca le altre. Se è soltanto probabile la parola resta com'è e la pagina la mostra in **Da controllare**, con al massimo due alternative da scegliere con un clic. Se nessuna convince è quasi sempre un nome, e non si chiede niente.
+
+| Che cosa cambia | Quanto deve convincere |
+| --- | --- |
+| Una doppia o un accento | poco: quasi nessun nome differisce solo per questo |
+| Una lettera in una parola lunga, o uno spazio dimenticato («nonho») | abbastanza |
+| Una lettera in una parola corta | molto: «mtuo» può essere «mutuo» o «muto» |
+| Due lettere | moltissimo |
+| Due parole piene attaccate, come «stackblitz» | si propone soltanto: di solito è un nome |
+
+Una parola dubbia non peggiora il consiglio: il prompt resta com'è scritto, ma l'analisi legge la richiesta con l'alternativa più probabile, quindi «un mtuo a tasso fisso» è già una domanda di finanza.
 
 Il modello **non può scrivere altro**: sceglie soltanto tra parole simili a quella scritta, quindi non può aggiungere, togliere o tradurre, né rispondere alla richiesta. La pagina mostra ogni correzione e con un clic la annulla.
 
@@ -85,21 +97,22 @@ Restano invariati codice, indirizzi, citazioni, il materiale sotto la richiesta 
 
 | Prova | Risultato |
 | --- | --- |
-| 92 frasi con uno o più refusi | **88 corrette per intero** (la versione precedente: 13) |
+| 92 frasi con uno o più refusi | **81 corrette per intero da sole, 7 con un clic** |
 | 48 frasi giuste scritte per la prova | nessuna rovinata |
-| 400 refusi casuali in richieste italiane scritte da persone ([Aya](https://huggingface.co/datasets/CohereLabs/aya_dataset)) | 388 riparati; 327 con il solo vocabolario |
-| 120 refusi casuali in richieste inglesi della stessa raccolta | 111 riparati; 93 con il solo vocabolario |
-| 200 refusi casuali nelle richieste del progetto, molto più brevi | 186 riparati; 130 con il solo vocabolario |
-| 2.644 richieste senza errori del progetto | 2 modificate |
+| 1.000 refusi casuali nelle richieste del progetto, per lo più brevi | **818 corretti da soli, 142 con un clic**, 33 lasciati, 7 scambiati per un'altra parola |
+| Gli stessi, con il solo vocabolario | 418 da soli, 453 con un clic, 122 lasciati, 7 scambiati |
+| 400 coppie di parole attaccate, come «nonho» | 168 separate da sole, 118 con un clic, 106 lasciate, 8 corrette male |
+| 111 nomi sconosciuti al vocabolario (programmi, marche, piatti, farmaci), ognuno in due frasi | 9 sostituiti su 222; per 29 si propone un'alternativa |
+| 2.111 richieste senza errori del progetto | 1 modificata, 1 con una proposta |
 | 66 frasi in minuscolo scritte apposta, molte con nomi ambigui | 63 con tutte le maiuscole giuste; 47 senza il modello |
 | 21 frasi già giuste con le stesse parole in senso comune | nessuna rovinata |
 | 1.703 richieste, per lo più scritte da persone | 1 maiuscola sbagliata fra le 22 decise dal modello |
 
-Quaranta delle 92 frasi sono state scritte prima di scegliere le soglie e provate solo dopo: al primo tentativo le corrette erano 36.
+Le soglie sono state scelte su altri 700 refusi e 165 nomi: i 1.000 refusi e i 111 nomi della tabella sono serviti solo per la verifica. Correggendo sempre, senza chiedere, i refusi scambiati per un'altra parola erano 46 su 1.000 e i nomi sostituiti 69 su 222.
 
-Dei 720 refusi casuali, 22 (il 3%) sono diventati un'altra parola: più la richiesta è breve, meno contesto c'è per decidere. Per questo ogni correzione è visibile e si annulla con un clic.
+Fra 179 richieste con una parola dubbia, con il catalogo di prova il modello consigliato è lo stesso della frase giusta in 177. Se anche l'analisi leggesse la parola com'è scritta sarebbero 158.
 
-**Che cosa sbaglia ancora.** Due parole esistenti e comuni (`balcone di cassa`, `miagola di note`), nomi propri in minuscolo che somigliano a parole comuni, forme verbali irregolari poco usate, testi in altre lingue.
+**Che cosa sbaglia ancora.** Due parole esistenti e comuni (`balcone di cassa`, `miagola di note`), nomi e verbi nuovi a una lettera da una parola comune (`lootare` → `lottare`), forme verbali irregolari poco usate, testi in altre lingue. Un nome che si vuole proteggere si aggiunge a `newer` in `capitals.json`.
 
 ## 4. Miglioramento del prompt
 
@@ -141,7 +154,7 @@ Ne abbiamo provati alcuni con llama.cpp su 52 frasi con refusi e 18 giuste:
 | Gemma 3 270M (8 bit), riscrive la frase | 4 | 14 | 390 MB |
 | Gemma 3 270M, solo le modifiche plausibili, con un vocabolario | 32 | 0 | 390 MB |
 | Qwen3 0.6B (4 bit), solo le modifiche plausibili, con un vocabolario | 34 | 0 | 390 MB |
-| **Vocabolario e modello bidirezionale** | **50** | **0** | **110 MB**, compreso il modello che legge i prompt |
+| **Vocabolario e modello bidirezionale** | **50**, 3 con un clic | **0** | **110 MB**, compreso il modello che legge i prompt |
 
 **Scrivere il prompt** è ancora più difficile per modelli così piccoli. Su 10 richieste, con istruzioni ed esempi, Gemma 3 270M ha **risposto** invece di scrivere il prompt 9 volte (una carbonara con farina di riso e burro di arachidi); Qwen3 0.6B ha quasi sempre ricopiato la richiesta, a volte con errori nuovi. Un modello capace di farlo bene, come Qwen 3.8 27B, occupa circa 15 GB anche compresso a 4 bit: per un Raspberry Pi o un piccolo server ha senso solo da remoto.
 
@@ -203,7 +216,7 @@ La cartella `data/` e il volume `ai-router-data` contengono la copia privata del
 - **Groq**: 10 secondi per modello e 18 in tutto, poi il prompt di riserva (sezione 4).
 - **Artificial Analysis**: 20 secondi per pagina; nuova prova dopo 15 secondi per problemi di rete, 60 per errori del servizio, 600 per gli altri; con troppe richieste si rispetta `Retry-After`. Nel frattempo resta valido l'ultimo catalogo.
 - **Arena**: 40 secondi per pagina, 4 tentativi con pause crescenti; se falliscono resta la copia che c'è e si riprova dopo 6 ore.
-- **Modello dei refusi**: se manca o si rompe, restano le correzioni in cui il vocabolario non ha dubbi e il consiglio arriva lo stesso.
+- **Modello dei refusi**: se manca o si rompe, restano le correzioni in cui il vocabolario non ha dubbi, le altre si propongono e il consiglio arriva lo stesso.
 - **Pagina**: una nuova richiesta annulla la precedente; dopo 90 secondi appare un errore leggibile.
 
 ## 9. Pubblicare su GitHub
@@ -222,7 +235,8 @@ La cartella `data/` e il volume `ai-router-data` contengono la copia privata del
 | Quali modelli e in che ordine | `GROQ_MODELS` in `.env` |
 | Che cosa si accetta dal modello remoto | `ai_router/domain/rewriting.py` |
 | Nomi e sigle con la maiuscola | `ai_router/resources/capitals.json` |
-| Quanto deve convincere una correzione | `ai_router/domain/doubts.py`, `ai_router/domain/capitals.py` |
+| Quando un refuso si corregge, si propone o si lascia stare | `ai_router/domain/certainty.py` |
+| Quanto pesano frequenza e tipo di errore; quanto deve convincere una maiuscola | `ai_router/domain/doubts.py`, `ai_router/domain/capitals.py` |
 | Abbreviazioni ed errori fissi | `ai_router/domain/text.py` |
 | Nomi, ruoli, strutture e campi dei risultati | `ai_router/resources/deliverables.json` |
 | Requisiti per richieste generiche | `ai_router/resources/improvements.json` |

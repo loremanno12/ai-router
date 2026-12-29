@@ -110,11 +110,12 @@ class AdviceService:
 
     def improve(
         self, prompt: str, ui_language: str = "it", details: Optional[Mapping[str, str]] = None,
-        keep: Collection[str] = (),
+        keep: Collection[str] = (), accept: Optional[Mapping[str, str]] = None,
     ) -> dict[str, Any]:
         """Il prompt scritto dal modello remoto oppure, se non può, quello composto dal programma.
 
-        `writer` dice chi lo ha scritto o perché il modello non ha potuto.
+        `writer` dice chi lo ha scritto o perché il modello non ha potuto. `accept` serve solo al
+        programma: il modello remoto legge la frase e corregge da sé.
         """
         language = detect_language(prompt, ui_language)
         problem = None
@@ -122,13 +123,14 @@ class AdviceService:
             result = self._writing.improve(prompt, language, details or {}, keep)
         except WriterError as error:
             problem = error
-            prepared = self._prompts.prepare(prompt, ui_language, details, keep)
-            result = Rewritten(prepared.improvement, prepared.corrections)
+            prepared = self._prompts.prepare(prompt, ui_language, details, keep, accept=accept)
+            result = Rewritten(prepared.improvement, prepared.corrections, suggestions=prepared.suggestions)
         with self._counting:
             self._counts["not_written" if problem else "written"] += 1
         return {
             "improvement": describe_improvement(
-                result.improvement, prompt, language, result.corrections, is_finished=not problem and result.author is None
+                result.improvement, prompt, language, result.corrections, result.suggestions,
+                is_finished=not problem and result.author is None,
             ),
             "writer": describe_writer(self._writing.status(), result.author, problem),
         }
@@ -141,16 +143,18 @@ class AdviceService:
         ui_language: str = "it",
         details: Optional[Mapping[str, str]] = None,
         keep: Collection[str] = (),
+        accept: Optional[Mapping[str, str]] = None,
     ) -> dict[str, Any]:
         """Analisi, prompt migliorato e modello consigliato.
 
-        `details` sono i campi compilati nella pagina, `keep` le parole da non correggere. Se il
-        catalogo manca, `advice` è None e `error` dice perché: il prompt migliorato arriva comunque.
-        Qui il prompt è quello composto subito dal programma; `improve` dà quello del modello remoto.
+        `details` sono i campi compilati nella pagina, `keep` le parole da non correggere, `accept` le
+        correzioni proposte che l'utente ha scelto. Se il catalogo manca, `advice` è None e `error` dice
+        perché: il prompt migliorato arriva comunque. Qui il prompt è quello composto subito dal
+        programma; `improve` dà quello del modello remoto.
         """
         started = time.perf_counter()
         is_finished = self._writing.is_own(prompt)
-        prepared = self._prompts.prepare(prompt, ui_language, details, keep, is_finished)
+        prepared = self._prompts.prepare(prompt, ui_language, details, keep, is_finished, accept)
         analysis, wanted = prepared.analysis, prepared.wanted
 
         advice = media = error = None
@@ -179,7 +183,7 @@ class AdviceService:
         return {
             "analysis": self._presenter.analysis(analysis, wanted),
             "improvement": describe_improvement(
-                prepared.improvement, prompt, prepared.language, prepared.corrections, is_finished
+                prepared.improvement, prompt, prepared.language, prepared.corrections, prepared.suggestions, is_finished
             ),
             "advice": advice,
             "media": media,

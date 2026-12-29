@@ -167,6 +167,8 @@
     "submit": "Sign in"
   },
   "corrected": "Corrected:",
+  "toCheck": "To check:",
+  "acceptSuggestion": "Write “{to}” instead of “{from}”",
   "undoCorrection": "Undo: keep “{from}” instead of “{to}”",
   "fieldEmpty": "write here, if you like",
   "writer": {

@@ -30,7 +30,7 @@ def add_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
-        public = {"prompt", "priority", "creators", "ui_lang", "details"}
+        public = {"prompt", "priority", "creators", "ui_lang", "details", "keep", "accept"}
         fields = sorted({part for issue in error.errors() for part in issue.get("loc", ()) if part in public})
         message = "Valori non validi: " + ", ".join(fields) if fields else "Controlla i campi della richiesta"
         return _failure(422, "invalid_request", message)

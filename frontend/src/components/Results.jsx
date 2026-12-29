@@ -39,6 +39,7 @@ export function PromptSide({ advisor, onEdit }) {
         details={advisor.details}
         onDetail={advisor.changeDetail}
         onUndo={advisor.undoCorrection}
+        onAccept={advisor.acceptSuggestion}
         onEdit={onEdit}
       />
     </div>

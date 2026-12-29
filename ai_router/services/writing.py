@@ -10,6 +10,7 @@ from threading import Lock
 from typing import Any, Callable, Collection, Mapping, NamedTuple, Optional
 
 from ..core.errors import WriterError
+from ..domain.certainty import Suggestion
 from ..domain.comparison import find_corrections, put_back
 from ..domain.deliverables import Wanted
 from ..domain.doubts import WORD
@@ -35,6 +36,7 @@ class Rewritten(NamedTuple):
     improvement: Improvement
     corrections: tuple[Correction, ...] = ()
     author: Optional[str] = None  # None se il prompt era già finito
+    suggestions: tuple[Suggestion, ...] = ()  # solo dal correttore locale
 
 
 class WritingService:

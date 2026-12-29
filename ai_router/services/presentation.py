@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from typing import Any, Mapping, Optional
 
 from ..core.errors import WriterError
+from ..domain.certainty import Suggestion
 from ..domain.deliverables import Wanted
 from ..domain.improver import Improvement
 from ..domain.request import TaskAnalysis
@@ -49,9 +50,11 @@ class Presenter:
 
 def describe_improvement(
     improvement: Improvement, prompt: str, language: str, corrections: tuple[Correction, ...] = (),
-    is_finished: bool = False,
+    suggestions: tuple[Suggestion, ...] = (), is_finished: bool = False,
 ) -> dict[str, Any]:
-    """`is_finished`: il testo è già un prompt scritto qui, magari ritoccato. Non serve riscriverlo."""
+    """`suggestions`: parole forse sbagliate, lasciate com'erano. `is_finished`: il testo è già un prompt
+    scritto qui, magari ritoccato, e non serve riscriverlo.
+    """
     return {
         "prompt": improvement.prompt,
         "added": improvement.added,
@@ -61,6 +64,7 @@ def describe_improvement(
         "fields": [item.to_dict(language) for item in improvement.fields],
         "language": language,
         "corrections": [item.to_dict() for item in dict.fromkeys(corrections)],
+        "suggestions": [item.to_dict() for item in suggestions],
     }
 
 

@@ -73,6 +73,10 @@ class CapitalCorrector:
             frozenset(data[name].split()) for name in ("commands", "abbreviations", "before_names")
         )
 
+    def spelled(self, word: str, language: str) -> str:
+        """Una parola da sola: «milano» → «Milano» se è sicuramente un nome, altrimenti com'è."""
+        return self._sure[language].get(word, word)
+
     def correct(self, text: str, language: str, keep: Collection[str] = ()) -> tuple[str, tuple[Correction, ...]]:
         """Il testo con le maiuscole al loro posto e i nomi corretti. Solo la richiesta, non il materiale."""
         if not text.strip() or ABOUT_CAPITALS.search(text) or language not in LANGUAGES:

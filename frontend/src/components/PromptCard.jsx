@@ -9,9 +9,9 @@ const TO_FILL_IN = new RegExp(`(${BLANK.source})`, "u");
 // 44 px on a phone, as for the main button: easier to hit with a thumb
 const ACTION = "flex h-11 items-center gap-1.5 rounded-control px-2 text-[13px] transition-colors hover:text-strong disabled:opacity-50 sm:h-9 sm:px-3";
 
-export function PromptCard({ improvement, writer, service, needsButton, label, details, onDetail, onUndo, onEdit, busy, promptChanged, remaining, maxLength }) {
+export function PromptCard({ improvement, writer, service, needsButton, label, details, onDetail, onUndo, onAccept, onEdit, busy, promptChanged, remaining, maxLength }) {
   const { t } = useTexts();
-  const { prompt, added, changed, incomplete, fields, corrections = [] } = improvement;
+  const { prompt, added, changed, incomplete, fields, corrections = [], suggestions = [] } = improvement;
   const own = prompt.slice(0, prompt.length - added.length);
   const tooLong = remaining < 0;
   const cursor = needsButton ? "disabled:cursor-not-allowed" : "disabled:cursor-wait";
@@ -42,6 +42,7 @@ export function PromptCard({ improvement, writer, service, needsButton, label, d
       </div>
 
       {corrections.length > 0 && <Corrections items={corrections} onUndo={onUndo} disabled={busy} />}
+      {suggestions.length > 0 && <Suggestions items={suggestions} onAccept={onAccept} disabled={busy} />}
 
       <div className="min-h-0 overflow-y-auto rounded-inner" tabIndex={0} role="region" aria-label={t("betterPrompt")}>
         {fields.length > 0 && (
@@ -130,6 +131,37 @@ function Corrections({ items, onUndo, disabled }) {
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** Words that may be mistakes, or names the program does not know: they stay as they are until a click. */
+function Suggestions({ items, onAccept, disabled }) {
+  const { t } = useTexts();
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[12px] text-muted">
+      <span className="-mr-1">{t("toCheck")}</span>
+      {items.map(({ from, to }) => (
+        <span key={from} className="flex flex-wrap items-center">
+          <span className="text-body">{from}</span>
+          {to.map((meant) => {
+            const label = t("acceptSuggestion", { from, to: meant });
+            return (
+              <button
+                key={meant}
+                type="button"
+                disabled={disabled}
+                onClick={() => onAccept(from, meant)}
+                title={label}
+                aria-label={label}
+                className="ml-1.5 min-h-9 rounded-control border border-line px-2 text-lavender transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-wait sm:min-h-6"
+              >
+                {meant}?
+              </button>
+            );
+          })}
+        </span>
+      ))}
     </div>
   );
 }

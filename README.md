@@ -82,6 +82,8 @@ Con la chiave di Groq, quando premi **Consiglia** il consiglio appare subito e i
 
 Le correzioni si vedono nella pagina e si annullano con un clic. Quando il modello su Groq non è disponibile ci pensa il correttore locale: parole che non esistono, accenti, doppie, apostrofi, scambi che si capiscono solo dalla frase, come «il computer **e** lento» → «**è**», e maiuscole di nomi, marchi e sigle. Per le parole ambigue decide la frase: «un vestito rosa per **Rosa**». Non tocca codice, indirizzi, citazioni e il materiale incollato.
 
+**Se non è sicuro, chiede.** Una parola sconosciuta può essere un refuso o un nome: quando ha un dubbio il correttore la lascia com'è e la mostra in **Da controllare** con una o due alternative, per esempio «mtuo: mutuo? muto?». Un clic la corregge, altrimenti resta come l'hai scritta. Il modello consigliato tiene già conto dell'alternativa più probabile.
+
 ### Il modello consigliato
 
 1. **Identifica il lavoro**: risultato, argomento, difficoltà, lunghezza e competenze necessarie. Se la richiesta è vaga lo segnala.
@@ -93,7 +95,7 @@ Per **immagini e video** confronta i generatori nella classifica Arena pertinent
 
 ### Quanto sono affidabili le stime
 
-- **Correttore locale, refusi**: 88 frasi corrette su 92 con uno o più errori, nessuna rovinata su 48 giuste. Su 2.644 richieste senza errori ne cambia 2. Di 720 refusi casuali ne ripara 685 e ne scambia 22 per un'altra parola.
+- **Correttore locale, refusi**: di 1.000 refusi casuali ne corregge 818 da solo e 142 con un clic; 33 restano e 7 diventano un'altra parola. Su 2.111 richieste senza errori ne cambia una. Un nome che non conosce resta com'è scritto 96 volte su 100.
 - **Correttore locale, maiuscole**: 63 frasi giuste su 66 scritte apposta con nomi ambigui, nessuna rovinata su 21 già giuste. Su 1.703 richieste, per lo più scritte da persone, ne ha messa fuori posto una.
 - **Tipo di lavoro**: giusto nel 91% di 76 richieste di tutti i giorni e nel 65% di 1.309 richieste vere, molto più disordinate; tra le prime due ipotesi c'è quella giusta l'81% delle volte. Conosce solo italiano e inglese.
 - **Difficoltà**: a non più di un gradino, su cinque, dal voto dato a mano nell'87% dei casi.

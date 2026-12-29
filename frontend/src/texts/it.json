@@ -167,6 +167,8 @@
     "submit": "Accedi"
   },
   "corrected": "Corretto:",
+  "toCheck": "Da controllare:",
+  "acceptSuggestion": "Scrivi «{to}» invece di «{from}»",
   "undoCorrection": "Annulla: lascia «{from}» invece di «{to}»",
   "fieldEmpty": "scrivi qui, se vuoi",
   "writer": {

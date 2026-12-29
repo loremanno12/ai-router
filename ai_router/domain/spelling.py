@@ -3,13 +3,17 @@
 Il modello non scrive nulla. Riceve la frase con una parola nascosta e dice quanto è probabile
 ciascuna alternativa: non può aggiungere, togliere o tradurre parole, né rispondere alla richiesta
 invece di correggerla. Se manca, restano le correzioni in cui il vocabolario non ha dubbi.
+
+Una parola sconosciuta può essere un refuso oppure un nome: si corregge solo quando è sicuro (vedi
+`certainty.py`), altrimenti resta com'è e l'alternativa si propone a chi scrive.
 """
 import re
 import time
-from dataclasses import dataclass
-from typing import Callable, Collection, NamedTuple, Optional, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Callable, Collection, Mapping, NamedTuple, Optional, Sequence
 
-from .doubts import WORD, Doubt, DoubtFinder, best, touchable
+from .certainty import Suggestion, Verdict, judged, unread
+from .doubts import WORD, Doubt, DoubtFinder, touchable
 from .lexicon import Lexicon, plain
 from .text import ABOUT_SPELLING, is_code_line
 
@@ -22,7 +26,6 @@ GLUED_VERB = re.compile(rf"(?<![\w'\u2019])e['\u2019](?=[^\W\d_{VOWEL}h]\w)", re
 LANGUAGES = ("it", "en")
 REQUEST_CHARS = 600   # oltre, di solito, c'è il materiale incollato: non si tocca
 PATIENCE = 5.0        # secondi: su una scheda lenta, poi decide il solo vocabolario
-CLEAR_LEAD = 1.5      # senza modello: vantaggio minimo sulla seconda alternativa
 CLEARLY_FEMININE = 1.0  # soglia provata su 230 «un» e «un'» presi da testi giusti
 FEMININE = frozenset("altra ampia antica app ennesima idea intera ottima unica".split())
 
@@ -48,6 +51,27 @@ class Correction:
         return {"from": self.before, "to": self.after}
 
 
+class Checked(NamedTuple):
+    """Il testo corretto, che cosa è cambiato e che cosa decide chi scrive."""
+
+    text: str
+    corrections: tuple[Correction, ...] = ()
+    suggestions: tuple[Suggestion, ...] = ()
+
+
+@dataclass
+class _Job:
+    """Una richiesta da correggere: ciò che ha deciso chi scrive e ciò che si trova strada facendo."""
+
+    language: str
+    finder: DoubtFinder
+    keep: Collection[str]
+    accept: Mapping[str, str]
+    deadline: float
+    corrections: list[Correction] = field(default_factory=list)
+    suggestions: list[Suggestion] = field(default_factory=list)
+
+
 class SpellingCorrector:
     def __init__(
         self, lexicon: Callable[[], Lexicon], judge: Optional[Judge] = None, names: Collection[str] = (),
@@ -58,62 +82,70 @@ class SpellingCorrector:
         self._names = frozenset(map(plain, names))
         self._clock = clock
 
-    def correct(self, text: str, language: str, keep: Collection[str] = ()) -> tuple[str, tuple[Correction, ...]]:
-        """Il testo corretto e l'elenco delle correzioni. Solo la richiesta, non il materiale.
+    def correct(
+        self, text: str, language: str, keep: Collection[str] = (), accept: Optional[Mapping[str, str]] = None
+    ) -> Checked:
+        """Il testo corretto, le correzioni e le parole da far controllare. Solo la richiesta, non il materiale.
 
-        `keep` sono le parole di cui l'utente ha annullato la correzione.
+        `keep` sono le parole di cui l'utente ha annullato la correzione, `accept` quelle proposte che ha
+        scelto: com'era scritta -> come va scritta.
         """
         if not text.strip() or ABOUT_SPELLING.search(text) or language not in LANGUAGES:
-            return text, ()
+            return Checked(text)
         head = request_part(text)
         keep = frozenset(map(plain, keep))
-        finder = DoubtFinder(self._open_lexicon(), self._names, keep)
-        deadline = self._clock() + PATIENCE
-        log: list[Correction] = []
-        lines = [
-            self._line(line, language, finder, keep, log, deadline) if line.strip() else line
-            for line in head.split("\n")
-        ]
-        return "\n".join(lines) + text[len(head):], tuple(log)
+        job = _Job(
+            language, DoubtFinder(self._open_lexicon(), self._names, keep), keep,
+            {plain(word): plain(choice) for word, choice in (accept or {}).items()}, self._clock() + PATIENCE,
+        )
+        lines = [self._line(line, job) if line.strip() else line for line in head.split("\n")]
+        return Checked("\n".join(lines) + text[len(head):], tuple(job.corrections), tuple(dict.fromkeys(job.suggestions)))
 
-    def _line(
-        self, line: str, language: str, finder: DoubtFinder, keep: Collection[str],
-        log: list[Correction], deadline: float,
-    ) -> str:
+    def _line(self, line: str, job: _Job) -> str:
         if line.isupper() and " " in line.strip():  # tutto maiuscolo: si corregge in minuscolo
-            quiet: list[Correction] = []
-            result = self._line(line.lower(), language, finder, keep, quiet, deadline)
-            log.extend(Correction(item.before.upper(), item.after.upper()) for item in quiet)
-            return result.upper() if quiet else line
-        if language == "it":
-            line = _apply(line, _apostrophes(line, keep), log)
+            quiet = replace(job, corrections=[], suggestions=[])
+            result = self._line(line.lower(), quiet)
+            job.corrections += [Correction(item.before.upper(), item.after.upper()) for item in quiet.corrections]
+            job.suggestions += [Suggestion(item.word.upper(), tuple(map(str.upper, item.options))) for item in quiet.suggestions]
+            return result.upper() if quiet.corrections else line
+        if job.language == "it":
+            line = _apply(line, _apostrophes(line, job.keep), job.corrections)
         # Prima le parole che non esistono, una alla volta: la frase già corretta aiuta le successive
-        unknown = finder.unknown(line, language)
-        line = _apply(line, self._settle(line, [[doubt] for doubt in unknown], language, deadline), log)
-        if self._judge is None or self._clock() > deadline:
+        unknown = job.finder.unknown(line, job.language)
+        line = _apply(line, self._settle(line, [[doubt] for doubt in unknown], job), job.corrections)
+        if self._judge is None or self._clock() > job.deadline:
             return line
-        line = _apply(line, self._settle(line, [finder.suspicious(line, language)], language, deadline), log)
-        return _apply(line, self._feminine_articles(line), log) if language == "it" and "un" not in keep else line
+        line = _apply(line, self._settle(line, [job.finder.suspicious(line, job.language)], job), job.corrections)
+        return _apply(line, self._feminine_articles(line), job.corrections) if job.language == "it" and "un" not in job.keep else line
 
-    def _settle(
-        self, line: str, groups: Sequence[Sequence[Doubt]], language: str, deadline: float
-    ) -> list[Change]:
-        """Sceglie un gruppo di parole dubbie alla volta. Al secondo giro ognuna vede le altre corrette."""
-        chosen: dict[Doubt, str] = {}
+    def _settle(self, line: str, groups: Sequence[Sequence[Doubt]], job: _Job) -> list[Change]:
+        """Le correzioni sicure; quelle da proporre finiscono in `job`.
+
+        Decide un gruppo di parole dubbie alla volta. Al secondo giro ognuna vede le altre corrette.
+        """
+        accepted = {
+            doubt: Verdict((choice,), True) for group in groups for doubt in group
+            if (choice := job.accept.get(plain(line[doubt.start:doubt.end]))) in doubt.options
+        }
+        open_groups = [[doubt for doubt in group if doubt not in accepted] for group in groups]
+        verdicts = dict(accepted)
         for _ in range(2):
-            before = dict(chosen)
-            for group in filter(None, groups):
-                if self._judge is None or self._clock() > deadline:
-                    chosen = {doubt: doubt.options[0] for doubt in group if _stands_out(doubt)} | chosen
+            before = dict(verdicts)
+            for group in filter(None, open_groups):
+                if self._judge is None or self._clock() > job.deadline:
+                    verdicts = {doubt: unread(doubt, line[doubt.start:doubt.end]) for doubt in group} | verdicts
                     continue
-                changes = [(doubt.start, doubt.end, word) for doubt, word in chosen.items()]
-                scores = self._judge([_question(line, doubt, changes) for doubt in group], language)
+                changes = [(doubt.start, doubt.end, verdict.options[0]) for doubt, verdict in verdicts.items() if verdict.options]
+                scores = self._judge([_question(line, doubt, changes) for doubt in group], job.language)
                 for doubt, values in zip(group, scores, strict=True):
-                    word = best(doubt, values)
-                    chosen = {other: name for other, name in chosen.items() if other != doubt} | ({doubt: word} if word else {})
-            if chosen == before or sum(map(len, groups)) < 2:
+                    verdicts[doubt] = judged(doubt, line[doubt.start:doubt.end], values)
+            if verdicts == before or sum(map(len, groups)) < 2:
                 break
-        return [(doubt.start, doubt.end, word) for doubt, word in chosen.items()]
+        for doubt, verdict in sorted(verdicts.items(), key=lambda item: item[0].start):
+            if verdict.options and not verdict.is_sure:
+                written = line[doubt.start:doubt.end]
+                job.suggestions.append(Suggestion(written, tuple(_like(written, option) for option in verdict.options)))
+        return [(doubt.start, doubt.end, verdict.options[0]) for doubt, verdict in verdicts.items() if verdict.is_sure]
 
     def _feminine_articles(self, line: str) -> list[Change]:
         """«un idea» → «un'idea». Il genere si sente: «una grande idea», non «un grande idea»."""
@@ -165,18 +197,16 @@ def _apostrophes(line: str, keep: Collection[str]) -> list[Change]:
     ]
 
 
-def _stands_out(doubt: Doubt) -> bool:
-    """Senza modello si corregge solo se c'è un'alternativa sola, o una molto più probabile."""
-    first, second = (*doubt.weights, float("-inf"))[:2]
-    return first > 0 and first - second >= CLEAR_LEAD
+def _like(written: str, word: str) -> str:
+    """Con l'iniziale maiuscola, se ce l'aveva la parola scritta."""
+    return word[:1].upper() + word[1:] if written[:1].isupper() else word
 
 
 def _apply(line: str, changes: Sequence[Change], log: Optional[list[Correction]] = None) -> str:
     applied = []
     for start, end, after in sorted(changes, reverse=True):
         before = line[start:end]
-        if before[:1].isupper():
-            after = after[:1].upper() + after[1:]
+        after = _like(before, after)
         if after != before:
             line = line[:start] + after + line[end:]
             applied.append(Correction(before.strip(), after.strip()))

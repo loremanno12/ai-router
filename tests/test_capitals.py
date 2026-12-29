@@ -93,7 +93,9 @@ def test_every_name_is_in_one_list_only():
 def test_the_prompt_of_the_program_has_the_capitals_too():
     """Anche senza modello remoto: è la riserva quando le richieste sono finite."""
     advisor = Advisor(Config(demo=True, arena_refresh_days=0))
-    improvement = advisor.advise("scrivi una mail a giulia di milno per il sitoweb. usa excel")["improvement"]
+    text = "scrivi una mail a giulia di milno per il sitoweb. usa excel"
+    assert advisor.advise(text)["improvement"]["suggestions"] == [{"from": "milno", "to": ["Milano"]}]
+    improvement = advisor.advise(text, accept={"milno": "Milano"})["improvement"]
     assert improvement["prompt"].startswith("Scrivi una mail a Giulia di Milano per il sito web. Usa Excel")
     assert {"from": "milno", "to": "Milano"} in improvement["corrections"] and improvement["changed"]
     kept = advisor.advise("scrivi una mail a giulia", keep=["giulia"])["improvement"]
