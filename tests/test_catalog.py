@@ -6,6 +6,7 @@ import requests
 from mock_artificial_analysis import page_body
 
 from ai_router.core.errors import CatalogError
+from ai_router.providers import artificial_analysis
 from ai_router.providers.artificial_analysis import ArtificialAnalysis, build_catalog, parse_model
 from ai_router.providers.demo import MODELS, model_entry
 
@@ -156,18 +157,51 @@ def test_expired_copy_is_used_at_once_and_updated_meanwhile(make_catalog, api, c
     assert len(api.calls) == 4
 
 
-def test_only_one_update_runs_at_a_time(tmp_path, api, clock):
-    waiting = []
-    catalog = ArtificialAnalysis(
-        "k", "https://esempio.test", tmp_path / "c.json", 24, get=api, clock=clock, run_later=waiting.append
-    )
-    catalog.get()
+@pytest.fixture()
+def slow_catalog(tmp_path, api, clock, monkeypatch):
+    """Un catalogo i cui scaricamenti restano in sospeso, e l'elenco di quelli da far finire."""
+    monkeypatch.setattr(artificial_analysis, "PATIENCE_SECONDS", 0.01)
+    pending = []
+    path = tmp_path / "data" / "catalogo.json"
+    return ArtificialAnalysis("k", "https://esempio.test", path, 24, get=api, clock=clock, run_later=pending.append), pending
+
+
+def code_of(call):
+    with pytest.raises(CatalogError) as error:
+        call()
+    return error.value.code
+
+
+def test_only_one_update_runs_at_a_time(make_catalog, slow_catalog, clock):
+    make_catalog().get()
     clock.now += 25 * HOUR
+    catalog, pending = slow_catalog
     for _ in range(5):
         catalog.get()
-    assert len(waiting) == 1
-    waiting[0]()
+    assert len(pending) == 1
+    pending[0]()
     assert catalog.get().fetched_at == clock.now
+
+
+def test_the_first_data_do_not_keep_anyone_waiting(slow_catalog, api):
+    catalog, pending = slow_catalog
+    assert [code_of(catalog.get) for _ in range(3)] == ["starting"] * 3 and len(pending) == 1
+    assert catalog.status()["available"] is False and catalog.status()["error_code"] is None
+    pending[0]()
+    assert catalog.get().models and catalog.status()["available"] is True
+
+
+def test_a_new_attempt_hides_the_error_of_the_last_one(slow_catalog, api, clock):
+    catalog, pending = slow_catalog
+    api.answer = lambda page: _raise(requests.ConnectionError())
+    assert code_of(catalog.get) == "starting"
+    pending.pop()()
+    assert code_of(catalog.get) == catalog.status()["error_code"] == "network_error" and not pending  # riposa
+    clock.now += 16
+    assert code_of(catalog.get) == "starting" and catalog.status()["error_code"] is None
+    api.answer = lambda page: Response(body=page_body(page))
+    pending.pop()()
+    assert catalog.get().models
 
 
 def test_failed_update_keeps_old_data_and_waits_before_retrying(make_catalog, api, clock):

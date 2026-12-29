@@ -48,6 +48,7 @@ MEDIA_MODELS = [
     ("Pennello 4", "Fornitore Alfa", 1410),
     ("Pennello 4 Mini", "Fornitore Alfa", 1370),
     ("Obiettivo 2", "Fornitore Gamma", 1380),
+    ("Cavalletto 3", "Fornitore Eta", 1330),  # solo immagini e video: non ha modelli di testo
     ("Tavolozza Open", "Fornitore Zeta", 1290),
 ]
 

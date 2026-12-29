@@ -12,12 +12,13 @@ const PAUSE_MS = 700; // after this pause in typing the advice follows the new t
 const DETAIL_PAUSE_MS = 350;
 const ENOUGH_WORDS = 3; // but not while the first words are being written
 const SLOW_MS = 250; // below this wait there is no point in showing a placeholder
+const STARTING = "starting"; // the prompt is ready, the data of the models are still on their way
 
 const fits = (text, details, maxLength) =>
   text.trim() !== "" && Object.values(details).reduce((total, value) => total + value.length, text.length) <= maxLength;
 
 export function useAdvisor() {
-  const { status, wake } = useStatus();
+  const { status, wake, check: checkStatus } = useStatus();
   const [settings, setSettings] = useState(loadSettings);
   const [prompt, setPrompt] = useState("");
   const [result, setResult] = useState(null); // the answer of the program plus the prompt it is about
@@ -79,6 +80,7 @@ export function useAdvisor() {
         keep: asWritten.current,
         accept: asMeant.current,
       }, "POST", { signal: controller.signal });
+      if (data?.error?.code === STARTING) await checkStatus(); // from now on it is asked often
       if (number !== latestRequest.current) return;
       pending.current = null;
       window.clearTimeout(slowTimer.current);
@@ -98,7 +100,7 @@ export function useAdvisor() {
         ...data, prompt: text, details: accepted,
       });
     },
-    [cancelAdvice, hasWriter, maxLength]
+    [cancelAdvice, checkStatus, hasWriter, maxLength]
   );
 
   const hasAsked = result !== null || isWaiting;
@@ -186,6 +188,16 @@ export function useAdvisor() {
   }, [settings]);
 
   useEffect(() => cancel, [cancel]);
+
+  // The prompt did not wait for the data of the models: when they arrive, or cannot, the advice follows
+  const askAgain = useRef(null);
+  useEffect(() => {
+    askAgain.current = () => request(prompt, settings, details);
+  });
+  const isStarting = result?.error?.code === STARTING;
+  useEffect(() => {
+    if (isStarting && (status?.catalog?.available || status?.catalog?.error_code)) askAgain.current();
+  }, [isStarting, status]);
 
   // Providers come with the model data; the ones no longer there leave the filter
   const hasCatalog = Boolean(status?.catalog?.available);

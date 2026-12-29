@@ -7,7 +7,7 @@ from ..core.config import Config
 from ..core.errors import CatalogError
 from ..domain.deliverables import Kind
 from ..domain.models import Catalog
-from ..domain.ratings import Ratings, best_per_maker, maker_name
+from ..domain.ratings import Ratings, best_per_maker, maker_name, media_makers
 from ..domain.request import TaskAnalysis
 from ..domain.routing_policy import estimate_all, recommend
 from ..domain.skills import SkillTable
@@ -38,8 +38,19 @@ class RecommendationService:
         self._table: Optional[tuple[Catalog, Ratings, SkillTable]] = None
 
     def creators(self) -> list[dict[str, Any]]:
-        """Fornitori presenti nel catalogo. Solleva CatalogError se non c'è."""
-        return self.catalog.get().creators()
+        """I fornitori fra cui scegliere, con i modelli di testo (`models`) e di immagini e video (`media`).
+
+        In fondo chi non ha modelli di testo. Solleva CatalogError se il catalogo non c'è.
+        """
+        media = media_makers(self.arena.get().ratings)
+        counts = {maker.lower(): count for maker, count in media.items()}
+        creators = [
+            {**creator, "media": counts.get(maker_name(creator["name"]).lower(), 0)}
+            for creator in self.catalog.get().creators()
+        ]
+        known = {maker_name(creator["name"]).lower() for creator in creators}  # le due fonti li scrivono in modo diverso
+        others = sorted((maker for maker in media if maker.lower() not in known), key=str.casefold)
+        return creators + [{"name": maker, "models": 0, "media": media[maker]} for maker in others]
 
     def overview(self) -> dict[str, Any]:
         """Tutti i modelli, con il costo di una richiesta tipica. Solleva CatalogError se non c'è."""

@@ -4,26 +4,31 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 from ..domain.text import MAX_PROMPT_LENGTH, check_prompt
 from ..services.advisor import AdviceService
 from .errors import ApiError
 
 
+def _whole(text: Any) -> Any:
+    """Senza i mezzi caratteri, come un'emoji tagliata: non si possono né contare né rispedire."""
+    return text.encode("utf-8", "ignore").decode() if isinstance(text, str) else text
+
+
+Text = Annotated[str, BeforeValidator(_whole)]
+Word = Annotated[Text, Field(max_length=48)]
+
+
 class ImproveRequest(BaseModel):
-    prompt: str
+    prompt: Text
     ui_lang: Literal["it", "en"] = "it"
     # Parole di cui l'utente ha annullato la correzione
-    keep: list[Annotated[str, Field(max_length=48)]] = Field(default_factory=list, max_length=50)
+    keep: list[Word] = Field(default_factory=list, max_length=50)
     # Correzioni proposte e scelte dall'utente: com'era scritta la parola -> come va scritta
-    accept: dict[Annotated[str, Field(max_length=48)], Annotated[str, Field(max_length=48)]] = Field(
-        default_factory=dict, max_length=50
-    )
+    accept: dict[Word, Word] = Field(default_factory=dict, max_length=50)
     # I campi compilati nella pagina: nome del campo -> testo
-    details: dict[Annotated[str, Field(max_length=48)], Annotated[str, Field(max_length=MAX_PROMPT_LENGTH)]] = Field(
-        default_factory=dict, max_length=20
-    )
+    details: dict[Word, Annotated[Text, Field(max_length=MAX_PROMPT_LENGTH)]] = Field(default_factory=dict, max_length=20)
 
 
 class AdviseRequest(ImproveRequest):
@@ -41,8 +46,13 @@ def _check(request: ImproveRequest) -> None:
 
 def create_api(advisor: AdviceService, token: str = "") -> APIRouter:
     def check_token(x_ai_router_token: str = Header(default="")) -> None:
-        """Se AI_ROUTER_TOKEN è impostato, ogni richiesta deve portarlo."""
-        if token and not hmac.compare_digest(x_ai_router_token.encode(), token.encode()):
+        """Se AI_ROUTER_TOKEN è impostato, ogni richiesta deve portarlo.
+
+        Un'intestazione è fatta di byte, che qui arrivano letti come latin-1. La pagina e curl mandano UTF-8,
+        altri programmi le lettere accentate in latin-1: valgono tutti e due.
+        """
+        sent = x_ai_router_token.encode("latin-1", "ignore"), x_ai_router_token.encode()
+        if token and not any([hmac.compare_digest(form, token.encode()) for form in sent]):
             raise ApiError(401, "unauthorized", "Token mancante o sbagliato")
 
     api = APIRouter(prefix="/api", dependencies=[Depends(check_token)])

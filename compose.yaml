@@ -42,7 +42,7 @@ services:
         - -c
         - >-
           import os, urllib.request as h;
-          req = h.Request('http://127.0.0.1:7860/api/status', headers={'X-AI-Router-Token': os.getenv('AI_ROUTER_TOKEN', '')});
+          req = h.Request('http://127.0.0.1:7860/api/status', headers={'X-AI-Router-Token': os.getenv('AI_ROUTER_TOKEN', '').encode()});
           h.urlopen(req, timeout=3).close()
       interval: 30s
       timeout: 5s

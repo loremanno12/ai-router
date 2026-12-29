@@ -6,7 +6,7 @@ import { ModelCard, SetupCard } from "./ModelCard.jsx";
 import { ModelMap } from "./ModelMap.jsx";
 import { PromptCard } from "./PromptCard.jsx";
 import { Source, VotesSource } from "./Source.jsx";
-import { Writing } from "./Writer.jsx";
+import { Arriving } from "./Writer.jsx";
 
 /** Old answers stay readable but faded while the new one is on its way. */
 const fade = ({ isOutdated, isWaiting }) =>
@@ -14,11 +14,15 @@ const fade = ({ isOutdated, isWaiting }) =>
 
 /** Under the box: the improved prompt. */
 export function PromptSide({ advisor, onEdit }) {
-  const { lang } = useTexts();
+  const { lang, t } = useTexts();
   const { result, improvement, writer } = advisor;
   if (!improvement) {
     if (!advisor.isWriting) return result ? null : <Placeholder className="order-3 xl:flex-1" />;
-    return <div className="order-3 flex min-w-0 flex-col xl:min-h-0 xl:flex-1"><Writing /></div>;
+    return (
+      <div className="order-3 flex min-w-0 flex-col xl:min-h-0 xl:flex-1">
+        <Arriving title={t("betterPrompt")} note={t("writer.writing")} />
+      </div>
+    );
   }
   // While the request changes the advice is already about the new one, the prompt still about the old
   const { kind, label } = (result?.prompt === advisor.improvedRequest && result?.analysis) || {};
@@ -62,10 +66,11 @@ export function ModelSide({ advisor }) {
   const { analysis, improvement, advice, media, error } = result;
   const best = (advice ?? media)?.ranking[0];
   const needsKey = error?.code === "missing_api_key";
+  const isStarting = error?.code === "starting";
   return (
     <>
       <p role="status" className="sr-only">
-        {best ? `${t("bestModel")}: ${best.model}` : t("failed")}
+        {best ? `${t("bestModel")}: ${best.model}` : !isStarting && t("failed")}
       </p>
       <div className={`order-2 flex min-w-0 flex-col ${improvement ? "" : "md:col-span-2"} ${fade(advisor)}`}>
         {advice && (
@@ -73,7 +78,8 @@ export function ModelSide({ advisor }) {
         )}
         {media && <MediaCard media={media} />}
         {needsKey && <SetupCard />}
-        {error && !needsKey && <FailureCard error={error} onRetry={advisor.submit} />}
+        {isStarting && <Arriving title={t("bestModel")} note={t("errors.starting")} />}
+        {error && !needsKey && !isStarting && <FailureCard error={error} onRetry={advisor.submit} />}
       </div>
       {advice && (
         <div

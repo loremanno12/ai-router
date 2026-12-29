@@ -1,4 +1,5 @@
 """Dalla richiesta al prompt scritto dal modello remoto, attraverso l'API usata dalla pagina."""
+import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
@@ -106,6 +107,14 @@ def test_when_nobody_can_write_the_program_does_it_and_says_why(make_client):
     assert body["improvement"]["prompt"] == client.post("/api/advise", json={"prompt": REQUEST}).json()["improvement"]["prompt"]
     writer.problem = None
     assert improve(client)["writer"]["name"] == "Qwen 3.8 27B"  # un errore non si ricorda
+
+
+def test_a_half_emoji_does_not_break_the_writer(make_client):
+    """Un testo tagliato al limite di lunghezza può finire a metà di un'emoji."""
+    client = make_client(FakeWriter())
+    for text in (f"{REQUEST} \ud83d", f"Traduci in inglese: {'Ciao a tutti, ci vediamo domani. ' * 5}\ud83d"):
+        response = client.post("/api/improve", content=json.dumps({"prompt": text}), headers={"Content-Type": "application/json"})
+        assert response.status_code == 200 and response.json()["improvement"]["prompt"]
 
 
 def test_a_written_prompt_is_not_written_again(make_client):

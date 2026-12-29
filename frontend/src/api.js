@@ -1,8 +1,9 @@
 const TIMEOUT_MS = 90000;
 let accessToken = "";
 
+/** Un'intestazione porta solo byte: il codice viaggia in UTF-8, così può contenere anche «€». */
 export function setAccessToken(token) {
-  accessToken = token;
+  accessToken = String.fromCharCode(...new TextEncoder().encode(token));
 }
 
 /** JSON di una route locale. Il limite comprende anche la lettura del corpo della risposta. */

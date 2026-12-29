@@ -6,6 +6,7 @@ secondo con un prompt di esempio. Per provare un guasto si aggiunge alla richies
   #limite  tutti i modelli hanno finito le richieste
   #chiave  la chiave non è accettata
   #lento   nessuno risponde in tempo
+  #scarto  tutti rispondono con domande invece che con un prompt
 """
 import json
 import re
@@ -48,6 +49,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(401, {"error": {"message": "Invalid API Key"}})
         time.sleep(40 if "#lento" in request else 1.2)
         corrected, prompt = next(answer for word, answer in ANSWERS.items() if word in request.lower())
+        if "#scarto" in request:
+            prompt = "Che cosa vuoi ottenere? Per chi? Entro quando?"
         corrected = corrected or request[:1].upper() + request[1:]
         content = json.dumps({"corrected": corrected, "prompt": prompt.replace("{request}", corrected)}, ensure_ascii=False)
         self.reply(200, {

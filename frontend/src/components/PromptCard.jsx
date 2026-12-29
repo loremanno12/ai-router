@@ -113,24 +113,21 @@ function Corrections({ items, onUndo, disabled }) {
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-0.5 text-[12px] text-muted">
       <span className="mr-1">{t("corrected")}</span>
-      {items.map(({ from, to }) => {
-        const label = t("undoCorrection", { from, to });
-        return (
-          <button
-            key={`${from}-${to}`}
-            type="button"
-            disabled={disabled}
-            onClick={() => onUndo(from)}
-            title={label}
-            aria-label={label}
-            className="group flex min-h-9 items-center gap-1 rounded-control px-1.5 transition-colors hover:bg-raised disabled:cursor-wait sm:min-h-6"
-          >
-            <s className="decoration-muted/60">{from}</s>
-            <span className="text-body group-hover:text-strong">{to}</span>
-            <Undo2 aria-hidden="true" className="h-3 w-3 opacity-60 group-hover:text-lavender group-hover:opacity-100" />
-          </button>
-        );
-      })}
+      {items.map(({ from, to }) => (
+        <button
+          key={`${from}-${to}`}
+          type="button"
+          disabled={disabled}
+          onClick={() => onUndo(from)}
+          title={t("undoCorrection", { from, to })}
+          className="group flex min-h-9 items-center gap-1 rounded-control px-1.5 transition-colors hover:bg-raised disabled:cursor-wait sm:min-h-6"
+        >
+          <s className="decoration-muted/60">{from}</s>
+          <span className="text-body group-hover:text-strong">{to}</span>
+          <span className="sr-only">{t("undo")}</span>
+          <Undo2 aria-hidden="true" className="h-3 w-3 opacity-60 group-hover:text-lavender group-hover:opacity-100" />
+        </button>
+      ))}
     </div>
   );
 }

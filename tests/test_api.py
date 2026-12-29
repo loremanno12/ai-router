@@ -1,4 +1,5 @@
 """API HTTP usate dalla pagina."""
+import asyncio
 import inspect
 import time
 
@@ -122,8 +123,20 @@ def test_the_map_has_every_model(make_client):
 
 
 def test_providers(make_client):
-    creators = make_client().get("/api/creators").json()["creators"]
-    assert {"name": "Fornitore Gamma", "models": 3} in creators
+    creators = make_client(demo=True).get("/api/creators").json()["creators"]
+    assert {"name": "Fornitore Gamma", "models": 3, "media": 1} in creators
+    assert {"name": "Fornitore Delta", "models": 1, "media": 0} in creators
+    assert creators[-1] == {"name": "Fornitore Eta", "models": 0, "media": 1}  # in fondo chi fa solo immagini e video
+    real = {item["name"]: item for item in make_client().get("/api/creators").json()["creators"]}
+    assert real["Black Forest Labs"]["models"] == 0 and real["Black Forest Labs"]["media"] > 0
+
+
+def test_a_provider_of_pictures_only_can_be_chosen(make_client):
+    client = make_client()
+    logo = advise(client, "Crea un logo", creators=["Black Forest Labs"]).json()
+    assert {item["creator"] for item in logo["media"]["ranking"]} == {"Black Forest Labs"}
+    mail = advise(client, "Scrivi una mail al mio capo", creators=["Black Forest Labs"]).json()
+    assert mail["advice"] is None and mail["error"]["code"] == "no_models_for_creators"
 
 
 @pytest.mark.parametrize(
@@ -152,6 +165,12 @@ def test_a_half_emoji_does_not_break_anything(make_client):
     )
     assert response.status_code == 200
     assert response.json()["improvement"]["prompt"].startswith("Scrivi codice Python\n")
+    detail = make_client().post(
+        "/api/advise",
+        content=b'{"prompt": "Crea un sito web", "details": {"business": "pizzeria \\ud83d"}, "keep": ["x\\ud83d"]}',
+        headers={"Content-Type": "application/json"},
+    )
+    assert detail.status_code == 200 and "pizzeria" in detail.json()["improvement"]["prompt"]
 
 
 def test_internal_errors_do_not_leak_details(make_client):
@@ -174,6 +193,31 @@ def test_token_protects_every_endpoint(make_client):
         assert client.request(method, path, headers={"X-AI-Router-Token": "segreto"}).status_code in (200, 204)
     assert advise(client, "ciao").json()["error"]["code"] == "unauthorized"
     assert client.post("/api/improve", json={"prompt": "ciao"}).status_code == 401
+
+
+def status_with_token(app, sent):
+    """La risposta a chi manda proprio quei byte: il client dei test li ricodificherebbe."""
+    messages = []
+    scope = {
+        "type": "http", "method": "GET", "path": "/api/status", "query_string": b"", "root_path": "",
+        "headers": [(b"x-ai-router-token", sent)],
+    }
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        messages.append(message)
+
+    asyncio.run(app(scope, receive, send))
+    return messages[0]["status"]
+
+
+def test_a_token_can_have_any_character(make_client):
+    app = make_client(token="caffè €5").app
+    assert status_with_token(app, "caffè €5".encode()) == 200  # la pagina e curl
+    assert status_with_token(app, b"caff\xe8 5") == status_with_token(app, b"") == 401
+    assert status_with_token(make_client(token="caffè").app, b"caff\xe8") == 200  # altri programmi, in latin-1
 
 
 def test_opening_the_page_wakes_the_model(make_client):

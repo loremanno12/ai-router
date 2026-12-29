@@ -36,7 +36,12 @@ class Frontend(StaticFiles):
 
 
 def create_app(config: Config, advisor: AdviceService, build: Path = FRONTEND_BUILD) -> FastAPI:
-    app = FastAPI(title="AI Router", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+    # La documentazione si apre nel browser, che non può mandare il codice di accesso: con un codice si spegne
+    is_open = not config.api_token
+    app = FastAPI(
+        title="AI Router", redoc_url=None,
+        docs_url="/api/docs" if is_open else None, openapi_url="/api/openapi.json" if is_open else None,
+    )
     app.include_router(create_api(advisor, config.api_token))
     add_error_handlers(app)
 

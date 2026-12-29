@@ -5,11 +5,12 @@ rimettere quella di prima non tocca il resto.
 """
 import re
 from difflib import SequenceMatcher
+from functools import partial
 from typing import Collection, Iterator, NamedTuple, Sequence
 
 from .doubts import WORD
 from .lexicon import damerau, plain
-from .spelling import Correction
+from .spelling import Correction, like
 from .text import COMMON_WORDS, is_shouting
 
 SHORTEST = 3
@@ -37,15 +38,26 @@ def find_corrections(request: str, corrected: str, prompt: str, language: str) -
 def put_back(
     prompt: str, corrections: Sequence[Correction], keep: Collection[str]
 ) -> tuple[str, tuple[Correction, ...]]:
-    """Rimette le parole di cui l'utente ha annullato la correzione."""
+    """Rimette le parole di cui l'utente ha annullato la correzione, anche dove hanno altre maiuscole.
+
+    Se la richiesta era tutta maiuscola le correzioni sono in minuscolo, ma nel prompt c'è «Milano».
+    """
     kept = set(map(plain, keep))
     remaining = []
     for item in corrections:
         if plain(item.before) in kept:
-            prompt = _whole(item.after).sub(lambda _, before=item.before: before, prompt)
+            prompt = _whole(item.after, re.IGNORECASE).sub(partial(_as_written, item), prompt)
         else:
             remaining.append(item)
     return prompt, tuple(remaining)
+
+
+def _as_written(item: Correction, match: re.Match) -> str:
+    """La parola di prima, con le maiuscole che in quel punto ha quella corretta."""
+    found = match.group()
+    if found == item.after:
+        return item.before
+    return item.before.upper() if found.isupper() else like(found, item.before)
 
 
 def _words(text: str) -> list[_Word]:
@@ -93,5 +105,5 @@ def _can_be_undone(item: Correction, prompt: str, language: str) -> bool:
     return bool(_whole(item.after).search(prompt))
 
 
-def _whole(word: str) -> re.Pattern:
-    return re.compile(rf"(?<!\w){re.escape(word)}(?!\w)")
+def _whole(word: str, flags: int = 0) -> re.Pattern:
+    return re.compile(rf"(?<!\w){re.escape(word)}(?!\w)", flags)

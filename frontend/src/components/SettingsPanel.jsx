@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { Image as Picture, X } from "lucide-react";
 import { useTexts } from "../texts.jsx";
 import { Choice } from "./Choice.jsx";
 import { CatalogCredit } from "./Source.jsx";
@@ -72,7 +72,11 @@ export function SettingsPanel({ advisor, onClose }) {
 }
 
 function Creators({ available, selected, onChange }) {
-  const { t, formats } = useTexts();
+  const { t } = useTexts();
+  const groups = [
+    { creators: available.filter(({ models }) => models > 0) },
+    { creators: available.filter(({ models }) => models === 0), title: t("creatorsMediaOnly") },
+  ];
 
   const toggle = (name) =>
     onChange(selected.includes(name) ? selected.filter((item) => item !== name) : [...selected, name]);
@@ -91,34 +95,46 @@ function Creators({ available, selected, onChange }) {
           </button>
         )}
       </div>
-      {available.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          {available.map(({ name, models }) => {
-            const isSelected = selected.includes(name);
-            return (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => toggle(name)}
-                className={`flex h-11 items-center gap-2 rounded-control border px-3 text-[13px] transition-colors sm:h-9 ${
-                  isSelected
-                    ? "border-primary/60 bg-primary/20 text-strong"
-                    : "border-line bg-app/60 text-body hover:border-line-strong hover:text-strong"
-                }`}
-              >
-                {name}
-                <span className="text-[12px] tabular-nums text-muted">{formats.number(models)}</span>
-              </button>
-            );
-          })}
+      <p className="mt-1 text-[13px] text-muted">
+        {t(selected.length > 0 ? "creatorsChosen" : available.length > 0 ? "creatorsAll" : "creatorsUnavailable")}
+      </p>
+      {groups.filter(({ creators }) => creators.length > 0).map(({ creators, title }) => (
+        <div key={title ?? "text"} role="group" aria-label={title ?? t("creators")}>
+          {title && <h4 className="mt-4 text-[12px] text-muted">{title}</h4>}
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {creators.map((creator) => (
+              <Creator
+                key={creator.name}
+                creator={creator}
+                isSelected={selected.includes(creator.name)}
+                onToggle={() => toggle(creator.name)}
+              />
+            ))}
+          </div>
         </div>
-      )}
-      {selected.length === 0 && (
-        <p className="mt-2.5 text-[13px] text-muted">
-          {t(available.length > 0 ? "creatorsAll" : "creatorsUnavailable")}
-        </p>
-      )}
+      ))}
     </section>
+  );
+}
+
+/** The number counts the text models; the icon says that there are pictures and videos too. */
+function Creator({ creator: { name, models, media }, isSelected, onToggle }) {
+  const { t, formats } = useTexts();
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={onToggle}
+      title={models > 0 && media > 0 ? t("creatorsMediaToo") : undefined}
+      className={`flex h-11 items-center gap-2 rounded-control border px-3 text-[13px] transition-colors sm:h-9 ${
+        isSelected
+          ? "border-primary/60 bg-primary/20 text-strong"
+          : "border-line bg-app/60 text-body hover:border-line-strong hover:text-strong"
+      }`}
+    >
+      {name}
+      <span className="text-[12px] tabular-nums text-muted">{formats.number(models || media)}</span>
+      {models > 0 && media > 0 && <Picture aria-hidden="true" className="h-3.5 w-3.5 text-muted" />}
+    </button>
   );
 }

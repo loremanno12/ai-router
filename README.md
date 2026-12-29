@@ -76,7 +76,7 @@ Con la chiave di Groq, quando premi **Consiglia** il consiglio appare subito e i
 - **Tre modelli, uno dopo l'altro**: Qwen 3.8 27B, GPT-OSS 120B e GPT-OSS 20B. Il piano gratuito di Groq concede a ciascuno [10 richieste al minuto e 100 al giorno](https://console.groq.com/docs/rate-limits); quando uno le finisce tocca al successivo. Poi la pagina avvisa e il prompt lo compone il programma. L'elenco si cambia con `GROQ_MODELS`.
 - **Una richiesta si scrive una volta sola**: compilare un campo, annullare una correzione o cambiare priorità non consuma altre richieste.
 - **Codice e testi lunghi incollati** sotto la richiesta non vengono riscritti: a Groq arriva solo l'inizio (600 caratteri) e l'originale si riattacca identico. Oltre i 2.000 caratteri la richiesta non viene riscritta, e la pagina lo dice: riassumerla farebbe perdere dettagli.
-- Se la risposta è in un'altra lingua, parla d'altro o risponde alla domanda invece di scrivere il prompt, il programma la scarta. Se perde numeri, nomi o indirizzi, li rimette.
+- Se la risposta è in un'altra lingua, parla d'altro o risponde alla domanda invece di scrivere il prompt, il programma la scarta. Se perde numeri, nomi o indirizzi, li rimette. Se nessun modello ne dà una utilizzabile, quella stessa richiesta non riparte per 10 minuti: premere di nuovo consumerebbe soltanto altre richieste.
 
 ### Refusi e maiuscole
 
@@ -91,7 +91,7 @@ Le correzioni si vedono nella pagina e si annullano con un clic. Quando il model
 3. **Stima token, costo e attesa** per il prompt che copieresti davvero.
 4. **Sceglie senza casualità** in base alla priorità. **Risparmio** non costa più di **Bilanciato**; **Qualità** non è meno capace di Bilanciato; nessun altro modello batte il consiglio su abilità, prezzo e tempo insieme.
 
-Per **immagini e video** confronta i generatori nella classifica Arena pertinente e non inventa token o prezzi. Su computer la **mappa dei modelli** li mostra tutti: più in alto sono più capaci, più a sinistra costano meno.
+Per **immagini e video** confronta i generatori nella classifica Arena pertinente e non inventa token o prezzi; nelle impostazioni si possono scegliere anche i fornitori che fanno solo quelli. Su computer la **mappa dei modelli** li mostra tutti: più in alto sono più capaci, più a sinistra costano meno.
 
 ### Quanto sono affidabili le stime
 
@@ -143,4 +143,4 @@ Il programma è distribuito con **licenza MIT** (file [LICENSE](LICENSE)). Usa m
 
 ## Sicurezza
 
-Il servizio è raggiungibile solo dal computer su cui gira, non usa l'utente root e ha il disco in sola lettura, tranne la cache. Con **`AI_ROUTER_TOKEN`** la pagina chiede un codice di accesso e lo tiene in memoria solo fino alla ricarica; i client API lo inviano in `X-AI-Router-Token`. È un codice condiviso, non un sistema multiutente: per esporre il servizio a Internet servono anche HTTPS e limiti di traffico. I log non contengono prompt, codici, chiavi o intestazioni. Il testo delle richieste resta in memoria solo per non riscrivere due volte lo stesso prompt. Non pubblicare l'uscita di `docker compose config`: contiene le chiavi.
+Il servizio è raggiungibile solo dal computer su cui gira, non usa l'utente root e ha il disco in sola lettura, tranne la cache. Con **`AI_ROUTER_TOKEN`** la pagina chiede un codice di accesso e lo tiene in memoria solo fino alla ricarica; i client API lo inviano in `X-AI-Router-Token` e la documentazione delle API si spegne. È un codice condiviso, non un sistema multiutente: per esporre il servizio a Internet servono anche HTTPS e limiti di traffico. I log non contengono prompt, codici, chiavi o intestazioni. Il testo delle richieste resta in memoria solo per non riscrivere due volte lo stesso prompt. Non pubblicare l'uscita di `docker compose config`: contiene le chiavi.

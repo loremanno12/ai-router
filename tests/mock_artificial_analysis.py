@@ -1,7 +1,7 @@
 """Finto server Artificial Analysis: modelli e numeri sono inventati.
 
 Serve a provare anche lo scaricamento dei dati. Per vedere solo l'interfaccia
-basta "python router_main.py --demo". In un terminale:
+basta "python -m ai_router.main --demo". In un terminale:
 
     python tests/mock_artificial_analysis.py
 

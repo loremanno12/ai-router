@@ -144,7 +144,7 @@ class SpellingCorrector:
         for doubt, verdict in sorted(verdicts.items(), key=lambda item: item[0].start):
             if verdict.options and not verdict.is_sure:
                 written = line[doubt.start:doubt.end]
-                job.suggestions.append(Suggestion(written, tuple(_like(written, option) for option in verdict.options)))
+                job.suggestions.append(Suggestion(written, tuple(like(written, option) for option in verdict.options)))
         return [(doubt.start, doubt.end, verdict.options[0]) for doubt, verdict in verdicts.items() if verdict.is_sure]
 
     def _feminine_articles(self, line: str) -> list[Change]:
@@ -197,7 +197,7 @@ def _apostrophes(line: str, keep: Collection[str]) -> list[Change]:
     ]
 
 
-def _like(written: str, word: str) -> str:
+def like(written: str, word: str) -> str:
     """Con l'iniziale maiuscola, se ce l'aveva la parola scritta."""
     return word[:1].upper() + word[1:] if written[:1].isupper() else word
 
@@ -206,7 +206,7 @@ def _apply(line: str, changes: Sequence[Change], log: Optional[list[Correction]]
     applied = []
     for start, end, after in sorted(changes, reverse=True):
         before = line[start:end]
-        after = _like(before, after)
+        after = like(before, after)
         if after != before:
             line = line[:start] + after + line[end:]
             applied.append(Correction(before.strip(), after.strip()))

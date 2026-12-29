@@ -136,17 +136,45 @@ def test_an_unusable_answer_passes_the_turn(failure):
     assert write(service.writer()).author == "GPT-OSS 120B"
 
 
-def test_a_draft_that_is_not_accepted_passes_the_turn():
-    def only_long(draft):
-        if len(draft.prompt) < 20:
-            raise ValueError("troppo corto")
-        return draft
+def only_long(draft):
+    if len(draft.prompt) < 20:
+        raise ValueError("troppo corto")
+    return draft
 
+
+def test_a_draft_that_is_not_accepted_passes_the_turn():
     service = Service(qwen=written("Sì."), big=written())
     writer = service.writer()
     assert write(writer, only_long).author == "GPT-OSS 120B"
     service.replies["qwen"] = written()
-    assert write(writer, only_long).author == "Qwen 3.8 27B"  # una bozza scartata non mette a riposo
+    another = [*MESSAGES[:-1], {"role": "user", "content": "un'altra richiesta"}]
+    assert writer.write(another, only_long).author == "Qwen 3.8 27B"  # il riposo vale solo per quella richiesta
+
+
+@pytest.mark.parametrize("answer", [written("Sì."), Reply(400), Reply(content="non JSON")], ids=["scartata", "rifiuto", "testo"])
+def test_a_request_nobody_can_write_is_not_asked_again_at_once(answer):
+    """Premere di nuovo il pulsante consumerebbe altre tre delle poche richieste gratuite del giorno."""
+    service = Service(all=answer)
+    writer = service.writer()
+    for _ in range(3):
+        with pytest.raises(WriterError) as problem:
+            write(writer, only_long)
+        assert (problem.value.code, problem.value.retry_at) == ("unusable", 1_600.0)
+    assert service.asked == list(MODELS) and writer.status()["state"] == "ready"
+    service.now += 601
+    service.replies["all"] = written()
+    assert write(writer, only_long).author == "Qwen 3.8 27B"
+
+
+def test_a_model_that_is_back_can_still_try_a_refused_request():
+    limit = Reply(429, headers={"retry-after": "60"})
+    service = Service(qwen=[limit, written()], big=written("No."), small=written("No."))
+    writer = service.writer()
+    with pytest.raises(WriterError) as problem:
+        write(writer, only_long)
+    assert (problem.value.code, problem.value.retry_at) == ("unusable", 1_060.0)
+    service.now += 61
+    assert write(writer, only_long).author == "Qwen 3.8 27B" and service.asked.count(MODELS[1]) == 1
 
 
 def test_a_withdrawn_model_is_left_alone_for_an_hour():

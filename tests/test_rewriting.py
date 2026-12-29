@@ -83,6 +83,28 @@ def test_decorations_are_removed():
 @pytest.mark.parametrize(
     "prompt",
     [
+        "Spiega perché in Python 2**3**2 vale 512 e non 64.",
+        "Calcola f(x)**2 + g(x)**2 e poi x**2 + y**2 in Python, con un esempio.",
+        "Spiega la funzione Python `def f(**opzioni)` e la riga `a**b**c`, con un esempio.",
+        "Correggi questa funzione Python:\n```python\n# somma i quadrati\ntotale = a**2 + b**2\n* = 3\n```",
+    ],
+    ids=["potenze", "formule", "codice nella riga", "blocco di codice"],
+)
+def test_powers_and_code_are_not_decorations(prompt):
+    assert accept(Draft(prompt, prompt), prompt, DATA).prompt == prompt
+
+
+@pytest.mark.parametrize(
+    "boxed", [f"```\n{PROMPT}\n```", f"```markdown\n{PROMPT}\n```", f"```{PROMPT}```", f"```\n{PROMPT}"],
+    ids=["riquadro", "con il tipo", "su una riga", "senza chiusura"],
+)
+def test_the_box_around_a_prompt_is_removed(boxed):
+    assert accept(Draft(CORRECTED, boxed), REQUEST, DATA).prompt == PROMPT
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
         "", "a" * 5_000,
         "Create the website of my restaurant in Milan, with the menu, the prices and a contact page for the customers.",
         "Gentile ristorante, il sito web è pronto. Milano, 3 maggio.",
@@ -148,6 +170,18 @@ def test_undoing_a_correction_puts_the_word_back_everywhere():
     text, remaining = put_back(f"{PROMPT}\n\nIl ristorante, non i ristoranti.", corrections, ["Ristorrante"])
     assert "sito web del mio ristorrante a Milano" in text and text.endswith("Il ristorrante, non i ristoranti.")
     assert [item.before for item in remaining] == ["sitoweb", "milano"]
+
+
+def test_undoing_works_on_a_request_in_capital_letters_too():
+    request, corrected = "VORREI UNA RICIETA TIPICA DI MILNO PER CENA", "Vorrei una ricetta tipica di Milano per cena"
+    prompt = "Ricetta tipica di Milano per cena: ingredienti e passaggi. La ricetta dev'essere facile."
+    corrections = find_corrections(request, corrected, prompt, "it")
+    assert [(item.before, item.after) for item in corrections] == [("ricieta", "ricetta"), ("milno", "milano")]
+    text, remaining = put_back(prompt, corrections, ["ricieta", "milno"])
+    assert text == "Ricieta tipica di Milno per cena: ingredienti e passaggi. La ricieta dev'essere facile." and not remaining
+    # Una maiuscola annullata non tocca la stessa parola scritta in altri modi
+    name = find_corrections("un vestito rosa per rosa", "Un vestito rosa per Rosa", "VESTITO ROSA: rosa, per Rosa.", "it")
+    assert put_back("VESTITO ROSA: rosa, per Rosa.", name, ["rosa"])[0] == "VESTITO ROSA: rosa, per rosa."
 
 
 def test_blanks_become_fields_and_the_material_stays_identical():

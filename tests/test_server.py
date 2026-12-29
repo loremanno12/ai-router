@@ -32,6 +32,13 @@ def test_page_and_files(make_client):
     assert client.get("/.env").status_code == 404
 
 
+def test_the_api_docs_are_only_where_no_token_is_needed(tmp_path):
+    for token, status in (("", 200), ("codice", 404)):
+        config = Config(demo=True, api_token=token)
+        client = TestClient(create_app(config, Advisor(config), build=tmp_path))
+        assert {client.get(path).status_code for path in ("/api/docs", "/api/openapi.json")} == {status}
+
+
 def test_old_address_still_works(make_client):
     assert make_client().get("/frontend/").text == "pagina"
 

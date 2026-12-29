@@ -1,9 +1,11 @@
 """Adapter Groq: un modello linguistico scrive il prompt migliorato.
 
 I modelli si provano in ordine. Chi ha finito le richieste, è stato ritirato o non risponde riposa per
-un po' e tocca al successivo; mentre riposano tutti non parte nessuna richiesta. Vale per qualsiasi
-servizio con la stessa API (chat completions con risposta in JSON): basta cambiare indirizzo e modelli.
+un po' e tocca al successivo; chi dà una risposta inutilizzabile riposa solo per quella richiesta. Mentre
+riposano tutti non parte niente. Vale per qualsiasi servizio con la stessa API (chat completions con
+risposta in JSON): basta cambiare indirizzo e modelli.
 """
+import hashlib
 import json
 import logging
 import re
@@ -30,6 +32,7 @@ REST_AFTER_LIMIT = 60.0
 REST_AFTER_FAILURE = 20.0
 REST_WHEN_MISSING = 3600.0   # modello ritirato o non concesso a questa chiave
 REST_WHEN_REFUSED = 600.0    # chiave sbagliata
+REST_WHEN_UNUSABLE = 600.0   # risposta inutilizzabile: premere di nuovo consumerebbe solo altre richieste
 
 # Ogni famiglia ha il suo modo per scrivere subito, senza lunghi ragionamenti
 SETTINGS: dict[str, dict[str, Any]] = {
@@ -65,11 +68,12 @@ class _Rest:
 class _NotNow(Exception):
     """Questo modello non può scrivere: perché, per quanto, e se vale anche per gli altri."""
 
-    def __init__(self, code: str, detail: str, seconds: float = 0.0, for_everyone: bool = False) -> None:
+    def __init__(self, code: str, detail: str, seconds: float, for_everyone: bool = False) -> None:
         super().__init__(detail)
         self.code = code
         self.seconds = seconds
         self.for_everyone = for_everyone
+        self.only_this_request = code == "unusable"
 
 
 def display_name(model: str) -> str:
@@ -124,7 +128,7 @@ class GroqWriter:
         self._post = post
         self._clock = clock
         self._lock = Lock()
-        self._rests: dict[str, _Rest] = {}
+        self._rests: dict[tuple[str, str], _Rest] = {}  # modello e impronta della richiesta, vuota se vale per tutte
 
     def status(self) -> dict[str, Any]:
         """Chi può scrivere adesso, senza toccare la rete."""
@@ -143,14 +147,15 @@ class GroqWriter:
         """La prima bozza che `accept` giudica buona. `WriterError` se nessun modello può darne una."""
         if not self._api_key or not self._models:
             raise WriterError("off", "Manca GROQ_API_KEY nel file .env")
-        problem = self._everyone_rests()
+        request = hashlib.sha256(json.dumps(messages[-1]).encode()).hexdigest()  # il testo non si conserva
+        problem = self._everyone_rests(request)
         if problem:
             raise problem
         deadline = self._clock() + TOTAL_SECONDS
         reason = "service_error"
         for model in self._models:
             left = deadline - self._clock()
-            if self._rest_of(model) or left < 1:
+            if self._rest_of(model, request) or left < 1:
                 continue
             try:
                 return self._ask(model, messages, accept, min(self._timeout, left))
@@ -158,10 +163,12 @@ class GroqWriter:
                 if refusal.code != "rate_limited":  # quello si dice solo se riposano tutti: allora si sa anche fino a quando
                     reason = refusal.code
                 logger.warning("%s non ha scritto il prompt: %s", display_name(model), refusal)
-                self._let_rest(self._models if refusal.for_everyone else (model,), refusal)
+                self._let_rest(
+                    self._models if refusal.for_everyone else (model,), refusal, request if refusal.only_this_request else ""
+                )
                 if refusal.for_everyone:
                     break
-        raise self._everyone_rests() or WriterError(reason, "Nessun modello ha scritto un prompt utilizzabile")
+        raise self._everyone_rests(request) or WriterError(reason, "Nessun modello ha scritto un prompt utilizzabile")
 
     def _ask(
         self, model: str, messages: Sequence[Mapping[str, str]], accept: Callable[[Draft], Draft], timeout: float
@@ -196,7 +203,7 @@ class GroqWriter:
                 raise TypeError("campi non testuali")
             draft = accept(Draft(corrected, prompt, display_name(model)))
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
-            raise _NotNow("service_error", f"risposta scartata ({error})") from error
+            raise _NotNow("unusable", f"risposta scartata ({error})", REST_WHEN_UNUSABLE) from error
         usage = body.get("usage") if isinstance(body.get("usage"), Mapping) else {}
         logger.info("Prompt scritto", extra={"fields": {
             "model": model, "seconds": round(self._clock() - started, 2), "tokens": usage.get("total_tokens"),
@@ -215,29 +222,31 @@ class GroqWriter:
         if status in (403, 404, 410):
             return _NotNow("service_error", detail, REST_WHEN_MISSING)
         if status in (400, 413, 422):  # riguarda questa richiesta, non il modello
-            return _NotNow("service_error", detail)
+            return _NotNow("unusable", detail, REST_WHEN_UNUSABLE)
         return _NotNow("service_error", detail, REST_AFTER_FAILURE)
 
     # --- Riposi ---
 
-    def _rest_of(self, model: str) -> Optional[_Rest]:
+    def _rest_of(self, model: str, request: str) -> Optional[_Rest]:
+        """Il riposo più lungo del modello, fra quello per tutte le richieste e quello per questa."""
         with self._lock:
-            rest = self._rests.get(model)
-        return rest if rest and rest.until > self._clock() else None
+            found = [self._rests[key] for key in ((model, ""), (model, request)) if key in self._rests]
+        return max((rest for rest in found if rest.until > self._clock()), key=lambda rest: rest.until, default=None)
 
-    def _let_rest(self, models: Sequence[str], refusal: _NotNow) -> None:
-        if refusal.seconds > 0:
-            until = self._clock() + min(refusal.seconds, LONGEST_REST)
-            with self._lock:
-                self._rests.update({model: _Rest(until, refusal.code) for model in models})
+    def _let_rest(self, models: Sequence[str], refusal: _NotNow, request: str) -> None:
+        now = self._clock()
+        until = now + min(refusal.seconds, LONGEST_REST)
+        with self._lock:
+            self._rests = {key: rest for key, rest in self._rests.items() if rest.until > now}
+            self._rests.update({(model, request): _Rest(until, refusal.code) for model in models})
 
-    def _everyone_rests(self) -> Optional[WriterError]:
+    def _everyone_rests(self, request: str = "") -> Optional[WriterError]:
         """L'errore da mostrare mentre nessuno può scrivere, con il primo momento in cui riprovare."""
-        rests = [self._rest_of(model) for model in self._models]
+        rests = [self._rest_of(model, request) for model in self._models]
         if not rests or not all(rests):
             return None
         first = min(rests, key=lambda rest: rest.until)
+        # Prima ciò che si può cambiare subito, cioè la richiesta; poi le richieste finite, che tornano da sole
         codes = {rest.code for rest in rests}
-        # Se almeno un modello ha solo finito le richieste, è questo che conviene dire
-        code = "rate_limited" if "rate_limited" in codes else first.code
+        code = next((known for known in ("unusable", "rate_limited") if known in codes), first.code)
         return WriterError(code, "Nessun modello disponibile adesso", first.until)

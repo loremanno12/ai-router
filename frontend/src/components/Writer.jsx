@@ -3,13 +3,12 @@ import { useTexts } from "../texts.jsx";
 const KEY_PAGE = "https://console.groq.com/keys";
 const LINES = ["w-11/12", "w-full", "w-4/5", "w-2/3", "w-3/4"];
 
-/** The card of the prompt while the remote model writes it: a second or two. */
-export function Writing() {
-  const { t } = useTexts();
+/** A card whose content is on its way: the prompt by the remote model, or the advice without its data yet. */
+export function Arriving({ title, note }) {
   return (
     <section className="card flex min-h-[16rem] min-w-0 flex-1 flex-col p-4 sm:p-5 xl:p-6">
-      <h2 className="text-[13px] text-muted">{t("betterPrompt")}</h2>
-      <p role="status" className="mt-3 text-[14px] text-lavender">{t("writer.writing")}</p>
+      <h2 className="text-[13px] text-muted">{title}</h2>
+      <p role="status" className="mt-3 text-[14px] text-lavender">{note}</p>
       <div aria-hidden="true" className="mt-4 animate-pulse space-y-3">
         {LINES.map((width) => (
           <div key={width} className={`h-3 rounded-full bg-strong/10 ${width}`} />

@@ -64,7 +64,7 @@ def test_every_backend_error_has_two_user_messages():
 def test_every_problem_of_the_writer_is_explained_in_both_languages():
     source = (PACKAGE / "providers" / "groq.py").read_text(encoding="utf-8")
     codes = set(re.findall(r'_NotNow\("([a-z_]+)"', source))
-    assert codes == {"rate_limited", "refused", "unreachable", "service_error"}
+    assert codes == {"rate_limited", "refused", "unreachable", "service_error", "unusable"}
     for language in ("it", "en"):
         texts = json.loads((ROOT / "frontend" / "src" / "texts" / f"{language}.json").read_text(encoding="utf-8"))
         assert codes | {"not_needed"} == set(texts["writer"]["problems"])

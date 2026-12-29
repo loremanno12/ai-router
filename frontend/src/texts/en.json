@@ -95,8 +95,11 @@
   "close": "Close",
   "creators": "Providers you can use",
   "creatorsAll": "Nothing selected: I consider all of them.",
+  "creatorsChosen": "I consider only the ones you selected.",
   "creatorsClear": "Consider all",
   "creatorsUnavailable": "The list appears when the model data arrives.",
+  "creatorsMediaOnly": "Pictures and videos only",
+  "creatorsMediaToo": "pictures and videos too",
   "language": "Language",
   "setup": {
     "title": "Connect Artificial Analysis",
@@ -117,7 +120,8 @@
     "service_error": "Artificial Analysis has a temporary problem. Try again shortly.",
     "invalid_response": "Artificial Analysis answered in an unexpected format.",
     "empty_catalog": "Artificial Analysis returned no models with complete data.",
-    "no_models_for_creators": "No models for the selected providers. Change them in the settings.",
+    "no_models_for_creators": "None of the selected providers has models for this request. Change them in the settings.",
+    "starting": "Downloading the model data: the advice appears as soon as it is ready.",
     "unauthorized": "The access token is invalid.",
     "server_unreachable": "AI Router is not responding. Check that the program is running.",
     "internal_error": "Internal program error.",
@@ -135,7 +139,8 @@
     "hintAnswer": "Cost of this request",
     "needed": "{needed} points needed",
     "description": "Chart of {count} models by cost and ability. The figures behind the advice are in the comparison table.",
-    "typical": "Costs estimated by AI Router for a typical request."
+    "typical": "Costs estimated by AI Router for a typical request.",
+    "empty": "The selected providers only make pictures and videos: this map is about text models."
   },
   "generalTask": "General request",
   "estimatesShort": "The rest is estimated by AI Router.",
@@ -169,6 +174,7 @@
   "corrected": "Corrected:",
   "toCheck": "To check:",
   "acceptSuggestion": "Write “{to}” instead of “{from}”",
+  "undo": "undo",
   "undoCorrection": "Undo: keep “{from}” instead of “{to}”",
   "fieldEmpty": "write here, if you like",
   "writer": {
@@ -184,7 +190,8 @@
       "not_needed": "The text is long, or it is only code: {service} leaves it as it is, so that no detail is lost.",
       "refused": "{service} does not accept the key: check GROQ_API_KEY in the .env file and restart. Meanwhile the program composes the prompt.",
       "unreachable": "{service} does not answer. Meanwhile the program composes the prompt.",
-      "service_error": "{service} did not give a usable answer. Meanwhile the program composes the prompt."
+      "service_error": "{service} has a temporary problem. Meanwhile the program composes the prompt.",
+      "unusable": "{service} could not write a prompt for this request: add some detail, or try again {time}. Meanwhile the program composes it."
     }
   }
 }

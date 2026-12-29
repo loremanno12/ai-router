@@ -24,11 +24,23 @@ MAKERS = {
     "openai": "OpenAI", "microsoft-ai": "Microsoft", "bytedance": "ByteDance", "bfl": "Black Forest Labs",
     "xai": "xAI", "spacexai": "xAI", "luma-ai": "Luma AI", "minimax": "MiniMax", "stability": "Stability AI",
     "stability-ai": "Stability AI", "leonardo-ai": "Leonardo AI", "nvidia": "NVIDIA", "zai": "Z.ai", "z.ai": "Z.ai",
+    "stepfun": "StepFun", "hidream": "HiDream", "pixverse": "PixVerse", "skyreel": "SkyReels",
 }
+MEDIA_BOARDS = ("image/", "video/")
 
 
 def maker_name(maker: str) -> str:
     return MAKERS.get(maker.lower(), maker.replace("-", " ").title())
+
+
+def media_makers(boards: Mapping[str, Mapping[str, Rating]]) -> dict[str, int]:
+    """Chi fa modelli di immagini e video, e quanti. Un modello presente in più classifiche vale uno."""
+    models: dict[str, set[str]] = {}
+    for board, ratings in boards.items():
+        if board.startswith(MEDIA_BOARDS):
+            for name, rating in ratings.items():
+                models.setdefault(maker_name(rating.maker), set()).add(name)
+    return {maker: len(names) for maker, names in models.items() if maker}
 
 
 def best_per_maker(

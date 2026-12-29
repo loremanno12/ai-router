@@ -5,10 +5,15 @@ const POLL_MS = 30000;
 const POLL_WHILE_STARTING_MS = 1500;
 const WAKE_AGAIN_MS = 60000;
 
-/** The state of the program: null until the first answer, { down: true } when it does not answer. */
+/**
+ * The state of the program: null until the first answer, { down: true } when it does not answer.
+ * It is asked again every now and then; `check` asks at once, and more often while the data arrive.
+ */
 export function useStatus() {
   const [status, setStatus] = useState(null);
   const lastWake = useRef(0);
+  const checkNow = useRef(null);
+  const check = useCallback(() => checkNow.current?.(), []);
 
   /** The model that reads the prompts leaves the memory when idle: call it back early. */
   const wake = useCallback(() => {
@@ -22,7 +27,7 @@ export function useStatus() {
     let stopped = false;
     let wasDown = false;
 
-    const check = async () => {
+    const update = async () => {
       window.clearTimeout(timer);
       const { data, error } = await ask("/api/status");
       if (stopped) return;
@@ -34,7 +39,7 @@ export function useStatus() {
       wasDown = !data;
       const isSettled = data && (data.catalog.available || data.catalog.error_code);
       if (!document.hidden) {
-        timer = window.setTimeout(check, isSettled ? POLL_MS : POLL_WHILE_STARTING_MS);
+        timer = window.setTimeout(update, isSettled ? POLL_MS : POLL_WHILE_STARTING_MS);
       }
     };
     const onVisibility = () => {
@@ -42,10 +47,11 @@ export function useStatus() {
         window.clearTimeout(timer);
       } else {
         wake();
-        check();
+        update();
       }
     };
 
+    checkNow.current = update;
     onVisibility();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -55,5 +61,5 @@ export function useStatus() {
     };
   }, [wake]);
 
-  return { status, wake };
+  return { status, wake, check };
 }

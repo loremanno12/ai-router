@@ -138,6 +138,9 @@ export function ModelMap({ models, needed = null, ranking = [], source = null, c
           </svg>
         )}
         {near && <Details dot={near} width={size.width} />}
+        {models.length === 0 && (
+          <p className="absolute inset-0 grid place-items-center text-balance px-16 text-center text-[14px]">{t("map.empty")}</p>
+        )}
       </div>
       {source && (
         <div className="mt-3 border-t border-line pt-3">

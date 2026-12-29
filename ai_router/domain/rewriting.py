@@ -38,14 +38,17 @@ WORKS_ON_TEXT = re.compile(
     r"|paraphras|analy[sz]|classif|extract|review|edit)\w*"
 )
 
+BOX = re.compile(r"\A```(?:[\w-]*\n)?|```\Z")
 PREAMBLE = re.compile(r"(?i)\A\s*(?:certo|ecco|sure|here(?:['’]s| is))\b[^\n]{0,80}:\s*\n+")
 LOOKS_LIKE_A_LETTER = re.compile(
     r"(?i)\A\s*(?:(?:oggetto|subject)\s*:|(?:gentil[ei]|egregi[oa]?|spett|car[oaie]|ciao|buongiorno|dear|hi|hello)\b)"
 )
+# Nel codice ** è una potenza e # un commento: lì non si toglie niente
+CODE = r"(?m)(?P<code>(?s:```.*?(?:```|\Z))|`[^`\n]+`)|"
 MARKDOWN = (
-    (re.compile(r"(?m)^#{1,6}\s+"), ""),
-    (re.compile(r"\*\*(\S(?:[^*\n]*\S)?)\*\*"), r"\1"),
-    (re.compile(r"(?m)^(\s*)[*•–]\s+"), r"\1- "),
+    (re.compile(CODE + r"^#{1,6}\s+"), ""),
+    (re.compile(CODE + r"(?<![\w*)\]])\*\*(?P<bold>\S(?:[^*\n]*\S)?)\*\*(?![\w*])"), r"\g<bold>"),
+    (re.compile(CODE + r"^(?P<space>\s*)[*•–]\s+"), r"\g<space>- "),
 )
 # Uno spazio da completare ha delle parole: «[8, 7, 9]» e «[int(x) for x in righe]» sono dati e codice
 BLANK = re.compile(r"(?<![\w\])])\[(?=[^\]]*[^\W\d_]{2})(?![^\]]*\w\()([^\[\]\n]{3,80})\](?!\()")
@@ -162,9 +165,7 @@ def _wrapped(tag: str, text: str) -> str:
 def accept(draft: Draft, request: str, data: Mapping[str, Any]) -> Draft:
     """La bozza ripulita. `ValueError` se non è un prompt per ciò che è stato chiesto."""
     language = detect_language(request, "")
-    prompt = PREAMBLE.sub("", draft.prompt).strip().removeprefix(FENCE).removesuffix(FENCE).strip()
-    for pattern, replacement in MARKDOWN:
-        prompt = pattern.sub(replacement, prompt)
+    prompt = _plain_text(PREAMBLE.sub("", draft.prompt).strip())
     if not prompt or len(prompt) > PROMPT_CHARS:
         raise ValueError("lunghezza del prompt fuori misura")
     if language and detect_language(prompt, language) != language:
@@ -183,6 +184,16 @@ def accept(draft: Draft, request: str, data: Mapping[str, Any]) -> Draft:
     if lost:
         prompt += "\n\n" + data["keep"][language or "it"].format(items=", ".join(lost))
     return replace(draft, corrected=corrected, prompt=prompt)
+
+
+def _plain_text(prompt: str) -> str:
+    """Senza grassetti, titoli e il riquadro in cui a volte arriva. Il codice resta identico."""
+    is_boxed = prompt.startswith(FENCE) and prompt.endswith(FENCE) and prompt.count(FENCE) == 2
+    if is_boxed or prompt.count(FENCE) == 1:
+        prompt = BOX.sub("", prompt).strip()
+    for pattern, replacement in MARKDOWN:
+        prompt = pattern.sub(lambda match, after=replacement: match["code"] or match.expand(after), prompt)
+    return prompt
 
 
 def _starts(text: str, letters: int, language: str = "") -> set[str]:

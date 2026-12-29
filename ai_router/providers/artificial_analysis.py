@@ -5,7 +5,7 @@ import re
 import time
 from dataclasses import replace
 from pathlib import Path
-from threading import Lock, Thread
+from threading import Event, Lock, Thread
 from typing import Any, Callable, Mapping, Optional
 
 import requests
@@ -39,6 +39,7 @@ MAX_PAGES = 20
 # consuma la quota giornaliera, quindi si riprova presto
 RETRY_SECONDS = {"network_error": 15, "service_error": 60}
 DEFAULT_RETRY_SECONDS = 600
+PATIENCE_SECONDS = 1.0  # quanto si aspettano i primi dati: il prompt migliorato non ne ha bisogno
 
 def _number(value: Any) -> Optional[float]:
     """Numero finito e non negativo, altrimenti None (nell'API null = non misurato)."""
@@ -109,8 +110,8 @@ def _in_background(work: Callable[[], None]) -> None:
 class ArtificialAnalysis:
     """Dà il catalogo: memoria, poi copia su disco, poi API.
 
-    Si aspetta la rete solo quando non c'è nessun dato. Se i dati ci sono ma sono
-    vecchi si usano subito, mentre un altro thread li aggiorna.
+    La rete la usa un altro thread. Se i dati ci sono ma sono vecchi si usano subito; se non ce n'è
+    nessuno si aspetta un secondo e poi si risponde «starting»: chi chiede riprova quando arrivano.
     """
 
     def __init__(
@@ -134,6 +135,8 @@ class ArtificialAnalysis:
         self._run_later = run_later
         self._lock = Lock()
         self._refreshing = Lock()
+        self._settled = Event()  # nessuno scaricamento in corso
+        self._settled.set()
         self._catalog: Optional[Catalog] = None
         self._last_error: Optional[CatalogError] = None
         self._retry_at = 0.0
@@ -143,22 +146,25 @@ class ArtificialAnalysis:
         with self._lock:
             if self._catalog is None:
                 self._catalog = self._read_cache()
-            if self._catalog is None and self._clock() >= self._retry_at:
-                self._refresh()
-            catalog, error = self._catalog, self._last_error
-        if catalog is None:
-            # Eccezione nuova ogni volta: rilanciare la stessa ne allunga il traceback all'infinito
-            if error is None:
-                raise CatalogError("network_error", "Catalogo non disponibile")
-            raise CatalogError(error.code, error.message)
-        if not self._is_fresh(catalog) and self._clock() >= self._retry_at:
+            catalog = self._catalog
+        if (catalog is None or not self._is_fresh(catalog)) and self._clock() >= self._retry_at:
             self._refresh_later()
-        return catalog
+        if catalog is not None:
+            return catalog
+        has_answer = self._settled.wait(PATIENCE_SECONDS)
+        if self._catalog is not None:
+            return self._catalog
+        error = self._last_error
+        if not has_answer or error is None:
+            raise CatalogError("starting", "I dati dei modelli stanno arrivando")
+        # Eccezione nuova ogni volta: rilanciare la stessa ne allunga il traceback all'infinito
+        raise CatalogError(error.code, error.message)
 
     def status(self) -> dict[str, Any]:
         """Stato per l'interfaccia, senza toccare la rete."""
         catalog = self._catalog
-        error = self._last_error
+        is_arriving = catalog is None and not self._settled.is_set()  # l'errore è di un tentativo passato
+        error = None if is_arriving else self._last_error
         return {
             "available": catalog is not None,
             "error_code": error.code if error else None,
@@ -173,11 +179,13 @@ class ArtificialAnalysis:
     def _refresh_later(self) -> None:
         if not self._refreshing.acquire(blocking=False):
             return  # un aggiornamento è già in corso
+        self._settled.clear()
 
         def work() -> None:
             try:
                 self._refresh()
             finally:
+                self._settled.set()
                 self._refreshing.release()
 
         self._run_later(work)
