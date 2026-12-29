@@ -3,7 +3,7 @@ import json
 import logging
 from datetime import datetime, timezone
 
-SAFE_FIELDS = frozenset({"method", "path", "status", "duration_ms", "host", "port", "demo"})
+SAFE_FIELDS = frozenset({"method", "path", "status", "duration_ms", "host", "port", "demo", "model", "seconds", "tokens"})
 
 
 class EventFormatter(logging.Formatter):

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Iterator, Mapping, Optional, Sequence
 
 from .deliverables import Kind, Wanted
-from .features import EXPERT_ROLE, OFFLINE, OUTLINE_ONLY
+from .features import EXPERT_ROLE, OFFLINE, wants_outline
 from .prompt_fields import LANGUAGES, Field, Text, _optional
 from .request import TaskAnalysis
 from .text import looks_like_code
@@ -95,7 +95,7 @@ class PromptSections:
         """Come va fatto il risultato: chi deve essere l'IA, le parti, le regole."""
         data = kind.data
         parts = data.get("parts", {}).get(language, [])
-        if parts and OUTLINE_ONLY.search(prompt):
+        if parts and wants_outline(prompt):
             return [self._texts["outline"][language]]
         rules = self._rules(kind, prompt, language)
         is_rich = len(prompt.split()) >= RICH_REQUEST_WORDS

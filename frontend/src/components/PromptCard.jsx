@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Copy, PencilLine, Undo2 } from "lucide-react";
+import { BLANK } from "../blanks.js";
 import { copyText } from "../clipboard.js";
 import { useTexts } from "../texts.jsx";
 import { Author } from "./Writer.jsx";
 
-const TO_FILL_IN = /(\[[^\]\n]{3,}\])/;
+const TO_FILL_IN = new RegExp(`(${BLANK.source})`, "u");
 // 44 px on a phone, as for the main button: easier to hit with a thumb
-const ACTION = "flex h-11 items-center gap-1.5 rounded-control px-2 text-[13px] transition-colors hover:text-strong disabled:cursor-wait disabled:opacity-50 sm:h-9 sm:px-3";
+const ACTION = "flex h-11 items-center gap-1.5 rounded-control px-2 text-[13px] transition-colors hover:text-strong disabled:opacity-50 sm:h-9 sm:px-3";
 
-export function PromptCard({ improvement, writer, label, details, onDetail, onUndo, onEdit, busy, promptChanged, remaining, maxLength }) {
+export function PromptCard({ improvement, writer, service, needsButton, label, details, onDetail, onUndo, onEdit, busy, promptChanged, remaining, maxLength }) {
   const { t } = useTexts();
   const { prompt, added, changed, incomplete, fields, corrections = [] } = improvement;
   const own = prompt.slice(0, prompt.length - added.length);
   const tooLong = remaining < 0;
+  const cursor = needsButton ? "disabled:cursor-not-allowed" : "disabled:cursor-wait";
 
   return (
     <section className="card appear flex min-h-0 min-w-0 flex-1 flex-col p-4 sm:p-5 xl:p-6">
@@ -28,13 +30,13 @@ export function PromptCard({ improvement, writer, label, details, onDetail, onUn
                 type="button"
                 disabled={busy}
                 onClick={() => onEdit(improvement)}
-                className={`${ACTION} hover:bg-raised`}
+                className={`${ACTION} ${cursor} hover:bg-raised`}
               >
                 <PencilLine className="h-3.5 w-3.5" />
                 {t("edit")}
               </button>
             )}
-            <CopyButton key={prompt} text={prompt} disabled={busy} />
+            <CopyButton key={prompt} text={prompt} disabled={busy} className={cursor} />
           </div>
         )}
       </div>
@@ -88,7 +90,7 @@ export function PromptCard({ improvement, writer, label, details, onDetail, onUn
           {tooLong ? t("shorten", { count: -remaining }) : t("fillIn")}
         </p>
       )}
-      <Author writer={writer} />
+      <Author writer={writer} service={service} needsButton={needsButton} />
     </section>
   );
 }
@@ -154,7 +156,7 @@ function Detail({ field, value, onChange }) {
   );
 }
 
-function CopyButton({ text, disabled }) {
+function CopyButton({ text, disabled, className }) {
   const { t } = useTexts();
   const [state, setState] = useState("copy");
   const timer = useRef();
@@ -172,7 +174,7 @@ function CopyButton({ text, disabled }) {
       type="button"
       disabled={disabled}
       onClick={copy}
-      className={`${ACTION} bg-primary/20 font-medium text-lavender hover:bg-primary/30`}
+      className={`${ACTION} ${className} bg-primary/20 font-medium text-lavender hover:bg-primary/30`}
     >
       {state === "copied" ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
       <span aria-live="polite">{t(state)}</span>

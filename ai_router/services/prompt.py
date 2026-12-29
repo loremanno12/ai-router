@@ -9,7 +9,7 @@ from ..domain.analysis import TaskAnalyzer
 from ..domain.capitals import CapitalCorrector, load_capitals
 from ..domain.deliverables import DeliverableReader, Wanted, load_deliverables
 from ..domain.features import Learned, requested_length
-from ..domain.grammar import PROMPT
+from ..domain.grammar import LEAD, PROMPT, QUESTION_START, TRANSFORM
 from ..domain.improver import Improvement, Improver, load_improvements
 from ..domain.lexicon import Lexicon, plain
 from ..domain.prompt_fields import Field
@@ -54,7 +54,7 @@ class PromptService:
     ) -> PreparedPrompt:
         """`keep` sono le parole da lasciare com'erano: l'utente ne ha annullato la correzione.
 
-        Un prompt già finito, scritto dal modello remoto, si analizza ma non si completa.
+        Un prompt già finito, scritto dal modello remoto, si analizza ma non si completa né si corregge.
         """
         language = detect_language(prompt, ui_language)
         text, corrections = self._correct(self._spellers, tidy(prompt, language), language, keep)
@@ -62,14 +62,15 @@ class PromptService:
         wanted, text = self._read_wanted(text, language, keep)
         corrections += tuple(_name_corrections(checked, text))
         analysis = self._analyzer.analyze(self._improver.own_request(text), wanted)
-        if analysis.task == "image" and wanted is None and not analysis.uncertain:
+        if analysis.task == "image" and wanted is None and not analysis.uncertain and not _is_question(text):
             wanted = Wanted(self._reader.kinds["image"], text)
         # L'analisi legge il testo senza le nuove maiuscole, come quelli su cui è stata addestrata
         written, capitals = self._correct(self._capitals, text, language, keep)
         corrections = _joined(corrections + capitals)
-        improvement = (
-            Improvement(written) if is_finished else self._improver.improve(written, analysis, language, wanted, details)
-        )
+        if is_finished:
+            improvement, corrections = Improvement(prompt.strip()), ()
+        else:
+            improvement = self._improver.improve(written, analysis, language, wanted, details)
         analysis = self._analyze_details(text, wanted, improvement.fields, details or {}) or analysis
         analysis = replace(analysis, input_tokens=self._analyzer.count_tokens(improvement.prompt))
         return PreparedPrompt(language, wanted, analysis, improvement, corrections)
@@ -106,7 +107,7 @@ class PromptService:
         """L'analisi che tiene conto anche dei dettagli scritti nei campi, se ce ne sono."""
         filled = {item.id: item.value for item in fields if item.value}
         # I campi del modello remoto hanno altri nomi: per le stime conta quello che dice la lunghezza
-        lengths = (value for value in details.values() if requested_length(f"in {value}") is not None)
+        lengths = (value for value in details.values() if len(value.split()) <= 6 and requested_length(f"in {value}") is not None)
         filled.setdefault("length", next(lengths, ""))
         filled = {name: value for name, value in filled.items() if value}
         if not filled:
@@ -122,6 +123,12 @@ class PromptService:
                 f"in {value}" if name == "length" else value for name, value in filled.items()
             )
         return self._analyzer.analyze(f"{self._improver.own_request(text)}\n{written}", wanted)
+
+
+def _is_question(text: str) -> bool:
+    """«Quanto costa un logo» o «descrivi questa foto» vogliono una risposta, non un'immagine."""
+    start = LEAD.match(text).end()
+    return "?" in text or bool(QUESTION_START.match(text, start) or TRANSFORM.match(text, start))
 
 
 def _joined(corrections: Sequence[Correction]) -> tuple[Correction, ...]:
@@ -142,4 +149,4 @@ def _name_corrections(before: str, after: str) -> Iterator[Correction]:
     if len(old) == len(new):
         for left, right in zip(old, new, strict=True):
             if left != right:
-                yield Correction(left, right)
+                yield Correction(left.strip(".,;:!?()"), right.strip(".,;:!?()"))

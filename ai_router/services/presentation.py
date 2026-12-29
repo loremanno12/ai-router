@@ -48,13 +48,16 @@ class Presenter:
         return dict(self._tasks["skills"][name]["label"])
 
 def describe_improvement(
-    improvement: Improvement, prompt: str, language: str, corrections: tuple[Correction, ...] = ()
+    improvement: Improvement, prompt: str, language: str, corrections: tuple[Correction, ...] = (),
+    is_finished: bool = False,
 ) -> dict[str, Any]:
+    """`is_finished`: il testo è già un prompt scritto qui, magari ritoccato. Non serve riscriverlo."""
     return {
         "prompt": improvement.prompt,
         "added": improvement.added,
         "changed": not _is_same_text(improvement.prompt, prompt),
         "incomplete": improvement.is_incomplete,
+        "finished": is_finished,
         "fields": [item.to_dict(language) for item in improvement.fields],
         "language": language,
         "corrections": [item.to_dict() for item in dict.fromkeys(corrections)],

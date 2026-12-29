@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ask } from "./api.js";
 
 import { loadSettings, SETTINGS_KEY } from "./state/settings.js";
+import { choosePrompt, isSameRequest, isSameText, isWrittenByModel } from "./state/shown.js";
 import { useStatus } from "./state/useStatus.js";
 import { useWriter } from "./state/useWriter.js";
 export { PRIORITIES } from "./state/settings.js";
@@ -9,15 +10,8 @@ export { PRIORITIES } from "./state/settings.js";
 const MAX_PROMPT_LENGTH = 12000;
 const PAUSE_MS = 700; // after this pause in typing the advice follows the new text
 const DETAIL_PAUSE_MS = 350;
-const WRITING_PAUSE_MS = 1600; // the remote model has a daily limit: it waits for a longer pause
 const ENOUGH_WORDS = 3; // but not while the first words are being written
 const SLOW_MS = 250; // below this wait there is no point in showing a placeholder
-
-/** Preserve details only while appending to the same task, never on clearing/replacing it. */
-const isSameRequest = (one, other) => {
-  const [next, previous] = [one, other].map((text) => text.trim().toLowerCase());
-  return previous !== "" && (next === previous || (previous.split(/\s+/).length >= ENOUGH_WORDS && next.startsWith(previous)));
-};
 
 const fits = (text, details, maxLength) =>
   text.trim() !== "" && Object.values(details).reduce((total, value) => total + value.length, text.length) <= maxLength;
@@ -106,29 +100,34 @@ export function useAdvisor() {
 
   const hasAsked = result !== null || isWaiting;
 
-  /** The text changed: from the second time on the advice follows by itself. */
+  /**
+   * The text changed: from the second time on the advice follows by itself. The remote model does not:
+   * it has a daily limit, so it writes only when the button is pressed. What it is writing arrives anyway.
+   */
   const changePrompt = (text, { isImproved = false } = {}) => {
-    cancel();
+    cancelAdvice();
     setPrompt(text);
     const isSame = isSameRequest(text, prompt);
-    const kept = isSame ? details : {};
+    // Second thoughts: with the text of before its details come back too
+    const isBack = isSameText(text, writer.written?.prompt) && !Object.keys(details).length;
+    const kept = isBack ? writer.written.details : isSame ? details : {};
     if (!isSame && !isImproved) asWritten.current = [];
     setDetails(kept);
     if (!text.trim()) {
+      stopWriter();
       setResult(null);
     } else if (hasAsked && text.trim().split(/\s+/).length >= ENOUGH_WORDS) {
       pauseTimer.current = window.setTimeout(() => request(text, settings, kept), PAUSE_MS);
-      write(text, kept, WRITING_PAUSE_MS);
     }
   };
 
-  /** A field was filled in: the improved prompt and the advice follow. */
+  /** A field was filled in: the improved prompt and the advice follow. The server remembers the prompt. */
   const changeDetail = (id, value) => {
-    cancel();
+    cancelAdvice();
     const next = { ...details, [id]: value };
     setDetails(next);
     pauseTimer.current = window.setTimeout(() => request(prompt, settings, next), DETAIL_PAUSE_MS);
-    write(prompt, next, DETAIL_PAUSE_MS);
+    if (isWrittenByModel(writer.written, prompt)) write(prompt, next, DETAIL_PAUSE_MS);
   };
 
   const submit = () => {
@@ -185,12 +184,10 @@ export function useAdvisor() {
     });
   }, [hasCatalog]);
 
-  // What the remote model wrote for the text in the box or, while that changes, for the answer on the
-  // page. The program's own version takes its place only when the model cannot write
-  const latest = writer.written;
-  const written = latest && [prompt, result?.prompt].includes(latest.prompt) ? latest : null;
-  const improvement = written?.improvement ?? (writer.isWriting ? null : result?.improvement ?? null);
-  const improved = written ?? result; // what the shown prompt is about
+  const { shown, writer: author, needsButton } = choosePrompt({
+    prompt, result, written: writer.written, isWriting: writer.isWriting, service: status?.writer,
+  });
+  const isOldPrompt = shown !== null && !isSameText(shown.prompt, prompt);
 
   return {
     status,
@@ -209,14 +206,15 @@ export function useAdvisor() {
     changeDetail,
     undoCorrection,
     result,
-    improvement,
-    writer: written?.writer ?? null,
+    improvement: shown?.improvement ?? null,
+    writer: author,
+    needsButton: needsButton && prompt.trim() !== "" && remaining >= 0,
     isWriting: writer.isWriting,
     isWaiting,
     hasStarted,
     isOutdated: result !== null && (result.prompt !== prompt || result.details !== details),
-    improvedRequest: improved?.prompt,
-    improvementChanged: improved !== null && improved.prompt !== prompt,
-    improvementIsOutdated: writer.isWriting || improved?.prompt !== prompt || improved?.details !== details,
+    improvedRequest: shown?.prompt,
+    improvementChanged: isOldPrompt,
+    improvementIsOutdated: writer.isWriting || isOldPrompt || shown?.details !== details,
   };
 }

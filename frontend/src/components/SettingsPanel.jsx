@@ -18,11 +18,10 @@ export function SettingsPanel({ advisor, onClose }) {
   // The native dialog keeps the focus inside, closes with Esc and gives the focus back to the gear
   useEffect(() => {
     const element = dialog.current;
-    element.showModal();
+    if (!element.open) element.showModal();
     document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
-      element.close();
+      document.body.style.overflow = ""; // leaving the page closes the dialog: close() would call onClose again
     };
   }, []);
 

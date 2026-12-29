@@ -11,7 +11,7 @@ from typing import Callable, Collection, NamedTuple, Optional, Sequence
 
 from .doubts import WORD, Doubt, DoubtFinder, best, touchable
 from .lexicon import Lexicon, plain
-from .text import ABOUT_SPELLING, looks_like_code
+from .text import ABOUT_SPELLING, is_code_line
 
 VOWEL = "aeiouàèéìòù"
 LOST_APOSTROPHE = re.compile(
@@ -150,7 +150,7 @@ def request_part(text: str) -> str:
         head = head[: head.rfind(" ") + 1] if " " in head else ""
     lines = head.split("\n")
     for number, line in enumerate(lines):
-        if looks_like_code(line):
+        if is_code_line(line):
             return "\n".join(lines[:number])
     return head
 

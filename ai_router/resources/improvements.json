@@ -2,7 +2,7 @@
   "title": {"it": "Requisiti", "en": "Requirements"},
   "count": {"simple": 3, "medium": 4, "hard": 5},
   "enough": [
-    "(?i)^\\W*(quanto fa|quant'è|calcola|what('s| is)|how much is|compute)\\s+(\\d|\\w+\\s+(per|più|meno|diviso|times|plus|minus)\\b)[\\w\\s.,+*/×:()-]{0,25}\\W*$"
+    "(?i)^\\W*(quanto fa|quant'è|calcola|what('s| is)|how much is|compute)\\s+(\\d|\\w+\\s+(per|più|meno|diviso|times|plus|minus)\\b)[\\w\\s.,+*/×:%€()-]{0,25}\\W*$"
   ],
   "topics": {
     "example": "(?i)\\b(esemp\\w+|example\\w*)\\b",

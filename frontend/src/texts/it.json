@@ -103,7 +103,7 @@
     "intro": "Abilità, prezzi e velocità dei modelli arrivano da Artificial Analysis. Serve una chiave gratuita, una volta sola:",
     "step1": "Crea un account e genera una chiave API",
     "step2": "Nella cartella del programma copia .env.example in .env e incolla la chiave dopo ARTIFICIAL_ANALYSIS_API_KEY=",
-    "step3": "Riavvia AI Router"
+    "step3": "Esegui docker compose up -d: un semplice riavvio non rilegge il file .env"
   },
   "failed": "Consiglio non disponibile",
   "retry": "Riprova",
@@ -144,6 +144,7 @@
   "fields": "Personalizza il prompt · aggiornamento automatico",
   "fieldExample": "es. {hint}",
   "and": " e ",
+  "at": "alle {hour}",
   "votes": "Voti:",
   "media": {
     "best": "Modello consigliato per questo lavoro",
@@ -170,13 +171,15 @@
   "fieldEmpty": "scrivi qui, se vuoi",
   "writer": {
     "title": "Chi scrive il prompt",
-    "on": "Scrive {service} con il primo modello libero fra {models}. Quando finiscono le richieste gratuite continua il programma da solo. Il testo che scrivi viene inviato a {service}; del codice e dei testi lunghi incollati sotto la richiesta parte solo l'inizio.",
+    "on": "Quando premi Consiglia scrive {service}, con il primo modello libero fra {models}. Finite le richieste gratuite continua il programma da solo. Il testo che scrivi viene inviato a {service}; del codice e dei testi lunghi incollati sotto la richiesta parte solo l'inizio.",
     "off": "Per ora il programma da solo, con testi già pronti: niente esce dal computer. Per far scrivere un modello linguistico aggiungi al file .env la riga GROQ_API_KEY= con una chiave gratuita.",
     "getKey": "Crea la chiave su Groq",
     "writing": "Scrivo il prompt…",
     "by": "Scritto da {name} su {service}",
+    "changed": "Hai cambiato la richiesta: premi «{button}» per far riscrivere il prompt a {service}.",
     "problems": {
-      "rate_limited": "{service} ha finito le richieste gratuite e riprende alle {time}. Intanto il prompt lo compone il programma.",
+      "rate_limited": "{service} ha finito le richieste gratuite e riprende {time}. Intanto il prompt lo compone il programma.",
+      "not_needed": "Il testo è lungo o contiene solo codice: {service} non lo riscrive, per non perdere dettagli.",
       "refused": "{service} non accetta la chiave: controlla GROQ_API_KEY nel file .env e riavvia. Intanto il prompt lo compone il programma.",
       "unreachable": "{service} non risponde. Intanto il prompt lo compone il programma.",
       "service_error": "{service} non ha dato una risposta utilizzabile. Intanto il prompt lo compone il programma."

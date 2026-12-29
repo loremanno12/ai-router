@@ -8,6 +8,7 @@ from typing import Any, Mapping, Optional, Sequence
 import numpy as np
 
 from ..core.paths import READER_DIR
+from .grammar import LEAD
 from .text import looks_like_code
 
 LEARNED_FILE = READER_DIR / "tasks.npz"
@@ -60,16 +61,32 @@ NUMBER_WORDS = {
 }
 
 OFFLINE = re.compile(
-    r"(?i)\b(?:senza (?:usare |consultare |cercare (?:su )?|accesso a )?(?:il |la |l[’']|ricerca |fonti )?"
-    r"(?:web|rete|internet|online|esterne)|non (?:cercare|usare|consultare) (?:su |in |il |la )?(?:web|internet|rete|online)"
-    r"|(?:solo|soltanto|esclusivamente) (?:su )?(?:i |le |il |gli )?(?:fonti|dati|materiale|documenti|allegati|testo)"
-    r"|offline|(?:no|without) (?:the )?(?:web|internet|browsing|external sources)|(?:use|using) only (?:the )?(?:provided|attached))\b"
+    # «La vita senza internet», «mappe offline» e «solo dati aggiornati» sono l'argomento, non un divieto
+    r"(?i)\b(?:senza (?:(?:usare|consultare|cercare(?: su| sul| in)?|accesso a|accedere a) (?:il |la |l[’'])?(?:web|rete|internet)"
+    r"|(?:la )?ricerca (?:sul |su )?(?:web|online|internet)|fonti (?:esterne|online))"
+    r"|non (?:cercare|usare|consultare) (?:su |sul |in |il |la )?(?:web|internet|rete|online)"
+    r"|(?:solo|soltanto|esclusivamente) (?:su |sui |sulle |sul )?(?:i |le |il |gli )?(?:fonti|dati|materiale|documenti|testo)"
+    r" (?:allegat\w+|fornit\w+|incollat\w+|seguent\w+|qui sotto|in allegato|che (?:ti|vi|seg)\w*)"
+    r"|(?:solo|soltanto|esclusivamente) (?:sui|sulle|sul|i|le|il|gli) (?:fonti|dati|materiale|documenti|allegati|testo)(?=\s*(?:[.,;:\n]|\Z))"
+    r"|(?:no|without) (?:using |searching )?(?:the )?(?:web|browsing|external sources)|(?:use|using) only (?:the )?(?:provided|attached))\b"
+)
+OUTLINE = re.compile(
+    r"(?i)(?:(?:la|una|un|the|an?)\s+|l[’'])?(?:scaletta|struttura|indice|traccia|sommario|outline)"
+    r"(?=\s+(?:per|di|del|dell[aeo]|dei|degli|for|of)\b|\s+(?:d|dell)[’']|\s*(?:[.,:;!?\n]|\Z))"
 )
 OUTLINE_ONLY = re.compile(
-    r"(?i)\b(?:scaletta|struttura|indice|traccia|sommario) (?:per |di |dell[ae] |del |d[’']|dell[’'])"
-    r"|\b(?:solo|soltanto) (?:l[’']|la |un[ao]? )?(?:scaletta|struttura|indice|traccia)\b"
-    r"|\boutline (?:for|of)\b|\b(?:paper|report|essay|thesis) outline\b"
+    r"(?i)\b(?:solo|soltanto) (?:l[’']|la |un[ao]? )?(?:scaletta|struttura|indice|traccia)\b"
+    r"|\b(?:paper|report|essay|thesis) outline\b"
 )
+
+
+def wants_outline(request: str) -> bool:
+    """«Crea la scaletta di un saggio», non «un saggio sulla struttura del DNA» o «tenere traccia delle spese»."""
+    return bool(OUTLINE.match(request, LEAD.match(request).end()) or OUTLINE_ONLY.search(request))
+
+
+POINTS = r"punt[oi]|bullet points?|bullets?|points?|pass[io]|passaggi|steps?"
+EXTRAS = r"ide[ae]|ideas?|esemp[io]|examples?|consigli|tips|domand[ae]|questions?"
 # Unità di lunghezza richieste nel prompt -> token per unità
 LENGTH_UNITS = (
     (r"tokens?", 1.0),
@@ -81,22 +98,22 @@ LENGTH_UNITS = (
     (r"pagin[ae]|pages?", 650.0),
     (r"slides?|diapositiv[ae]", 100.0),
     (r"esercizi|exercises", 110.0),
-    (
-        r"punt[oi]|bullet points?|bullets?|points?|ide[ae]|ideas?|esemp[io]|examples?"
-        r"|consigli|tips|domand[ae]|questions?|pass[io]|passaggi|steps?",
-        40.0,
-    ),
+    (POINTS, 40.0),
+    (EXTRAS, 40.0),
 )
 _NUMBER = r"(?P<number>\d{1,3}(?:[.,]\d{3})+|\d+|" + "|".join(NUMBER_WORDS) + r")"
 _LEAD = (
-    r"\b(?:in|con|di|da|a|max|massimo|almeno|circa|entro|dammi|elenca|scrivi|fai|fammi|genera"
+    r"\b(?P<lead>(?:con|with) (?:almeno|at least)|in|con|di|da|a|max|massimo|almeno|circa|entro|dammi|elenca|scrivi|fai|fammi|genera"
     r"|crea|creami|prepara|proponi|suggerisci|give me|list|write|with|about|around|of|under|up to|at most"
     r"|at least|generate|suggest)\.?\s+(?:(?:al massimo|un massimo di|circa|about)\s+)?"
 )
 EXPLICIT_LENGTH = tuple(
-    (re.compile(_LEAD + _NUMBER + r"[\s-]+(?:" + unit + r")\b", re.IGNORECASE), tokens)
+    (re.compile(_LEAD + _NUMBER + r"[\s-]+(?:" + unit + r")\b", re.IGNORECASE), unit, tokens)
     for unit, tokens in LENGTH_UNITS
 )
+# «In una pagina» è una misura, «crea una pagina» no
+MEASURE_OF_ONE = frozenset(("in", "max", "massimo", "entro", "under", "up to", "at most", "scrivi", "write"))
+NOT_A_MEASURE = re.compile(r"(?i)\s+(?:web|html|(?:di )?vendita|instagram|facebook|linkedin)\b")
 
 
 @dataclass(frozen=True)
@@ -195,14 +212,23 @@ def round_estimate(value: float) -> int:
 
 def requested_length(prompt: str) -> Optional[float]:
     """Token chiesti in modo esplicito ('in 3 punti', 'max 200 parole'), se ci sono."""
-    for pattern, tokens_per_unit in EXPLICIT_LENGTH:
-        match = pattern.search(prompt)
-        if match:
+    for pattern, unit, tokens_per_unit in EXPLICIT_LENGTH:
+        for match in pattern.finditer(prompt):
             raw = match.group("number").lower()
             digits = re.sub(r"[.,]", "", raw).lstrip("0")
             count = NUMBER_WORDS.get(raw) or int(digits[:8] or "0")
-            return count * tokens_per_unit
+            if _is_a_measure(unit, count, raw, match.group("lead").lower()) and not NOT_A_MEASURE.match(prompt, match.end()):
+                return count * tokens_per_unit
     return None
+
+
+def _is_a_measure(unit: str, count: int, raw: str, lead: str) -> bool:
+    """«Da un punto di vista legale», «una pagina web» e «con 3 esempi» non dicono quanto è lunga la risposta."""
+    if unit == EXTRAS and lead.startswith(("con", "with")):
+        return False
+    if count != 1:
+        return True
+    return unit not in (POINTS, EXTRAS) and (lead in MEASURE_OF_ONE or raw == "one")  # "a one-page summary"
 
 
 def _read_signs(tasks: Sequence[Mapping[str, Any]]) -> dict[str, tuple[re.Pattern, ...]]:

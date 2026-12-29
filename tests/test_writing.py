@@ -116,9 +116,10 @@ def test_a_written_prompt_is_not_written_again(make_client):
     for text in (own, edited):
         for path in ("improve", "advise"):
             improvement = client.post(f"/api/{path}", json={"prompt": text}).json()["improvement"]
-            assert improvement["prompt"] == text and not improvement["changed"], path
+            assert improvement["prompt"] == text and not improvement["changed"] and improvement["finished"], path
     assert len(writer.asked) == 1
     assert improve(client)["improvement"]["prompt"] == own  # la richiesta iniziale ritrova la sua bozza
+    assert not improve(client)["improvement"]["finished"]
 
 
 def test_a_prompt_for_a_prompt_and_a_picture_do_not_ask_questions(make_client):

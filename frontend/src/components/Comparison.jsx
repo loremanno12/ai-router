@@ -45,7 +45,7 @@ export function Comparison({ advice }) {
   const choices = isListed ? ranking : ranking.filter((candidate) => candidate.id !== mostCapable.id);
 
   return (
-    <section className="card appear flex min-h-0 flex-col px-5 pb-4 pt-5 xl:overflow-y-auto xl:pb-2.5 xl:pt-4 xl:tall:pb-4 xl:tall:pt-5">
+    <section tabIndex={0} aria-label={t("compare")} className="card appear flex min-h-0 flex-col px-5 pb-4 pt-5 xl:overflow-y-auto xl:pb-2.5 xl:pt-4 xl:tall:pb-4 xl:tall:pt-5">
       <table className="w-full text-[13px]">
         <caption className="sr-only">{t("compare")}</caption>
         <thead>

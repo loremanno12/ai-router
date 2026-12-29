@@ -57,8 +57,9 @@ function makeFormats(lang, t) {
     moment(value) {
       const when = new Date(new Date(value).getTime() + 59000);
       const isToday = when.toDateString() === new Date().toDateString();
-      const day = isToday ? {} : { weekday: "long" };
-      return new Intl.DateTimeFormat(lang, { ...day, hour: "2-digit", minute: "2-digit" }).format(when);
+      const hour = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(when);
+      const day = isToday ? "" : `${new Intl.DateTimeFormat(lang, { weekday: "long" }).format(when)} `;
+      return `${day}${t("at", { hour })}`;
     },
   };
 }

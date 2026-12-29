@@ -19,9 +19,16 @@ export function Writing() {
   );
 }
 
-/** Under the prompt: who wrote it, or why the program had to do it alone. */
-export function Author({ writer }) {
+/** Under the prompt: who wrote it, why the program had to do it alone, or how to have it written again. */
+export function Author({ writer, service: available, needsButton }) {
   const { t, formats } = useTexts();
+  if (needsButton) {
+    return (
+      <p role="status" className="mt-auto pt-3 text-[12px] leading-relaxed text-lavender">
+        {t("writer.changed", { button: t("advise"), service: writer?.service ?? available })}
+      </p>
+    );
+  }
   if (!writer) return null;
   const { name, service, state, retry_at: retryAt } = writer;
   const problem = !name && t(`writer.problems.${state}`, { service, time: retryAt && formats.moment(retryAt) });

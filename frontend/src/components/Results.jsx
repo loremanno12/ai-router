@@ -20,13 +20,17 @@ export function PromptSide({ advisor, onEdit }) {
     if (!advisor.isWriting) return result ? null : <Placeholder className="order-3 xl:flex-1" />;
     return <div className="order-3 flex min-w-0 flex-col xl:min-h-0 xl:flex-1"><Writing /></div>;
   }
-  const { kind, label } = result?.analysis ?? {};
+  // While the request changes the advice is already about the new one, the prompt still about the old
+  const { kind, label } = (result?.prompt === advisor.improvedRequest && result?.analysis) || {};
+  const isFading = advisor.improvementChanged && !advisor.needsButton; // there the note must stay easy to read
   return (
-    <div className={`order-3 flex min-w-0 flex-col xl:min-h-0 xl:flex-1 ${fade({ isOutdated: advisor.improvementChanged })}`}>
+    <div className={`order-3 flex min-w-0 flex-col xl:min-h-0 xl:flex-1 ${fade({ isOutdated: isFading })}`}>
       <PromptCard
         key={advisor.improvedRequest}
         improvement={improvement}
         writer={writer}
+        service={advisor.status?.writer?.service}
+        needsButton={advisor.needsButton}
         busy={advisor.improvementIsOutdated || (!writer && advisor.isWaiting)}
         promptChanged={advisor.improvementChanged && advisor.remaining >= 0}
         remaining={advisor.remaining}

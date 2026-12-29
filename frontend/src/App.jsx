@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { setAccessToken } from "./api.js";
+import { BLANK } from "./blanks.js";
 import { AccessGate } from "./components/AccessGate.jsx";
 import { flushSync } from "react-dom";
 import { Composer } from "./components/Composer.jsx";
@@ -32,11 +33,11 @@ function Workspace({ onUnlock, attempted }) {
   /** Brings the improved prompt into the box, with the first part to fill in already selected. */
   const editImproved = ({ prompt, added }) => {
     flushSync(() => advisor.changePrompt(prompt, { isImproved: true }));
-    const start = prompt.indexOf("[", prompt.length - added.length);
-    const end = prompt.indexOf("]", start) + 1;
+    const from = added ? prompt.length - added.length : 0;
+    const blank = BLANK.exec(prompt.slice(from));
     window.scrollTo({ top: 0 });
     field.current.focus();
-    if (added && start !== -1 && end > start) field.current.setSelectionRange(start, end);
+    if (blank) field.current.setSelectionRange(from + blank.index, from + blank.index + blank[0].length);
   };
 
   if (advisor.status?.code === "unauthorized") {

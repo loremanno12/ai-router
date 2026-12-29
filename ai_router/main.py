@@ -17,8 +17,11 @@ logger = logging.getLogger(__name__)
 
 
 def port_is_free(host: str, port: int) -> bool:
-    with socket.socket() as probe:
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    with socket.socket(family) as probe:
         try:
+            if os.name == "posix":  # le connessioni appena chiuse non occupano la porta
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             probe.bind((host, port))
         except OSError:
             return False

@@ -22,7 +22,8 @@ class Ratings:
 # I nomi che la maiuscola iniziale non basta a sistemare
 MAKERS = {
     "openai": "OpenAI", "microsoft-ai": "Microsoft", "bytedance": "ByteDance", "bfl": "Black Forest Labs",
-    "xai": "xAI", "luma-ai": "Luma AI", "minimax": "MiniMax", "stability": "Stability AI", "nvidia": "NVIDIA",
+    "xai": "xAI", "spacexai": "xAI", "luma-ai": "Luma AI", "minimax": "MiniMax", "stability": "Stability AI",
+    "stability-ai": "Stability AI", "leonardo-ai": "Leonardo AI", "nvidia": "NVIDIA", "zai": "Z.ai", "z.ai": "Z.ai",
 }
 
 

@@ -45,7 +45,7 @@ ITALIAN_FIXES = {
     r"nè": "né",
     r"sè": "sé",
     r"(?P<adverb>qu)ì": r"\g<adverb>i",
-    r"(?P<verb2>s[ot]|st|f)ò": r"\g<verb2>o",
+    r"(?P<verb2>s|st|f)ò": r"\g<verb2>o",
     r"e'": "è",
     r"(?P<before>c|cos|com|dov)'e'": r"\g<before>'è",
     r"x(?= (?:\w+(?:are|ere|ire|rmi|rci|rlo)|favore)\b)": "per",
@@ -164,6 +164,23 @@ def looks_like_code(line: str) -> bool:
     return bool(CODE_LINE.search(line))
 
 
+STRONG_CODE = re.compile(
+    r"[;{]\s*$(?<![^\W\d_]{3};)|\w\(\)|</\w+>|(?<![=!<>])=(?!=)\s*\S|^(?: {4,}|\t)\S|^\s*(?:\$|>>>)\s"
+    r"|^\s*(?:(?:def|class|function)\s+\w+\s*[({:]|print\s*\(|return\s+[\[({\"'\d-]|(?:import|from)\s+[\w.]+(?:\s+import\b|\s*;|\s*$))"
+    r"|^\s*(?i:select\s.+\sfrom|insert\s+into|update\s.+\sset|create\s+table)\b"
+)
+PROSE_WORDS = 4
+
+
+def is_code_line(line: str) -> bool:
+    """Come `looks_like_code`, ma una frase che cita una parola o un simbolo del codice resta una frase.
+
+    «Return policy for my shop: 30 days», «un biglietto per {nome}» e «- canone;» non sono codice.
+    """
+    is_sentence = len(re.findall(r"[^\W\d_]{2,}", line)) >= PROSE_WORDS or bool(re.fullmatch(r"\s*(?:[-*•–]\s+)?[^\W\d_][\w\s'’,]*;", line))
+    return looks_like_code(line) and not (is_sentence and not STRONG_CODE.search(line))
+
+
 def is_shouting(text: str) -> bool:
     """Tutto maiuscolo: il modello lo capisce molto meglio in minuscolo."""
     letters = [character for character in text if character.isalpha()]
@@ -177,7 +194,7 @@ def tidy(text: str, language: str = "it") -> str:
         text = text.lstrip()
     outside_blocks = re.sub(r"```.*?(?:```|\Z)", "", text, flags=re.DOTALL).split("\n")
     written = [line for line in outside_blocks if line.strip()]
-    if sum(map(looks_like_code, written)) > MOSTLY_CODE * len(written):
+    if sum(map(is_code_line, written)) > MOSTLY_CODE * len(written):
         return text
 
     text = text.strip()
@@ -187,7 +204,7 @@ def tidy(text: str, language: str = "it") -> str:
     for line in text.split("\n"):
         if line.lstrip().startswith("```"):
             in_block = not in_block
-        elif not in_block and not looks_like_code(line):
+        elif not in_block and not is_code_line(line):
             line = _tidy_line(line, fixes)
             if not line and result and not result[-1]:
                 continue  # una riga vuota basta

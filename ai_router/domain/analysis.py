@@ -10,7 +10,6 @@ from .deliverables import Wanted
 from .encoder import TextEncoder
 from .features import (
     OFFLINE,
-    OUTLINE_ONLY,
     Learned,
     _clamp,
     _measures,
@@ -19,6 +18,7 @@ from .features import (
     _split,
     requested_length,
     round_estimate,
+    wants_outline,
 )
 from .grammar import PROMPT
 from .request import TaskAnalysis, TaskDefinition, TaskVariant
@@ -190,7 +190,7 @@ class TaskAnalyzer:
         typical = most if is_prompt else most + (least - most) * richness
         difficulty = _clamp(typical * kind.difficulty + (1 - typical) * difficulty)
         answer = kind.answer_tokens**typical * usual_answer ** (1 - typical)
-        outline = not is_prompt and "parts" in kind.data and OUTLINE_ONLY.search(prompt)
+        outline = not is_prompt and "parts" in kind.data and wants_outline(prompt)
         if outline:
             answer = min(answer, 500)
             difficulty = min(difficulty, 0.35)

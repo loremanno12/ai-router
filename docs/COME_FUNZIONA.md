@@ -49,7 +49,7 @@ flowchart LR
 
 ## 2. Percorso di una richiesta
 
-La pagina fa due domande insieme: il **consiglio**, che arriva subito, e il **prompt** al modello remoto (sezione 4), che arriva appena è scritto. Questo è il percorso del consiglio e del prompt di riserva:
+La pagina fa due domande insieme: il **consiglio**, che arriva subito, e il **prompt** al modello remoto (sezione 4), che arriva appena è scritto. Mentre ritocchi il testo si ripete solo la prima, che si calcola qui e non costa niente; la seconda riparte quando premi **Consiglia**. Questo è il percorso del consiglio e del prompt di riserva:
 
 1. **Pulizia** (`domain/text.py`): codifica, spazi e abbreviazioni come `xke`. Riconosce italiano o inglese.
 2. **Refusi e maiuscole** (`domain/doubts.py`, `domain/spelling.py`, `domain/capitals.py`): vedi sotto.
@@ -122,7 +122,7 @@ flowchart LR
 2. **Che cosa torna** (`providers/groq.py`): un JSON con due testi, la richiesta corretta parola per parola e il prompt. Il formato è [garantito dal servizio](https://console.groq.com/docs/structured-outputs). Il ragionamento è spento per Qwen e minimo per GPT-OSS: qui serve scrivere, non riflettere.
 3. **I controlli**: si scarta una risposta in un'altra lingua, che parla d'altro, che risponde alla richiesta o che contiene solo domande. Numeri, indirizzi, citazioni e nomi persi si rimettono in fondo.
 4. **Che cosa si mostra** (`domain/comparison.py`): le correzioni si ricavano confrontando la richiesta prima e dopo, e si elencano quelle che si possono annullare. Gli spazi come `[nome del locale]` diventano campi.
-5. **Una richiesta, una scrittura** (`services/writing.py`): le ultime 50 bozze restano in memoria. Campi, annullamenti e priorità lavorano sulla bozza, senza altre chiamate; un prompt già scritto e poi ritoccato non viene riscritto.
+5. **Una richiesta, una scrittura** (`services/writing.py`): le ultime 50 bozze restano in memoria. Campi, annullamenti e priorità lavorano sulla bozza, senza altre chiamate; un prompt già scritto e poi ritoccato non viene riscritto (nella risposta `improvement.finished` è vero). La pagina chiede una scrittura nuova solo con il pulsante: le regole sono in `frontend/src/state/shown.js`.
 
 **La catena.** Il piano gratuito concede a ogni modello [10 richieste al minuto, 100 al giorno e 8.000 token al minuto](https://console.groq.com/docs/rate-limits). Un modello che le ha finite riposa per il tempo indicato da `Retry-After` e intanto scrive il successivo; un modello ritirato riposa un'ora, uno che non risponde 20 secondi, e con una chiave rifiutata si fermano tutti per 10 minuti. Mentre riposano tutti non parte nessuna richiesta. In tutto si aspettano al massimo 18 secondi.
 

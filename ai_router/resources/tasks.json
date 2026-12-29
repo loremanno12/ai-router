@@ -455,7 +455,7 @@
           "skills": {"languages": 8, "facts": 2},
           "patterns": [
             "(?i)\\b(come si dice|come si traduce|how do (you|i) say|what's the word for)\\b",
-            "(?:^|\\s)['\"“«](?:[^\\s'\"”»]+\\s?){1,6}['\"”»]"
+            "(?:^|\\s)['\"“«][^\\s'\"”»]+(?:\\s[^\\s'\"”»]+){0,5}\\s?['\"”»]"
           ]
         },
         {

@@ -127,7 +127,9 @@ class AdviceService:
         with self._counting:
             self._counts["not_written" if problem else "written"] += 1
         return {
-            "improvement": describe_improvement(result.improvement, prompt, language, result.corrections),
+            "improvement": describe_improvement(
+                result.improvement, prompt, language, result.corrections, is_finished=not problem and result.author is None
+            ),
             "writer": describe_writer(self._writing.status(), result.author, problem),
         }
 
@@ -176,7 +178,9 @@ class AdviceService:
             self._seconds += time.perf_counter() - started
         return {
             "analysis": self._presenter.analysis(analysis, wanted),
-            "improvement": describe_improvement(prepared.improvement, prompt, prepared.language, prepared.corrections),
+            "improvement": describe_improvement(
+                prepared.improvement, prompt, prepared.language, prepared.corrections, is_finished
+            ),
             "advice": advice,
             "media": media,
             "error": error,

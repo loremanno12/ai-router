@@ -8,7 +8,7 @@ import json
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Mapping, Optional
+from typing import Any, Iterator, Mapping, Optional
 
 from ..core.paths import RESOURCES
 from ..core.storage import read_json
@@ -16,7 +16,7 @@ from .doubts import WORD
 from .improver import SEPARATOR, Improvement
 from .lexicon import plain
 from .prompt_fields import Field
-from .text import COMMON_WORDS, PROTECTED, detect_language, looks_like_code
+from .text import COMMON_WORDS, PROTECTED, detect_language, is_code_line
 
 WRITER_FILE = RESOURCES / "writer.json"
 
@@ -33,7 +33,7 @@ FENCE = "```"
 LIST_ITEM = re.compile(r"\s*(?:[-*•–]|\d{1,2}[.)])\s")
 MOSTLY_CODE = 0.4
 WORKS_ON_TEXT = re.compile(
-    r"(?i)\W*(?:[\w'’]+\W+){0,4}?(?:tradu[cr]|riassum|sintetizz|corregg|riscriv|riformul|rived|miglior|semplific|parafras"
+    r"(?i)\W*(?:\w[\w'’]*[^\w'’]\W*){0,4}?(?:tradu[cr]|riassum|sintetizz|corregg|riscriv|riformul|rived|miglior|semplific|parafras"
     r"|analizz|comment|classific|estra[ie]|translat|summari[sz]|correct|proofread|rewrit|rephras|improv|simplif"
     r"|paraphras|analy[sz]|classif|extract|review|edit)\w*"
 )
@@ -47,15 +47,20 @@ MARKDOWN = (
     (re.compile(r"\*\*(\S(?:[^*\n]*\S)?)\*\*"), r"\1"),
     (re.compile(r"(?m)^(\s*)[*•–]\s+"), r"\1- "),
 )
-BLANK = re.compile(r"(?<![\w\])])\[([^\[\]\n]{3,80})\](?!\()")
+# Uno spazio da completare ha delle parole: «[8, 7, 9]» e «[int(x) for x in righe]» sono dati e codice
+BLANK = re.compile(r"(?<![\w\])])\[(?=[^\]]*[^\W\d_]{2})(?![^\]]*\w\()([^\[\]\n]{3,80})\](?!\()")
 TO_PASTE = re.compile(r"(?i)(?:incolla|inserisci|paste|insert)\b")
 NUMBER = re.compile(r"(?<![\w.,])(\d+(?:[.,:/]\d+)*)(\s?%|\s?[€$£]|\s[^\W\d_]{2,14})?")
+FIGURE = re.compile(r"\d+(?:[.,:/]\d+)*")
+QUOTES = "\"“«'`"
 LIST_NUMBER = re.compile(r"(?m)^\s*\d{1,2}[.)](?=\s)")  # «1. prenotazioni»: è un elenco, non un dato
 NAME = re.compile(r"(?<=[^\W\d_][ ,'’])[A-ZÀ-Ý][^\W\d_]{2,}")  # maiuscola in mezzo alla frase
 NUMBER_WORDS = {
-    language: dict(enumerate(words.split(), 2)) for language, words in {
-        "it": "due tre quattro cinque sei sette otto nove dieci undici dodici",
-        "en": "two three four five six seven eight nine ten eleven twelve",
+    language: dict(enumerate(words.split(), 1)) for language, words in {
+        "it": "un|uno|una due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici"
+              " sedici diciassette diciotto diciannove venti",
+        "en": "one|an? two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen"
+              " seventeen eighteen nineteen twenty",
     }.items()
 }
 SAME_WORDS = 0.6    # quota di parole che la richiesta corretta deve avere in comune con l'originale
@@ -90,16 +95,23 @@ def split_request(text: str) -> tuple[str, str]:
         end = text.rfind(FENCE) + len(FENCE)
         return text[end:].strip(), text[:end]
     lines = text.split("\n")
-    for number, line in enumerate(lines):
-        if looks_like_code(line) and _is_code(lines[number:]):
-            return "\n".join(lines[:number]).strip(), "\n".join(lines[number:]).strip("\n")
-    return _split_pasted(text)
+    start = _code_start(lines)
+    if start is None:
+        return _split_pasted(text)
+    return "\n".join(lines[:start]).strip(), "\n".join(lines[start:]).strip("\n")
 
 
-def _is_code(lines: list[str]) -> bool:
-    written = [line for line in lines if line.strip()]
-    code = [line for line in written if looks_like_code(line) and not LIST_ITEM.match(line)]
-    return len(code) > MOSTLY_CODE * len(written)
+def _code_start(lines: list[str]) -> Optional[int]:
+    """La prima riga di codice da cui in poi quasi tutto è codice. Dal fondo, così ogni riga si legge una volta."""
+    start, written, code = None, 0, 0
+    for number in range(len(lines) - 1, -1, -1):
+        line = lines[number]
+        looks_like_it = is_code_line(line)
+        written += bool(line.strip())
+        code += looks_like_it and not LIST_ITEM.match(line)
+        if looks_like_it and code > MOSTLY_CODE * written:
+            start = number
+    return start
 
 
 def _split_pasted(text: str) -> tuple[str, str]:
@@ -162,7 +174,7 @@ def accept(draft: Draft, request: str, data: Mapping[str, Any]) -> Draft:
         corrected = request  # non è la stessa frase: nessuna correzione da mostrare
     if LOOKS_LIKE_A_LETTER.match(prompt) and not LOOKS_LIKE_A_LETTER.match(corrected):
         raise ValueError("risposta al posto del prompt")
-    if re.fullmatch(r"(?:[^.?!:\n]+\?\s*){2,}", prompt):
+    if re.fullmatch(r"(?:[^\s.?!:][^.?!:\n]*\?\s*){2,}", prompt):
         raise ValueError("domande al posto del prompt")
     subject = _starts(corrected, 5, language)
     if len(subject) >= FEW_WORDS and _overlap(subject, _starts(prompt, 5)) < SAME_SUBJECT:
@@ -186,18 +198,36 @@ def _overlap(wanted: set[str], found: set[str]) -> float:
     return len(wanted & found) / len(wanted) if wanted else 1.0
 
 
+def _figure(number: str) -> str:
+    """«1.000» e «1000», «9:30» e «9.30», «2,5» e «2.5» sono lo stesso dato."""
+    return re.sub(r"[,:]", ".", re.sub(r"[.,](?=\d{3}(?!\d))", "", number))
+
+
+def _fixed_parts(request: str) -> Iterator[str]:
+    """Indirizzi, percorsi, citazioni e codice, senza la punteggiatura che li segue."""
+    for match in PROTECTED.finditer(request):
+        part, start = match.group(), match.start()
+        if part[0] not in QUOTES:
+            part = part.rstrip(")]!?:;.,")
+        if part.startswith("/"):  # «src/main.py» è un percorso; «e/o», «km/h» e «uomo/donna» no
+            while start and request[start - 1].isalnum():
+                start -= 1
+            part = request[start:match.start()] + part
+            if part[0] != "/" and "." not in part and part.count("/") < 2:
+                continue
+        yield part
+
+
 def _lost_details(request: str, corrected: str, prompt: str, language: str) -> list[str]:
     """Indirizzi, citazioni, codice, numeri e nomi della richiesta che nel prompt non ci sono più."""
     written = prompt.casefold()
-    lost = [
-        match.group() for match in PROTECTED.finditer(request)
-        if match.group().strip("\"'`“”«».,;").casefold() not in written
-    ]
+    figures = {_figure(number) for number in FIGURE.findall(prompt)}
+    lost = [part for part in _fixed_parts(request) if part.strip("\"'`“”«».,;").casefold() not in written]
     words = NUMBER_WORDS.get(language, {})
     for match in NUMBER.finditer(LIST_NUMBER.sub("", PROTECTED.sub(" ", request))):
         number = match.group(1)
         in_words = words.get(int(number)) if number.isdigit() else None
-        if number not in prompt and not (in_words and in_words in written):
+        if _figure(number) not in figures and not (in_words and re.search(rf"\b(?:{in_words})\b", written)):
             lost.append(match.group().strip())
     lost += [name for name in NAME.findall(PROTECTED.sub(" ", corrected)) if name.casefold() not in written]
     return list(dict.fromkeys(lost))
@@ -222,7 +252,7 @@ def compose(
         fields.append(Field(
             blank[:FIELD_ID_CHARS], label, {language: ""}, is_long=bool(TO_PASTE.match(blank)), value=value,
         ))
-    is_open = any(not field.value for field in fields)
+    is_open = BLANK.search(prompt) is not None
     if is_open and missing:
         prompt += f"\n\n{missing[language]}"
     if material and material not in prompt:  # a volte il modello lo ha già ricopiato, identico

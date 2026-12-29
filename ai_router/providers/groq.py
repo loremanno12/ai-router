@@ -155,7 +155,8 @@ class GroqWriter:
             try:
                 return self._ask(model, messages, accept, min(self._timeout, left))
             except _NotNow as refusal:
-                reason = refusal.code
+                if refusal.code != "rate_limited":  # quello si dice solo se riposano tutti: allora si sa anche fino a quando
+                    reason = refusal.code
                 logger.warning("%s non ha scritto il prompt: %s", display_name(model), refusal)
                 self._let_rest(self._models if refusal.for_everyone else (model,), refusal)
                 if refusal.for_everyone:

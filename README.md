@@ -65,7 +65,7 @@ La spiegazione completa, con diagrammi, misure e limiti, è in [Come funziona AI
 
 ### Il prompt migliorato
 
-Con la chiave di Groq il consiglio appare subito e il prompt poco dopo, appena il modello lo ha scritto. Il modello corregge la richiesta e aggiunge ciò che specificherebbe un esperto di quel lavoro: parti, destinatari, tono, limiti, formato. Non deve rispondere né inventare: per i dati che conosci solo tu lascia uno spazio come `[nome del locale]`, che nella pagina diventa un **campo da compilare**.
+Con la chiave di Groq, quando premi **Consiglia** il consiglio appare subito e il prompt poco dopo, appena il modello lo ha scritto. Se poi cambi il testo il consiglio si aggiorna da solo, mentre il prompt si riscrive solo quando premi di nuovo **Consiglia**: così le richieste gratuite durano di più. Il modello corregge la richiesta e aggiunge ciò che specificherebbe un esperto di quel lavoro: parti, destinatari, tono, limiti, formato. Non deve rispondere né inventare: per i dati che conosci solo tu lascia uno spazio come `[nome del locale]`, che nella pagina diventa un **campo da compilare**.
 
 | Richiesta | Che cosa ottieni |
 | --- | --- |
@@ -75,7 +75,7 @@ Con la chiave di Groq il consiglio appare subito e il prompt poco dopo, appena i
 
 - **Tre modelli, uno dopo l'altro**: Qwen 3.8 27B, GPT-OSS 120B e GPT-OSS 20B. Il piano gratuito di Groq concede a ciascuno [10 richieste al minuto e 100 al giorno](https://console.groq.com/docs/rate-limits); quando uno le finisce tocca al successivo. Poi la pagina avvisa e il prompt lo compone il programma. L'elenco si cambia con `GROQ_MODELS`.
 - **Una richiesta si scrive una volta sola**: compilare un campo, annullare una correzione o cambiare priorità non consuma altre richieste.
-- **Codice e testi lunghi incollati** sotto la richiesta non vengono riscritti: a Groq arriva solo l'inizio (600 caratteri) e l'originale si riattacca identico. Oltre i 2.000 caratteri la richiesta non viene riscritta: riassumerla farebbe perdere dettagli.
+- **Codice e testi lunghi incollati** sotto la richiesta non vengono riscritti: a Groq arriva solo l'inizio (600 caratteri) e l'originale si riattacca identico. Oltre i 2.000 caratteri la richiesta non viene riscritta, e la pagina lo dice: riassumerla farebbe perdere dettagli.
 - Se la risposta è in un'altra lingua, parla d'altro o risponde alla domanda invece di scrivere il prompt, il programma la scarta. Se perde numeri, nomi o indirizzi, li rimette.
 
 ### Refusi e maiuscole

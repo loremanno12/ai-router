@@ -67,7 +67,7 @@ def test_every_problem_of_the_writer_is_explained_in_both_languages():
     assert codes == {"rate_limited", "refused", "unreachable", "service_error"}
     for language in ("it", "en"):
         texts = json.loads((ROOT / "frontend" / "src" / "texts" / f"{language}.json").read_text(encoding="utf-8"))
-        assert codes == set(texts["writer"]["problems"])
+        assert codes | {"not_needed"} == set(texts["writer"]["problems"])
 
 
 def test_deployment_does_not_package_private_or_generated_files():
