@@ -10,9 +10,11 @@ Il programma **non esegue il prompt**. Il consiglio si calcola sul tuo computer,
 
 ## Avvio con Docker Compose
 
-Serve solo Docker 23 o successivo, con il comando `docker compose`. Dalla radice del repository:
+Serve solo Docker 23 o successivo, con il comando `docker compose`. Scarica il progetto con Git, oppure da **Code → Download ZIP**, e avvialo dalla sua cartella:
 
 ```sh
+git clone https://github.com/loremanno12/ai-router.git
+cd ai-router
 docker compose up --build -d
 docker compose ps
 ```
@@ -129,6 +131,8 @@ npm run build
 ```
 
 I test usano dati inventati e non richiedono chiavi né rete; per provare la pagina con un finto Groq c'è `python tests/mock_groq.py`. Per avviare il programma senza Docker servono Python 3.10 o successivo, le dipendenze di `requirements.txt` e la pagina compilata: poi `python -m ai_router.main`, con `--demo` per la prova. Le versioni esatte usate nel container sono in `requirements.lock`.
+
+Le novità di ogni versione sono in [CHANGELOG.md](CHANGELOG.md).
 
 ## Dati e licenze
 

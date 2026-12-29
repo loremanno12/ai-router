@@ -227,6 +227,19 @@ La cartella `data/` e il volume `ai-router-data` contengono la copia privata del
 4. Se riusi un ramo esistente, elimina prima i vecchi file.
 5. Mantieni le attribuzioni del [README](../README.md#dati-e-licenze).
 
+### Pubblicare una versione nuova
+
+1. Scrivi il numero nuovo in `frontend/package.json` e `frontend/package-lock.json` e le novità in [CHANGELOG.md](../CHANGELOG.md).
+2. Registra e numera le modifiche, per esempio per la 2.1.0:
+
+   ```sh
+   git add -A
+   git commit -m "Versione 2.1.0"
+   git tag -a v2.1.0 -m "AI Router 2.1.0"
+   git push origin main v2.1.0
+   ```
+3. Su GitHub apri **Releases → Draft a new release**, scegli il tag e pubblica.
+
 ## 10. Dove intervenire
 
 | Vuoi cambiare | File |
